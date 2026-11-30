@@ -5,14 +5,14 @@ test.use({ serviceWorkers: 'block' });
 // logging in. Nothing here may read the question bank or write the bank's stores (stats,
 // wrong list, stored answers, paper).
 // Owner order 2026-11-11 (second): one page, /exam/mock, where the reader picks how many
-// questions (10, 25, 50, 100 or all 200) and the order (random, or the bank's order), as
-// on the past-paper page. The page is complete as served: all 200 cards are in a hidden
+// questions (10, 25, 50, 100, 200 or all 500) and the order (random, or the bank's order), as
+// on the past-paper page. The page is complete as served: all 500 cards are in a hidden
 // pool; exam.js moves the cards drawn into the paper, times it, grades it and keeps it
 // under its own storage key. An attempt saved under one of the four fixed papers this
 // page replaced (hs:exam:mock:<paper id>) is carried over.
 const KEY = 'hs:exam:mock-paper';
 const OLD = 'hs:exam:mock:';
-const BANK = 200;
+const BANK = 500;
 const MOVED = '這份試卷已經在另一個分頁更換或清除，這個動作沒有執行。';
 const stored = (page, key = KEY) => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), key);
 const signedOut = page => page.route('**/api/exam/data**', r => r.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
@@ -242,10 +242,10 @@ test('a paper of the size asked for is drawn from the whole bank, at random or i
   await signedOut(page);
   await page.goto('/exam/mock');
   const bank = await pooled(page).evaluateAll(list => list.map(c => c.getAttribute('data-mq')));
-  expect(bank).toEqual([1, 2, 3, 4].flatMap(paper => fixed(paper, 50)));
+  expect(bank).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap(paper => fixed(paper, 50)));
   // the sizes offered
   expect(await sizeEl(page).locator('option').evaluateAll(list => list.map(o => [o.value, o.textContent])))
-    .toEqual([['10', '10 題'], ['25', '25 題'], ['50', '50 題'], ['100', '100 題'], ['0', `全部（${BANK} 題）`]]);
+    .toEqual([['10', '10 題'], ['25', '25 題'], ['50', '50 題'], ['100', '100 題'], ['200', '200 題'], ['0', `全部（${BANK} 題）`]]);
 
   // drawing over a paper with nothing answered asks nothing
   for (const size of [10, 25, 100, 0]) {
@@ -263,7 +263,7 @@ test('a paper of the size asked for is drawn from the whole bank, at random or i
     if (n >= 100) {
       // not the bank's order, and not one fixed paper (the chance of either is nil)
       expect(ids).not.toEqual(bank.slice(0, n));
-      expect(new Set(ids.map(id => id.slice(0, 2))).size).toBe(4);
+      expect(new Set(ids.map(id => id.split('-')[0])).size).toBe(10);
     }
   }
   // every radio group of the paper is its own: picking in one card leaves the others

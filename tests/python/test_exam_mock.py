@@ -1,7 +1,7 @@
-"""Owner orders 2026-11-10 and 2026-11-11: a public, login-free mock exam of self-written
-questions; 200 questions, kept as four files of 50.
+"""Owner orders 2026-11-10, 2026-11-11 and 2026-11-30: a public, login-free mock exam of
+self-written questions; 500 questions, kept as ten files of 50.
 
-- The questions (data/exam/mock/pilot1.json, paper2.json to paper4.json) are rendered into
+- The questions (data/exam/mock/pilot1.json, paper2.json to paper10.json) are rendered into
   a public page, /exam/mock, so the loader checks every field and refuses anything but the
   public fields.
 - Ids and stems are unique across the files, and together the files follow the bank's
@@ -47,10 +47,11 @@ class MockPaperTests(unittest.TestCase):
         cls.rows = cls.paper["questions"]
         cls.all_rows = [q for paper in cls.papers for q in paper["questions"]]
 
-    def test_four_papers_of_fifty(self):
+    def test_ten_papers_of_fifty(self):
         # paper 1 keeps the id it was published with: a saved attempt is stored under it
-        self.assertEqual([paper["id"] for paper in self.papers], ["pilot1", "paper2", "paper3", "paper4"])
-        self.assertEqual([paper["title"] for paper in self.papers], [f"模擬考第 {no} 回" for no in range(1, 5)])
+        self.assertEqual([paper["id"] for paper in self.papers],
+                         ["pilot1", *(f"paper{no}" for no in range(2, 11))])
+        self.assertEqual([paper["title"] for paper in self.papers], [f"模擬考第 {no} 回" for no in range(1, 11)])
         for no, paper in enumerate(self.papers, 1):
             rows = paper["questions"]
             with self.subTest(paper=no):
@@ -60,12 +61,12 @@ class MockPaperTests(unittest.TestCase):
                 answers = Counter(q["answer"] for q in rows)
                 for key in gen.MOCK_KEYS:
                     self.assertTrue(0.15 * len(rows) <= answers[key] <= 0.35 * len(rows), answers)
-        self.assertEqual(gen.mock_total(self.data), 200)
+        self.assertEqual(gen.mock_total(self.data), 500)
         stems = [gen.mock_norm(q["stem"]) for q in self.all_rows]
         self.assertEqual(len(set(stems)), len(stems), "no stem is used twice")
 
     def test_the_papers_together_follow_the_bank_by_section(self):
-        """Each BCSC section has, within two questions, the share of the 200 questions that
+        """Each BCSC section has, within two questions, the share of the 500 questions that
         it has of the bank (a bank question counted under its first chapter)."""
         tags = json.loads((ROOT / "data" / "exam" / "tags.json").read_text(encoding="utf-8"))
         chapters = self.data["chapters"]
@@ -245,8 +246,8 @@ class MockPageTests(unittest.TestCase):
     def test_the_reader_picks_the_number_of_questions_and_the_order(self):
         form = self.doc.select_one("form[data-mock-form]")
         options = form.select('select[name="ex-count"] > option')
-        self.assertEqual([o["value"] for o in options], ["10", "25", "50", "100", "0"])
-        self.assertEqual([o.get_text() for o in options], ["10 題", "25 題", "50 題", "100 題", f"全部（{len(self.rows)} 題）"])
+        self.assertEqual([o["value"] for o in options], ["10", "25", "50", "100", "200", "0"])
+        self.assertEqual([o.get_text() for o in options], ["10 題", "25 題", "50 題", "100 題", "200 題", f"全部（{len(self.rows)} 題）"])
         self.assertEqual([o["value"] for o in options if o.has_attr("selected")], ["50"])
         self.assertTrue(form.select_one('select[name="ex-count"]')["aria-label"])
         radios = form.select('input[type="radio"][name="ex-order"]')
@@ -330,7 +331,7 @@ class MockPageTests(unittest.TestCase):
         hub = BeautifulSoup(gen.hub_page(self.data, self.version), "html.parser")
         link = hub.select_one('p.ex-practice a[href="/exam/mock"]')
         self.assertEqual(link.get_text(), f"模擬考：自編 {len(self.rows)} 題（免登入）")
-        self.assertEqual(len(self.rows), 200)
+        self.assertEqual(len(self.rows), 500)
         # the past papers keep their own name and the login note is unchanged
         self.assertEqual(hub.select_one('a[href="/exam/practice"]').get_text(), "考古卷：自選範圍／隨機出題")
         self.assertIn("考題、答案與詳解需要登入才能看", hub.get_text())

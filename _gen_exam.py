@@ -309,7 +309,11 @@ def load() -> dict:
 # files the questions are kept in, and their order is the order of the bank. A paper id
 # must not change: readers' attempts at the fixed papers were stored under it, and
 # exam.js carries those over.
-MOCK_FILES = [DATA / "mock" / f"{name}.json" for name in ("pilot1", "paper2", "paper3", "paper4")]
+# Owner order 2026-11-30 (「做 模擬考擴充到約 500 題 直接一次全部做完」): 300 more questions,
+# 500 in all, kept as six more files of 50 (paper5 to paper10); together the ten files still
+# follow the bank's share of each BCSC section.
+MOCK_FILES = [DATA / "mock" / f"{name}.json"
+              for name in ("pilot1", *(f"paper{no}" for no in range(2, 11)))]
 MOCK_KEYS = ["A", "B", "C", "D"]
 MOCK_PAGES = re.compile(r"\d+(?:–\d+)?(?:, \d+(?:–\d+)?)*")
 MOCK_WATCH = "污腭杰"   # the Taiwan forms are 汙, 顎, 傑
@@ -1419,7 +1423,7 @@ def practice_page(data: dict, version: str) -> str:
 # explanations (@media (scripting:none)). The cards use their own classes (ex-mq, ex-mopt)
 # so nothing written for the signed-in bank cards (quiz/browse mode, answer storage, the
 # public-output guard in build()) applies to them.
-MOCK_SIZES = (10, 25, 50, 100)   # the paper sizes offered, besides the whole bank
+MOCK_SIZES = (10, 25, 50, 100, 200)   # the paper sizes offered, besides the whole bank
 MOCK_SIZE = 50                   # the size selected when the page opens
 
 

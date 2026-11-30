@@ -1,0 +1,3232 @@
+{
+ "id": "paper6",
+ "title": "模擬考第 6 回",
+ "questions": [
+  {
+   "id": "p6-01",
+   "ch": "1-4",
+   "stem": "下列次發性高血壓（secondary hypertension）的病因與其臨床線索之配對，何者正確？",
+   "options": {
+    "A": "Coarctation of the aorta – 年輕病人股動脈脈搏延遲或消失",
+    "B": "Hyperaldosteronism – 未使用利尿劑時持續出現 hyperkalemia",
+    "C": "Pheochromocytoma – 血壓穩定上升並伴隨 bradycardia",
+    "D": "Renovascular disease – 腰側可觸及腫塊（flank mass）"
+   },
+   "answer": "A",
+   "summary": "次發性高血壓各病因有其特徵線索：主動脈狹窄為年輕人股動脈脈搏延遲或消失，醛固酮過多為低血鉀，嗜鉻細胞瘤為血壓劇烈波動合併心搏過速。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "課文列出 coarctation of the aorta 的線索為年輕病人股動脈脈搏延遲或摸不到。",
+     "refs": [
+      [
+       1,
+       "66"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Hyperaldosteronism 的線索是未用利尿劑下持續 hypokalemia，或低劑量利尿劑即造成血鉀明顯下降，而非高血鉀。",
+     "refs": [
+      [
+       1,
+       "66"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Pheochromocytoma 表現為血壓明顯不穩定（labile），並伴隨 tachycardia 與頭痛，而非穩定血壓與心搏過緩。",
+     "refs": [
+      [
+       1,
+       "66"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Flank mass 是 polycystic kidney disease 的線索；renovascular disease 則為年輕且血壓明顯升高者出現單側腹部血管雜音，或新發高血壓合併嚴重器官損傷。",
+     "refs": [
+      [
+       1,
+       "66"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-02",
+   "ch": "1-10",
+   "stem": "有關全身性 glucocorticoid 治療的敘述，下列何者錯誤？",
+   "options": {
+    "A": "投藥後循環中的 neutrophil 數目增加，其他種類白血球數目則減少",
+    "B": "主要藉由抑制 cyclooxygenase（COX）來減少 prostaglandin 的生成",
+    "C": "眼部副作用包括 mydriasis、ptosis 及傷口癒合延遲",
+    "D": "每日 prednisone 等效劑量 10 mg 以上超過 3 週者，可能已有 HPA axis 抑制"
+   },
+   "answer": "B",
+   "summary": "Glucocorticoid 是在上游抑制磷脂質分解為 arachidonic acid 而減少發炎介質；抑制 COX 則是 NSAID 的作用機轉。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "給予 glucocorticoid 後，成熟 neutrophil 自骨髓釋出且移出血管減少，循環中 neutrophil 增加，其他白血球則減少。",
+     "refs": [
+      [
+       1,
+       "185"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Glucocorticoid 的抗發炎作用來自抑制磷脂質分解成 arachidonic acid，進而阻斷 prostaglandin 與 leukotriene 的生成；以抑制 COX 減少 prostaglandin 的是 NSAID。",
+     "refs": [
+      [
+       1,
+       "185"
+      ],
+      [
+       1,
+       "186"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "全身性類固醇的眼部副作用除 PSC 與青光眼外，還包括 mydriasis、ptosis、IIH 相關的 papilledema、眼部感染惡化與傷口癒合延遲。",
+     "refs": [
+      [
+       1,
+       "185"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "外觀呈 cushingoid，或每日 prednisone 等效劑量 10 mg 以上（或睡前 5 mg 以上）持續超過 3 週者，很可能已有 HPA axis 抑制。",
+     "refs": [
+      [
+       1,
+       "186"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-03",
+   "ch": "1-15",
+   "stem": "有關 Zika 病毒與 Ebola 病毒感染，下列敘述何者正確？",
+   "options": {
+    "A": "先天性 Zika 症候群最常見的眼部表現為黃斑部 chorioretinal atrophy 與色素斑駁",
+    "B": "Ebola virus disease 最常見的眼部表現為出血性結膜炎，較少發生 uveitis",
+    "C": "Zika 病毒與 Ebola 病毒同屬 Filoviridae，皆為單股 RNA 病毒",
+    "D": "Ebola 感染痊癒後病毒即自眼內清除，診治此類病人時無須特別防護"
+   },
+   "answer": "A",
+   "summary": "先天性 Zika 症候群最常見的眼部表現為黃斑部脈絡膜視網膜萎縮與色素斑駁；Ebola 最常見的眼部表現則是 uveitis，且病毒可在眼內存活數月。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "課本指出先天性 Zika 症候群嬰兒最常見的眼部發現是黃斑部脈絡膜視網膜萎縮及色素斑駁，與弓蟲症所見相似；亦可見視神經異常、雙側虹膜缺損及水晶體半脫位。",
+     "refs": [
+      [
+       1,
+       "276"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Ebola 病毒疾病最常見的眼部表現是 uveitis，可導致視力受損；出血性結膜炎是應懷疑 Ebola 感染的表現，但不是最常見的眼部表現。",
+     "refs": [
+      [
+       1,
+       "274–275"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Ebola 屬於 Filoviridae，Zika 則屬於 Flaviviridae 的 Flavivirus 屬，與 dengue、yellow fever 病毒相關；兩者雖都是單股 RNA 病毒，但不同科。",
+     "refs": [
+      [
+       1,
+       "274–275"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "診治 Ebola 病毒疾病或 post-Ebola 症候群的病人時，應假設病毒在初次感染後數月仍存在於眼內，CDC 建議採取最高等級的防護。",
+     "refs": [
+      [
+       1,
+       "275"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-04",
+   "ch": "2-3",
+   "stem": "關於視神經（optic nerve）及其周圍鞘膜的構造，下列敘述何者錯誤？",
+   "options": {
+    "A": "視神經軸突的髓鞘由 oligodendrocytes 形成，而非 Schwann cells",
+    "B": "視神經 dural sheath 下的 subdural space 與腦部的 subdural space 相連通",
+    "C": "Optic nerve sheath meningioma 源自 arachnoid 的 meningothelial cells",
+    "D": "Macular fibers 約占視神經纖維的三分之一，位於 ONH 緊鄰顳側處"
+   },
+   "answer": "B",
+   "summary": "視神經源自間腦，屬中樞神經，其鞘膜延續自腦膜；視神經周圍的 subarachnoid space 與腦部相通，但 subdural space 並不相通。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "視神經在發育上屬於腦與中樞神經系統的一部分，其纖維由 oligodendrocytes 產生的髓鞘包覆，而不是周邊神經的 Schwann cells。",
+     "refs": [
+      [
+       2,
+       "110"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "視神經 dural sheath 雖與腦部硬腦膜連續，但其下方的 subdural space 並不與腦部的 subdural space 相通；與腦部相通的是 subarachnoid space。",
+     "refs": [
+      [
+       2,
+       "116"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "Pia 與 arachnoid 兩層都含有 meningothelial cells，其中 arachnoid 的 meningothelial cells 可衍生出 optic nerve sheath meningioma。",
+     "refs": [
+      [
+       2,
+       "118"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "進入視神經頭的黃斑部纖維約占整條神經的三分之一，位於視神經頭緊鄰顳側的位置；其餘顳側纖維則被推向黃斑纖維的上方與下方。",
+     "refs": [
+      [
+       2,
+       "113"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-05",
+   "ch": "2-6",
+   "stem": "下列先天酵素缺陷疾病與其眼部表現的配對，何者正確？",
+   "options": {
+    "A": "Sulfite oxidase deficiency – macular cherry-red spot",
+    "B": "Crigler-Najjar syndrome – foveal hypoplasia",
+    "C": "Familial dysautonomia（Riley-Day syndrome）– lenticular opacities",
+    "D": "Refsum disease – retinal degeneration"
+   },
+   "answer": "D",
+   "summary": "依課本的酵素缺陷疾病表，Refsum disease（phytanoyl-CoA hydroxylase 缺陷）的眼部表現為視網膜退化。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Sulfite oxidase deficiency 的眼部表現為水晶體脫位（ectopia lentis）；macular cherry-red spot 見於 Tay-Sachs、Sandhoff、Niemann-Pick 等儲積症。",
+     "refs": [
+      [
+       2,
+       "216–217"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Crigler-Najjar syndrome 為 bilirubin UDP glucuronosyltransferase 缺陷，眼部表現為眼球運動異常；foveal hypoplasia 屬於 albinism（tyrosinase 缺陷）。",
+     "refs": [
+      [
+       2,
+       "216–217"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Familial dysautonomia 為 dopamine-β-hydroxylase 缺陷，表現為 alacrima、角膜感覺低下、exodeviation 及 methacholine 誘發縮瞳；lenticular opacities 屬於 mannosidosis。",
+     "refs": [
+      [
+       2,
+       "216–217"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "Refsum disease 為 phytanoyl-CoA hydroxylase 缺陷，表中列出的眼部表現為視網膜退化。",
+     "refs": [
+      [
+       2,
+       "217"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-06",
+   "ch": "2-13",
+   "stem": "有關 RPE 細胞內的黑色素（melanin）與色素沉著，下列敘述何者錯誤？",
+   "options": {
+    "A": "隨年齡增加 melanin granules 會與 lysosomes 融合，故老年人眼底色素較淡",
+    "B": "成人 RPE 細胞內的 melanin granules 主要分布於細胞的 apical 側及中段",
+    "C": "RPE 的 melanin 在出生前即生成完畢，出生後便停止製造",
+    "D": "胚胎期 tyrosinase promoter 活化啟動 melanogenesis，標誌神經外胚層分化為 RPE"
+   },
+   "answer": "C",
+   "summary": "RPE 的 melanin 大多在出生前生成，但出生後仍以緩慢速度終生持續製造。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "隨年齡增加 melanin granules 與 lysosomes 融合，老年人眼底色素因而比年輕人淡，周邊眼底最明顯。",
+     "refs": [
+      [
+       2,
+       "341"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "成人 RPE 細胞質中色素顆粒豐富，主要集中在細胞的 apical 側與中段部分。",
+     "refs": [
+      [
+       2,
+       "341"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "雖然大部分 melanogenesis 發生在出生前，RPE 終生仍持續以緩慢速度製造 melanin，並非出生後即停止。",
+     "refs": [
+      [
+       2,
+       "341"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "發育過程中 tyrosinase promoter 的活化啟動此細胞的 melanogenesis，代表神經外胚層確定走向 RPE。",
+     "refs": [
+      [
+       2,
+       "341"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-07",
+   "ch": "3-1",
+   "stem": "一位遠視患者以頂點距離 10 mm 配戴 +8.00 D 眼鏡可清楚看遠，若改配隱形眼鏡，所需度數最接近下列何者？",
+   "options": {
+    "A": "+8.75 D",
+    "B": "+7.50 D",
+    "C": "+8.00 D",
+    "D": "+9.50 D"
+   },
+   "answer": "A",
+   "summary": "鏡片移動時須依 effectivity 公式 P2 = P/(1 − tP) 調整度數；遠視者由眼鏡改為貼在角膜上的隱形眼鏡，正度數須增加。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "鏡片往眼睛方向移動 0.010 m，新度數 = 8.00/(1 − 0.010 × 8.00) ≈ +8.70 D，最接近 +8.75 D。",
+     "refs": [
+      [
+       3,
+       "78"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "這是把調整方向算反的結果；遠視矯正的遠點在視網膜後方，改配隱形眼鏡時正度數應比眼鏡更高，而非更低。",
+     "refs": [
+      [
+       3,
+       "78"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "頂點距離造成的差異只有在約 3.00 D 以下的鏡片才可忽略；+8.00 D 需要校正。",
+     "refs": [
+      [
+       3,
+       "78"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "依公式計算約為 +8.70 D，+9.50 D 矯正過度。",
+     "refs": [
+      [
+       3,
+       "78"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-08",
+   "ch": "3-3",
+   "stem": "關於散光（astigmatism）的分類與特徵，下列敘述何者正確？",
+   "options": {
+    "A": "With-the-rule astigmatism 以水平角膜經線最陡，較常見於兒童",
+    "B": "Against-the-rule astigmatism 較常見於年長成人，plus cylinder 軸度近 180°",
+    "C": "Simple hyperopic astigmatism 是一條焦線在視網膜前、另一條在視網膜後",
+    "D": "Oblique astigmatism 指主要經線方向在瞳孔各點之間不斷改變的散光"
+   },
+   "answer": "B",
+   "summary": "Against-the-rule 散光以水平經線最陡，較常見於年長成人，plus cylinder 軸度放在近 180°。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "With-the-rule 散光確實較常見於兒童，但最陡的是垂直角膜經線，plus cylinder 軸度放在近 90°。",
+     "refs": [
+      [
+       3,
+       "158"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "正確",
+     "text": "Against-the-rule 散光以水平經線最陡，較常見於年長成人，矯正用 plus cylinder 的軸度應近 180°。",
+     "refs": [
+      [
+       3,
+       "158–159"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "一條焦線在視網膜前、一條在視網膜後的是 mixed astigmatism；simple hyperopic 是一條在視網膜上、另一條在視網膜後。",
+     "refs": [
+      [
+       3,
+       "158"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Oblique astigmatism 是主要經線靠近 45° 或 135° 的規則散光；經線方向或散光量隨瞳孔位置改變的是 irregular astigmatism。",
+     "refs": [
+      [
+       3,
+       "159"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-09",
+   "ch": "3-6",
+   "stem": "關於隱形眼鏡造成的缺氧性與機械性併發症，下列敘述何者錯誤？",
+   "options": {
+    "A": "表淺角膜血管翳（superficial pannus）較常見於 RGP 鏡片配戴者，少見於延長配戴型軟式鏡片",
+    "B": "中央角膜上皮水腫（Sattler veil）可在長時間配戴後出現，較常見於硬式隱形眼鏡",
+    "C": "長期配戴 RGP 鏡片與 levator aponeurosis 裂開（dehiscence）所致的眼瞼下垂有關",
+    "D": "角膜變形（corneal warpage）軟式與硬式鏡片皆可發生，但較常與硬式鏡片相關"
+   },
+   "answer": "A",
+   "summary": "隱形眼鏡相關的表淺角膜血管翳主要見於延長配戴或未按時更換的軟式鏡片，RGP 鏡片則很少見。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "錯誤",
+     "text": "課本指出 RGP 鏡片很少與表淺血管翳有關，較常見於使用延長配戴型或拋棄式軟式鏡片且未按建議頻率更換者，敘述把兩者顛倒。",
+     "refs": [
+      [
+       3,
+       "250"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "Sattler veil 屬缺氧／代謝性問題，可在配戴多小時後出現，硬式鏡片較常見，會造成持續數小時的視力模糊。",
+     "refs": [
+      [
+       3,
+       "250"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "長期使用 RGP 鏡片已被發現與提上眼瞼肌腱膜裂開造成的眼瞼下垂相關，屬機械性併發症。",
+     "refs": [
+      [
+       3,
+       "251"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "鏡片造成的角膜形狀改變在軟式與 RGP 鏡片都會發生，但以硬式鏡片較常見，多數在停戴後恢復。",
+     "refs": [
+      [
+       3,
+       "251"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-10",
+   "ch": "4-2",
+   "stem": "有關眼科病理檢體的固定與送檢方式，下列敘述何者錯誤？",
+   "options": {
+    "A": "固定液的體積一般應至少為檢體組織體積的 10 倍",
+    "B": "需做 electron microscopy 的檢體（如 corneal microsporidia）宜以 glutaraldehyde 固定",
+    "C": "整顆眼球送檢前，應先於鞏膜開窗或注入 formalin，以確保眼內組織固定充分",
+    "D": "結膜切片應先攤平貼附於濾紙上數秒，再浸入固定液，以免捲曲而難以定位"
+   },
+   "answer": "C",
+   "summary": "眼球檢體直接懸浮於足量 formalin 中固定即可，不需也不宜先打開眼球、注射固定液或做鞏膜開窗。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "課本建議檢體浸泡的固定液量至少為組織體積的十倍。",
+     "refs": [
+      [
+       4,
+       "22"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "Table 2-1 列出 2.5% glutaraldehyde 用於電子顯微鏡檢查，例如 corneal microsporidia。",
+     "refs": [
+      [
+       4,
+       "20"
+      ],
+      [
+       4,
+       "23"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "眼球應在 formalin 中懸浮固定至少 24–48 小時；不必也不宜先打開眼球、注入固定液或開鞏膜窗，否則可能破壞病灶而影響判讀。",
+     "refs": [
+      [
+       4,
+       "22–23"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "結膜易捲曲，應攤平貼在乾燥濾紙上數秒後再連同濾紙放入固定液，固定後即無法重新整形。",
+     "refs": [
+      [
+       4,
+       "27"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-11",
+   "ch": "4-10",
+   "stem": "有關正常視網膜與視網膜色素上皮（RPE）的組織構造，下列敘述何者正確？",
+   "options": {
+    "A": "Nerve fiber layer 自視神經盤往 ora serrata 方向逐漸變薄",
+    "B": "組織學上黃斑部的定義，是 ganglion cell layer 僅有單層細胞的區域",
+    "C": "Foveola 同時含有 cone 與 rod 兩種感光細胞",
+    "D": "與周邊部相比，黃斑部的 RPE 細胞較矮、較寬且色素較少"
+   },
+   "answer": "A",
+   "summary": "視網膜各區構造不同：NFL 由視神經盤往 ora serrata 逐漸變薄；黃斑部 GCL 多於單層、foveola 只有 cones，黃斑部 RPE 較高、較窄且色素較多。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "課本指出神經纖維層由視神經盤向前往 ora serrata 逐漸變薄，最周邊近 ora serrata 處甚至可缺少部分視網膜分層。",
+     "refs": [
+      [
+       4,
+       "171"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "組織學上黃斑部是 ganglion cell layer 厚度超過單層細胞的區域；黃斑部以外 ganglion cell layer 才是單層。",
+     "refs": [
+      [
+       4,
+       "171"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Foveola 只含有 cone 感光細胞，fovea 也只有 cones。",
+     "refs": [
+      [
+       4,
+       "171"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "黃斑部的 RPE 細胞比其他區域更高、更窄且色素更多，排列成規則的六角形；黃斑部以外的 RPE 細胞較矮、直徑較大。",
+     "refs": [
+      [
+       4,
+       "172"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-12",
+   "ch": "4-16",
+   "stem": "下列眼底病灶在鑑別診斷上易被誤認為脈絡膜黑色素瘤，有關其特徵何者正確？",
+   "options": {
+    "A": "Choroidal osteoma 在超音波上呈高振幅回音並有 acoustic shadowing",
+    "B": "CHRPE 在年輕病人常見去色素的 lacunae，年長者則多呈均勻黑色",
+    "C": "Optic nerve melanocytoma 通常位於視神經盤正中央，呈對稱分布",
+    "D": "PEHCR 為年長者的周邊病灶，常合併 retinal detachment 且很少自行消退"
+   },
+   "answer": "A",
+   "summary": "Choroidal osteoma 的骨板在超音波上產生高振幅回音，並使病灶後方正常眼眶回音消失（acoustic shadowing）。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "Choroidal osteoma 的骨板在超音波上呈高振幅回音，病灶後方的正常眼眶回音消失，即 acoustic shadowing。",
+     "refs": [
+      [
+       4,
+       "327"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "方向相反：年輕病人的 CHRPE 常呈均勻黑色，年長者才常出現去色素的 lacunae，且可能緩慢變大。",
+     "refs": [
+      [
+       4,
+       "326"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "視神經 melanocytoma 通常偏心地位於視神經盤上，可隆起，且常因延伸入神經纖維層而呈羽毛狀邊緣。",
+     "refs": [
+      [
+       4,
+       "326"
+      ],
+      [
+       4,
+       "301"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "PEHCR 合併視網膜剝離並不常見，而且幾乎都會自行消退。",
+     "refs": [
+      [
+       4,
+       "327"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-13",
+   "ch": "5-5",
+   "stem": "關於癌症相關視網膜病變（cancer-associated retinopathy, CAR）與自體免疫視網膜病變，下列敘述何者錯誤？",
+   "options": {
+    "A": "引起 CAR 的腫瘤以 small-cell lung carcinoma 居首，亦有乳癌與子宮癌的報告",
+    "B": "CAR 的視覺症狀常在潛在惡性腫瘤被發現之前即已出現",
+    "C": "Anti-recoverin antibody 見於大多數 CAR 病人，為敏感的篩檢指標",
+    "D": "Nonparaneoplastic AIR 應在完整全身檢查排除隱匿性惡性腫瘤後才診斷"
+   },
+   "answer": "C",
+   "summary": "Recoverin 抗體雖是 CAR 最具特異性的抗體，卻只出現在少數病人身上；檢驗陰性而臨床仍高度懷疑時須繼續找尋癌症。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "CAR 最常由小細胞肺癌引起，乳癌、子宮與子宮頸癌及其他肺癌也有報告。",
+     "refs": [
+      [
+       5,
+       "120"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "CAR 的症狀在數週至數月內惡化，往往在找到潛在惡性腫瘤之前就已出現。",
+     "refs": [
+      [
+       5,
+       "120"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Recoverin 抗體是特性最清楚、最具特異性的抗體，但只在少數 CAR 病人中測得；陰性結果不能排除 CAR，臨床懷疑仍高時應尋找潛在癌症。",
+     "refs": [
+      [
+       5,
+       "120"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "npAIR 的表現與 CAR 相似，必須先經完整全身評估排除隱匿性惡性腫瘤，才能做出此診斷。",
+     "refs": [
+      [
+       5,
+       "123"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-14",
+   "ch": "5-8",
+   "stem": "有關視索（optic tract）病灶與視索症候群（optic tract syndrome），下列敘述何者錯誤？",
+   "options": {
+    "A": "視索病灶與枕葉病灶所致的同側半盲，可藉 OKN 反應是否不對稱來區分",
+    "B": "視索的缺血性病灶並不常見，係由 anterior choroidal artery 阻塞所造成",
+    "C": "視索病灶可波及鄰近的 hypothalamic–pituitary system，因而合併內分泌異常",
+    "D": "單側視索病灶若合併同側眼 RAPD 或視力下降，提示病灶已延伸侵犯視神經"
+   },
+   "answer": "A",
+   "summary": "視索病灶所致的同側半盲 OKN 反應保持正常；視標往病灶側移動時 OKN 減弱是頂葉病灶的特徵。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "錯誤",
+     "text": "錯誤。視索或枕葉病灶所致的同側半盲，OKN 反應都保持正常，無法以 OKN 區分兩者；OKN 在視標往病灶側移動時減弱，是頂葉病灶（損及追視路徑）的特徵。",
+     "refs": [
+      [
+       5,
+       "189"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "視索損傷多來自動脈瘤、腫瘤或去髓鞘病灶；缺血性病灶少見，來自 anterior choroidal artery 阻塞。",
+     "refs": [
+      [
+       5,
+       "186"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "視索病灶可同時侵犯鄰近的下視丘–腦下垂體系統或錐體徑，分別造成內分泌異常或對側痙攣性偏癱。",
+     "refs": [
+      [
+       5,
+       "187"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "單側視索病灶本身不應造成同側眼 RAPD、視力或色覺下降；出現這些表現時，提示病灶已延伸至視神經。",
+     "refs": [
+      [
+       5,
+       "187"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-15",
+   "ch": "5-12",
+   "stem": "有關延髓外側症候群（lateral medullary syndrome）的血管成因與神經眼科表現，下列敘述何者正確？",
+   "options": {
+    "A": "最常見的血管成因為 PICA 本身阻塞，而非 vertebral artery 阻塞",
+    "B": "病灶側常出現 third-order Horner syndrome",
+    "C": "病人常感覺身體被拉向病灶的對側（lateropulsion）",
+    "D": "垂直掃視時，眼球可能偏向病灶側而走橢圓形路徑"
+   },
+   "answer": "D",
+   "summary": "延髓外側症候群多因近端 vertebral artery 阻塞，造成同側 first-order Horner 與向病灶側的 lateropulsion，垂直掃視可偏向病灶側呈橢圓路徑。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "延髓外側雖屬 PICA 供血區，但此症候群通常是近端 vertebral artery 阻塞所致。",
+     "refs": [
+      [
+       5,
+       "279"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "此症候群造成的是同側 first-order（中樞性）Horner syndrome，而非 third-order。",
+     "refs": [
+      [
+       5,
+       "279"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "同側前庭神經核受損，病人感覺被拉向病灶同側，而非對側。",
+     "refs": [
+      [
+       5,
+       "279"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "課本指出垂直掃視時眼球會偏向病灶側，因此路徑可呈橢圓形，屬 ocular lateropulsion 的表現。",
+     "refs": [
+      [
+       5,
+       "279"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-16",
+   "ch": "5-16",
+   "stem": "關於造成眼痛或頭痛的眼科次發性原因，下列敘述何者正確？",
+   "options": {
+    "A": "Acute optic neuritis 的眼球轉動痛，典型會持續 1 個月以上",
+    "B": "Trochleitis 患者約 90% 為男性，多以數日內的急性眼窩痛表現",
+    "C": "Posterior scleritis 眼球外觀可白而安靜，眼窩超音波可見 T sign",
+    "D": "Ocular ischemic syndrome 極少合併疼痛，有眼痛者不到一成"
+   },
+   "answer": "C",
+   "summary": "Posterior scleritis 的眼球外觀可能完全不紅，需靠後段檢查與眼窩超音波的 T sign 協助診斷。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Optic neuritis 的眼球轉動痛通常短暫，約少於 7 天；慢性眼球轉動痛反而不太像 optic neuritis。",
+     "refs": [
+      [
+       5,
+       "358"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Trochleitis 以女性為主（約 90%），病人典型有數月至數年的慢性眼窩痛，按壓 trochlea 會誘發疼痛。",
+     "refs": [
+      [
+       5,
+       "358"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "正確",
+     "text": "Posterior scleritis 的眼睛可以看起來白而安靜，後段可見脈絡膜或視網膜發炎，眼窩超音波出現 T sign 有助確診。",
+     "refs": [
+      [
+       5,
+       "358"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Ocular ischemic syndrome 將近一半的病人有疼痛，可源自缺血或 neovascular glaucoma。",
+     "refs": [
+      [
+       5,
+       "358"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-17",
+   "ch": "6-3",
+   "stem": "關於眼球的聚散運動（vergences）與眼動控制系統，下列何者正確？",
+   "options": {
+    "A": "中線目標造成雙鼻側（binasal）視網膜影像差異時，會誘發融像性聚合（fusional convergence）",
+    "B": "透過雙眼顯微鏡等儀器觀看時特別明顯的聚合，屬於近感性聚合（proximal convergence）",
+    "C": "正常人融合旋轉影像差異（torsional disparity），主要依靠範圍很大的融像性旋轉聚散（cyclovergence）",
+    "D": "平滑追視（smooth pursuit）的最高速度與掃視（saccade）相近，可達每秒 400°–500°"
+   },
+   "answer": "B",
+   "summary": "近感性（儀器）聚合是因意識到注視目標位於近處而誘發的聚合，在透過雙眼顯微鏡等儀器觀看時特別明顯。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "融像性聚合是由中線目標造成的雙顳側（bitemporal）視網膜影像差異所誘發；雙鼻側（binasal）影像差異誘發的是融像性開散（fusional divergence）。",
+     "refs": [
+      [
+       6,
+       "40–41"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "正確",
+     "text": "近感性（儀器）聚合源於心理上意識到注視目標在近處，透過雙眼顯微鏡等儀器觀看時特別明顯。",
+     "refs": [
+      [
+       6,
+       "40"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "融像性旋轉聚散雖可經特殊訓練加強，但正常情況下範圍非常有限；旋轉影像差異的融合主要靠感覺性適應（sensory adaptation）。",
+     "refs": [
+      [
+       6,
+       "41"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "每秒 400°–500° 是掃視系統的速度；平滑追視的潛伏期較掃視短，但最高速度只有每秒 30°–60°。",
+     "refs": [
+      [
+       6,
+       "41"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-18",
+   "ch": "6-10",
+   "stem": "嬰兒型斜視病童常合併 DVD（dissociated vertical deviation）。關於其臨床特徵與非手術處置，下列何者錯誤？",
+   "options": {
+    "A": "通常於 2 歲前出現，與水平斜視是否已手術矯正無關",
+    "B": "眼球被遮蓋或注意力不集中時，緩慢向上、向外飄移並伴隨外旋",
+    "C": "單側或明顯不對稱者，以光學方式模糊另一眼，促使 DVD 較明顯的眼注視，有時即可控制",
+    "D": "遮蓋眼移回正位時，對側眼會出現相對應的下斜視，符合 Hering's law"
+   },
+   "answer": "D",
+   "summary": "DVD 是任一眼不注視時即緩慢上飄的神經支配異常，回到正位時對側眼不會出現相應的下斜視，表面上違反 Hering's law。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "DVD 多在 2 歲前出現，無論其下的水平斜視是否已經手術矯正。",
+     "refs": [
+      [
+       6,
+       "138"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "任一眼在被遮蓋或視覺注意力不集中時，會緩慢向上並向外漂移，同時合併外旋。",
+     "refs": [
+      [
+       6,
+       "138"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "單側或高度不對稱的 DVD，有時只要以光學方式模糊另一眼，鼓勵 DVD 較明顯的眼睛注視即已足夠。",
+     "refs": [
+      [
+       6,
+       "123"
+      ],
+      [
+       6,
+       "139"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "錯誤",
+     "text": "DVD 眼回到原位時，對側眼並不會出現相對應的下斜視；每一眼只要不注視就上飄，這現象看似違反 Hering's law。",
+     "refs": [
+      [
+       6,
+       "124"
+      ],
+      [
+       6,
+       "138"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-19",
+   "ch": "6-16",
+   "stem": "關於 blepharophimosis–ptosis–epicanthus inversus syndrome（BPES），下列何者正確？",
+   "options": {
+    "A": "提眼瞼肌功能差，眼瞼下垂的修復通常採額肌懸吊術（frontalis suspension）",
+    "B": "合併卵巢早衰（premature ovarian failure）者通常屬於第 II 型",
+    "C": "瞼裂通常僅在垂直方向縮短，水平長度仍屬正常",
+    "D": "多為體染色體隱性遺傳，偶有散發病例"
+   },
+   "answer": "A",
+   "summary": "BPES 為散發或體染色體顯性遺傳，提眼瞼肌功能不佳，眼瞼下垂多以額肌懸吊術修復；第 I 型合併卵巢早衰，瞼裂水平與垂直皆縮短。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "BPES 患者提眼瞼肌功能差且無上眼瞼皺摺，眼瞼下垂多以額肌懸吊術修復，且可能在幼年早期即需手術。",
+     "refs": [
+      [
+       6,
+       "211"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "BPES 兩型皆有眼瞼異常，合併卵巢早衰的是第 I 型；兩型都曾發現 FOXL2 基因突變。",
+     "refs": [
+      [
+       6,
+       "211"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "BPES 的瞼裂在水平與垂直方向都縮短；水平瞼裂長度正常約 25–30 mm，患者僅約 18–22 mm。",
+     "refs": [
+      [
+       6,
+       "211"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "BPES 可為散發或體染色體顯性遺傳（第 7 冊亦稱典型為體染色體顯性），並非體染色體隱性遺傳。",
+     "refs": [
+      [
+       6,
+       "211"
+      ],
+      [
+       7,
+       "187"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-20",
+   "ch": "6-20",
+   "stem": "有關角膜輪部皮樣瘤（epibulbar／limbal dermoid），下列敘述何者錯誤？",
+   "options": {
+    "A": "病灶最常跨越下顳側（inferotemporal）的角膜輪部",
+    "B": "病灶在角膜側的前緣，常可見角膜基質的脂質浸潤",
+    "C": "手術切除病灶後，原本由病灶誘發的散光通常會隨之消失",
+    "D": "切除時一般將病灶削至與周圍組織齊平，多不需另做 patch graft"
+   },
+   "answer": "C",
+   "summary": "Epibulbar dermoid 可誘發散光與不等視性弱視，但切除病灶並不能消除已存在的散光，須以屈光矯正與弱視治療處理。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "Epibulbar dermoid 常跨在角膜輪部上，典型位置為下顳側；較少位於更中央的角膜。",
+     "refs": [
+      [
+       6,
+       "271"
+      ],
+      [
+       8,
+       "174"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "病灶朝角膜的前緣常可見基質脂質浸潤，BCSC 8 亦描述其前緣有類似 arcus 的脂質沉積。",
+     "refs": [
+      [
+       6,
+       "271"
+      ],
+      [
+       8,
+       "261"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "應讓家長了解，切除病灶並不能消除術前已存在的散光；病灶邊緣接近視軸時，術後疤痕與散光甚至可能增加。",
+     "refs": [
+      [
+       6,
+       "271"
+      ],
+      [
+       8,
+       "261"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "手術是將病灶切到與周圍組織平面齊平，一般不需切除下方透明角膜、游離周邊組織或補 patch graft；只有病灶深或疑似穿入前房時才需備好移植組織。",
+     "refs": [
+      [
+       6,
+       "272"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-21",
+   "ch": "6-24",
+   "stem": "規劃視網膜母細胞瘤（retinoblastoma）病童的治療方式與長期追蹤時，下列何者正確？",
+   "options": {
+    "A": "External beam radiotherapy 副作用少，目前為保留眼球的首選治療",
+    "B": "雙側病人發生 trilateral retinoblastoma 的風險低於單側病人",
+    "C": "帶 germline 變異者的非眼部第二原發腫瘤風險隨年齡累積，需長期追蹤",
+    "D": "單側且屬 somatic 變異者，仍需定期以 brain MRI 篩檢 PNET"
+   },
+   "answer": "C",
+   "summary": "帶 germline RB1 變異者終身有累積增加的非眼部第二原發腫瘤風險，需由腫瘤科與眼科長期追蹤；單側 somatic 變異者則無此額外風險。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "External beam radiotherapy 因會造成顱顏變形及照射區的續發腫瘤，現已很少用於治療 retinoblastoma。",
+     "refs": [
+      [
+       6,
+       "368"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "單側病人發生 trilateral retinoblastoma 的風險低於 0.5%，雙側病人則估計小於 5% 至 15%，雙側較高。",
+     "refs": [
+      [
+       6,
+       "368"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "正確",
+     "text": "帶 germline 致病變異者常發生非眼部腫瘤，其發生率隨年齡逐年累積，1 歲前接受 external-beam radiation 者更高，因此需由腫瘤科與眼科長期追蹤。",
+     "refs": [
+      [
+       6,
+       "369"
+      ],
+      [
+       4,
+       "379"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "單側且屬 somatic 變異的病人沒有再發生其他眼部或全身腫瘤的風險；定期 brain MRI 篩檢 CNS 轉移與 PNET 是針對 germline 變異者。",
+     "refs": [
+      [
+       6,
+       "369"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-22",
+   "ch": "7-2",
+   "stem": "有關眼窩 MRI 檢查的安全性考量，下列敘述何者錯誤？",
+   "options": {
+    "A": "鈦（titanium）製的眼窩或顏面骨板植入者，仍可安全接受 MRI",
+    "B": "Dental amalgam 屬於 ferromagnetic 物質，是 MRI 的禁忌",
+    "C": "嚴重腎衰竭病人使用 gadolinium，有發生 nephrogenic systemic fibrosis 的風險",
+    "D": "純金製的眼瞼植入重物（gold weight），在 7.0 Tesla 以下的 MRI 中屬相容"
+   },
+   "answer": "B",
+   "summary": "Dental amalgam 不具鐵磁性、不是 MRI 禁忌，只會造成影像假影；鈦金屬與純金眼瞼重物亦可接受 MRI。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "鈦屬順磁性（paramagnetic）材料，眼窩、顏面或顱骨有鈦製固定物的病人可安全接受 MRI。",
+     "refs": [
+      [
+       7,
+       "32"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Dental amalgam 並非鐵磁性物質，也不是 MRI 的禁忌；它的問題是在 MRI 與 CT 上都會產生假影、降低影像品質。",
+     "refs": [
+      [
+       7,
+       "32"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "課本比較表指出，嚴重腎衰竭（stage 4–5）病人使用 gadolinium 有 nephrogenic systemic fibrosis 的風險。",
+     "refs": [
+      [
+       7,
+       "31"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "以純金、純鉑或鉑銥合金製成的眼瞼植入重物，在磁場強度 7.0 Tesla 以下的 MRI 中屬相容。",
+     "refs": [
+      [
+       7,
+       "32"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-23",
+   "ch": "7-5",
+   "stem": "一名 6 歲兒童經影像懷疑為眼窩 rhabdomyosarcoma，關於其切片取樣與後續治療，下列何者正確？",
+   "options": {
+    "A": "若病灶侷限且具有 pseudocapsule，有機會將腫瘤完整切除",
+    "B": "全身性化學治療的主要目的在縮小眼窩原發腫瘤，而非清除微小轉移",
+    "C": "切片通常經由 lateral orbitotomy 進行，以減少上眼瞼的疤痕",
+    "D": "兒童接受眼窩放射治療後，副作用少見，骨骼發育多不受影響"
+   },
+   "answer": "A",
+   "summary": "眼窩 rhabdomyosarcoma 應盡速經前路眼窩切開取得組織，侷限且有假包膜者有機會完整切除，主要治療為放射治療加全身化學治療。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "教科書指出，若病灶局部侷限且有 pseudocapsule，有可能將腫瘤完整移除；另有跡象顯示殘餘腫瘤體積愈小，輔助放化療愈有效。",
+     "refs": [
+      [
+       7,
+       "94"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "教科書指出全身性化學治療的目的在消除顯微鏡下的細胞轉移；1965 年後放射治療與全身化學治療成為主要治療。",
+     "refs": [
+      [
+       7,
+       "95–96"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "切片通常經由 anterior orbitotomy（例如經上眼瞼）進行，而非 lateral orbitotomy。",
+     "refs": [
+      [
+       7,
+       "94"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "放射治療的副作用在兒童很常見，包括白內障、放射性皮膚炎，以及眼窩尚未發育完成時的骨骼發育不全（bony hypoplasia）。",
+     "refs": [
+      [
+       7,
+       "96"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-24",
+   "ch": "7-9",
+   "stem": "有關眼瞼的 orbital septum、眼窩脂肪與下眼瞼 retractors，下列敘述何者錯誤？",
+   "options": {
+    "A": "非東亞人上眼瞼的 septum 多於 tarsus 上緣上方 2–5 mm 處與 levator aponeurosis 融合",
+    "B": "下眼瞼有三個脂肪墊，inferior oblique 走行於中央與外側脂肪墊之間",
+    "C": "上眼瞼中央（preaponeurotic）脂肪墊位於 orbital septum 之後、levator aponeurosis 之前",
+    "D": "Capsulopalpebral fascia 源自 inferior rectus 末端，相當於上眼瞼的 levator aponeurosis"
+   },
+   "answer": "B",
+   "summary": "下眼瞼有內、中、外三個脂肪墊：inferior oblique 隔開內側與中央脂肪墊，其 arcuate expansion 隔開中央與外側脂肪墊。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "上眼瞼 orbital septum 通常在 tarsus 上緣上方 2–5 mm 與 levator aponeurosis 融合；東亞人則融合於 tarsus 上緣以下。",
+     "refs": [
+      [
+       7,
+       "177"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Inferior oblique 走行於內側與中央脂肪墊之間；分隔中央與外側脂肪墊的是 inferior oblique 的 arcuate expansion。",
+     "refs": [
+      [
+       7,
+       "165"
+      ],
+      [
+       7,
+       "177"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "上眼瞼中央脂肪墊緊貼 orbital septum 後方、levator aponeurosis 前方，是眼瞼手術與撕裂傷修補的重要地標。",
+     "refs": [
+      [
+       7,
+       "177–178"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "下眼瞼 capsulopalpebral fascia 類比上眼瞼的 levator aponeurosis，起源於 inferior rectus 末端肌纖維的 capsulopalpebral head。",
+     "refs": [
+      [
+       7,
+       "181"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-25",
+   "ch": "7-12",
+   "stem": "有關眼瞼下垂（blepharoptosis）的手術選擇與併發症，下列何者錯誤？",
+   "options": {
+    "A": "Frontalis suspension 使用 silicone rod 等合成材料時，不需取組織，日後也較易調整或移除",
+    "B": "比較點 2.5% phenylephrine 前後的 MRD1，可篩選適合 internal approach 的病人",
+    "C": "Autogenous fascia lata 一般用於至少 3 歲或體重 35 磅以上的病人",
+    "D": "Overcorrection（矯正過度）為眼瞼下垂修復手術最常見的併發症"
+   },
+   "answer": "D",
+   "summary": "眼瞼下垂修復最常見的併發症是矯正不足（undercorrection），並需與術後早期水腫造成的 mechanical ptosis 區分。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "Silicone rod 與多股縫線等合成材料常用於 frontalis suspension，不需另做取材手術，必要時也較容易調整或移除。",
+     "refs": [
+      [
+       7,
+       "273"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "點 2.5% phenylephrine 後比較 MRD1 的變化，可找出適合經結膜（internal）途徑手術，例如 MMCR 的病人。",
+     "refs": [
+      [
+       7,
+       "270"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "自體 tensor fascia lata 長期效果好但需另做取材手術，一般用於 3 歲以上或體重至少 35 磅的病人。",
+     "refs": [
+      [
+       7,
+       "271"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "錯誤",
+     "text": "課文指出最常見的併發症是矯正不足（undercorrection）；矯正過度只是其他可能併發症之一。",
+     "refs": [
+      [
+       7,
+       "273"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-26",
+   "ch": "8-3",
+   "stem": "關於水液缺乏型乾眼（aqueous tear deficiency, ATD）的治療，下列何者錯誤？",
+   "options": {
+    "A": "Collagen punctal plug 在淚小管內可維持數月至數年，阻塞效果與 silicone plug 相當",
+    "B": "Varenicline 鼻噴劑為 nicotinic acetylcholine receptor agonist，可見打噴嚏、咳嗽等副作用",
+    "C": "Pilocarpine 與 cevimeline 可刺激淚腺分泌，但 FDA 並未核准其用於治療乾眼",
+    "D": "Topical lifitegrast 5% 的副作用包括眼部輕微刺激、短暫視力模糊及味覺改變"
+   },
+   "answer": "A",
+   "summary": "Collagen punctal plug 數天內即溶解且無法完全阻塞淚小管；可留置數月至數年的是 silicone plug。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Collagen plug 通常數天內就會溶解，且無法完整阻塞 canaliculus；能留置數月甚至數年的是 silicone plug。",
+     "refs": [
+      [
+       8,
+       "67"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "Varenicline 鼻噴劑是每日兩次使用的 nicotinic acetylcholine receptor agonist，第三期試驗中打噴嚏、咳嗽、喉嚨刺激等非眼部副作用常見但輕微。",
+     "refs": [
+      [
+       8,
+       "66"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "作為 cholinergic agonist，pilocarpine 與 cevimeline 刺激唾液腺與淚腺的 muscarinic receptor；雖對 Sjogren syndrome 的口乾與乾眼皆有效，此用途 FDA 核准的是 xerostomia，並未核准用於治療乾眼。",
+     "refs": [
+      [
+       8,
+       "66"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "Lifitegrast 5% 可抑制 T 細胞遷移與活化，副作用包括輕微眼部刺激、短暫視力模糊及味覺改變。",
+     "refs": [
+      [
+       8,
+       "65"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-27",
+   "ch": "8-6",
+   "stem": "下列角膜沉積物所含的物質或其沉積位置，何者描述正確？",
+   "options": {
+    "A": "Adrenochrome deposition 是長期點用含 epinephrine 藥物後的鐵質沉積",
+    "B": "Ochronosis 見於 alkaptonuria，色素沉積於周邊角膜的上皮及淺層基質",
+    "C": "Siderosis（鐵質異物所致）的沉積主要位於 corneal endothelium",
+    "D": "Radial keratotomy 術後的鐵質沉積典型呈 pseudo-Fleischer ring 樣環狀"
+   },
+   "answer": "B",
+   "summary": "依角膜沉積物表格，ochronosis 為 alkapton 色素沉積於周邊角膜上皮與淺層基質；adrenochrome 為氧化的 epinephrine，siderosis 主要在基質，RK 後鐵沉積呈星狀。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Adrenochrome 是氧化 epinephrine 形成的類黑色素色素，並非鐵質；除局部 epinephrine 製劑外，口服 tetracycline 或 minocycline 也可引起。",
+     "refs": [
+      [
+       8,
+       "142"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "正確",
+     "text": "Ochronosis 為代謝疾病 alkaptonuria 的 alkapton（類黑色素）色素，沉積於周邊角膜的上皮與淺層基質。",
+     "refs": [
+      [
+       8,
+       "142"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "鐵質異物造成的 siderosis 主要沉積在角膜基質，部分病例可見於上皮，而非內皮。",
+     "refs": [
+      [
+       8,
+       "142"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "RK 術後的鐵質沉積典型為旁中央的星狀（stellate）圖形；pseudo-Fleischer ring 見於 hyperopic ablation 之後。",
+     "refs": [
+      [
+       8,
+       "142–143"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-28",
+   "ch": "8-9",
+   "stem": "關於角膜球狀擴張（keratoglobus），下列敘述何者錯誤？",
+   "options": {
+    "A": "通常出生時即已存在，且多數不具遺傳性",
+    "B": "角膜直徑正常，呈瀰漫性變薄且以周邊最明顯",
+    "C": "可發生 Descemet membrane 自發破裂與 hydrops，但通常不見 iron line 及前基質瘢痕",
+    "D": "Penetrating keratoplasty 的預後較其他角膜膨隆疾病為佳"
+   },
+   "answer": "D",
+   "summary": "Keratoglobus 多為出生即有、角膜直徑正常而瀰漫變薄（周邊最甚），可發生 hydrops 但少見鐵線與前方瘢痕，PK 預後比其他膨隆疾病差。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "與 keratoconus 及 PMD 不同，keratoglobus 通常出生時即存在，且通常不是遺傳性的。",
+     "refs": [
+      [
+       8,
+       "233"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "角膜呈球形、前房深而直徑正常，表現為瀰漫性變陡與變薄，且以周邊最嚴重。",
+     "refs": [
+      [
+       8,
+       "233"
+      ],
+      [
+       8,
+       "235"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "Keratoglobus 可出現 Descemet membrane 自發性破裂而形成角膜水腫，但不像 keratoconus 那樣常見鐵線、應力線或前方瘢痕。",
+     "refs": [
+      [
+       8,
+       "233"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Keratoglobus 行 PK 的預後遠比其他角膜膨隆疾病差；需介入時可考慮先做 lamellar keratoplasty 再行 PK。",
+     "refs": [
+      [
+       8,
+       "235"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-29",
+   "ch": "8-13",
+   "stem": "關於 Stevens-Johnson syndrome（SJS）與 toxic epidermal necrolysis（TEN），下列敘述何者錯誤？",
+   "options": {
+    "A": "依皮膚受侵犯面積分類，超過 30% 者為 TEN，10%–30% 者為 SJS/TEN overlap",
+    "B": "急性期為 IgE 媒介的 type I 即發型過敏反應，於接觸藥物後數小時內發作",
+    "C": "除皮膚外至少侵犯 2 處黏膜，其中以結膜與口咽最常受累",
+    "D": "慢性期施行 penetrating keratoplasty 預後極差，多保留給進行性變薄或穿孔的眼睛"
+   },
+   "answer": "B",
+   "summary": "SJS–TEN 急性期屬遲發型（type IV）過敏反應，多在接觸誘發藥物後 4–28 天發生，並非 IgE 媒介的即發型反應。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "目前依皮膚受侵犯面積命名：SJS 少於 10%，SJS/TEN overlap 為 10%–30%，TEN 超過 30%。",
+     "refs": [
+      [
+       8,
+       "355"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "課本指出急性期通常是遲發型（type IV）過敏反應，於接觸誘發物後 4–28 天出現，由 T 細胞活化導致角質細胞凋亡，而非 IgE 媒介的數小時內反應。",
+     "refs": [
+      [
+       8,
+       "356–357"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "SJS–TEN 是同時侵犯皮膚與至少 2 處黏膜的急性水皰性發炎反應，最常受累的黏膜組織是結膜與口咽。",
+     "refs": [
+      [
+       8,
+       "355"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "慢性病人接受 penetrating keratoplasty 的預後極差，一般只用於角膜進行性變薄或穿孔的情況。",
+     "refs": [
+      [
+       8,
+       "358"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-30",
+   "ch": "8-16",
+   "stem": "關於深層前層角膜移植（deep anterior lamellar keratoplasty, DALK）的手術技術，下列敘述何者正確？",
+   "options": {
+    "A": "供體角膜鑽取後保留其 Descemet membrane，一併縫合於受贈者的基質床上",
+    "B": "Type II big bubble 較透明，並傾向延伸超出角膜中央 8 mm",
+    "C": "OCT 研究顯示殘留 80 微米的基質床對術後視力並無明顯影響",
+    "D": "術中無法暴露 Descemet membrane 時，改行 PK 一般優於手動剝離基質"
+   },
+   "answer": "B",
+   "summary": "DALK 的 type II big bubble 是 Dua layer 與 Descemet membrane 分離形成，較 type I 少見且脆弱，特徵為較透明並傾向延伸超過中央 8 mm。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "移除受贈者基質後，全層供體角膜鑽取後要先去除其 Descemet membrane 再縫合，並非保留。",
+     "refs": [
+      [
+       8,
+       "477"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "正確",
+     "text": "Type II big bubble 較少見但較脆弱易破，辨認特徵是透明度較高且傾向延伸超出角膜中央 8 mm。",
+     "refs": [
+      [
+       8,
+       "476"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "OCT 研究中殘留 20 微米基質不影響視力，但殘留 80 微米則與視力下降相關。",
+     "refs": [
+      [
+       8,
+       "476"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "無法暴露 Descemet membrane 時，一般以手動剝離優於改行 PK，只是可能因基質殘留與介面混濁而影響最佳矯正視力。",
+     "refs": [
+      [
+       8,
+       "476–477"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-31",
+   "ch": "9-4",
+   "stem": "關於人類白血球抗原（HLA）的遺傳、結構與疾病關聯，下列何者錯誤？",
+   "options": {
+    "A": "兩位兄弟姊妹帶有完全相同 HLA haplotypes 的機率約為 25%",
+    "B": "HLA 與疾病的關聯可用來找出高風險族群，但不能當作診斷標記",
+    "C": "HLA class II 分子由 α chain 與 β2-microglobulin chain 組成",
+    "D": "MHC class III 區域位於 class I 與 class II 之間，含有編碼部分補體成分的基因"
+   },
+   "answer": "C",
+   "summary": "HLA class II 分子由 α chain 與 β chain 組成，β2-microglobulin 則是 class I 分子的成分；HLA 關聯只代表風險而非診斷依據。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "每個孩子各自從父母各繼承一組 haplotype，兩位手足 HLA haplotypes 完全相同與完全不同的機率各為 25%。",
+     "refs": [
+      [
+       9,
+       "63"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "課本強調 HLA 關聯只能辨識風險較高的人，不是診斷標記；有此 haplotype 不一定發病，病人也不一定帶有。",
+     "refs": [
+      [
+       9,
+       "64"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Class II 分子由 α chain 與 β chain 組成；α chain 搭配 β2-microglobulin chain 的是 class I 分子。",
+     "refs": [
+      [
+       9,
+       "63–64"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "Class III 位於 class I 與 class II 之間，包含與免疫相關及無關的基因，其中有編碼補體成分與 tumor necrosis factor 等的基因。",
+     "refs": [
+      [
+       9,
+       "63"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-32",
+   "ch": "9-8",
+   "stem": "JIA 病童的葡萄膜炎，在臨床病程與治療方面，下列何者正確？",
+   "options": {
+    "A": "Systemic arthritis（Still disease）亞型合併葡萄膜炎的比例最高",
+    "B": "眼部發炎的嚴重度與發作時機，通常與關節炎活動度密切相關",
+    "C": "JIA 病人發生葡萄膜炎的平均年齡約為 12 歲",
+    "D": "全身性類固醇可短期使用，但兒童有骨骺提早閉合致生長遲緩的風險"
+   },
+   "answer": "D",
+   "summary": "JIA 葡萄膜炎平均 6 歲發病、與關節炎活動度少有相關，Still disease 少見葡萄膜炎；全身性類固醇在兒童有生長遲緩之虞，故多需改用免疫調節治療。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Systemic arthritis（Still disease）以發燒、皮疹、淋巴結與肝脾腫大為特徵，葡萄膜炎在此亞型很少見。",
+     "refs": [
+      [
+       9,
+       "152"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "課本指出眼部發炎與關節發炎在嚴重度或時機上通常很少或沒有相關。",
+     "refs": [
+      [
+       9,
+       "152"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "JIA 病人葡萄膜炎的平均發病年齡為 6 歲，而非 12 歲。",
+     "refs": [
+      [
+       9,
+       "152"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "全身性類固醇可短期使用，但兒童特別容易因骨骺提早閉合而生長遲緩，因此通常需要改用可減少類固醇的全身性 IMT。",
+     "refs": [
+      [
+       9,
+       "153–154"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-33",
+   "ch": "9-10",
+   "stem": "SLE 病人出現後段眼部病變（如 lupus retinopathy）時，下列敘述何者正確？",
+   "options": {
+    "A": "Lupus choroidopathy 典型表現為單一孤立的脈絡膜病灶，而非多發性病變",
+    "B": "嚴重的視網膜血管阻塞可與 CNS lupus 及 antiphospholipid antibodies 有關",
+    "C": "視網膜缺血範圍有限，不至於引起 retinal neovascularization 或玻璃體出血",
+    "D": "SLE 腎炎併高血壓所致的高血壓性視網膜病變，不會出現視神經盤水腫（disc edema）"
+   },
+   "answer": "B",
+   "summary": "Lupus retinopathy 的缺血可很廣泛，嚴重的視網膜血管阻塞可與 CNS lupus 及抗磷脂抗體相關；lupus choroidopathy 則呈多發性病變。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Lupus choroidopathy 由自體抗體引發的脈絡膜血栓可造成脈絡膜梗塞、多發性 RPE 剝離及視網膜下液，BCSC 12 亦描述其表現為多發性漿液性視網膜剝離，並非單一孤立病灶。",
+     "refs": [
+      [
+       9,
+       "202"
+      ],
+      [
+       12,
+       "262"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "正確",
+     "text": "嚴重的視網膜血管阻塞性疾病可與中樞神經系統狼瘡及抗磷脂抗體的存在相關。",
+     "refs": [
+      [
+       9,
+       "202"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Lupus retinopathy 的視網膜缺血與無灌流可以很廣泛，進而造成視網膜新生血管及玻璃體出血。",
+     "refs": [
+      [
+       9,
+       "202"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "SLE 引起的高血壓與腎炎所致的高血壓性視網膜病變，除與 lupus retinopathy 相似的表現外，還可能出現小動脈狹窄、視網膜出血及視神經盤水腫。",
+     "refs": [
+      [
+       9,
+       "201"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-34",
+   "ch": "9-11",
+   "stem": "關於貓抓病（cat-scratch disease）的眼部表現與診斷，下列何者正確？",
+   "options": {
+    "A": "Neuroretinitis 是 Bartonella henselae 感染最常見的眼後段表現",
+    "B": "視神經盤水腫與 peripapillary serous RD 多在 macular star 出現數週後才發生",
+    "C": "Neuroretinitis 多為雙側且對稱，單側者少見",
+    "D": "單次 IFA 或 EIA 測得 IgG 或 IgM 效價陽性，即足以確診"
+   },
+   "answer": "D",
+   "summary": "貓抓病的診斷依典型臨床表現加上血清學確認，單次 IFA 或 EIA 的 IgG 或 IgM 效價陽性即可確診。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "B henselae 感染最常見的眼後段表現是小範圍的局部視網膜炎；neuroretinitis 是最為人熟知者，但僅見於 1%–2% 的病人。",
+     "refs": [
+      [
+       9,
+       "249"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "視神經盤水腫合併視乳頭旁漿液性視網膜剝離可在 macular star 出現前 2–4 週即被觀察到，順序與題述相反。",
+     "refs": [
+      [
+       9,
+       "249–250"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Bartonella 相關 neuroretinitis 最常為單側；雖有雙側病例報告，但多半不對稱。",
+     "refs": [
+      [
+       9,
+       "249"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "抗 B henselae 抗體可用 IFA、EIA 或 Western blot 測得，單一次 IFA 或 EIA 的 IgG 或 IgM 效價陽性就足以確診貓抓病。",
+     "refs": [
+      [
+       9,
+       "251"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-35",
+   "ch": "10-2",
+   "stem": "下列關於睫狀突（ciliary processes）分泌房水之機轉的敘述，何者錯誤？",
+   "options": {
+    "A": "Ultrafiltration 為房水生成的主要機轉，其貢獻大於 active secretion",
+    "B": "Active secretion 不受壓力影響，需耗能逆電化學梯度運送離子",
+    "C": "睫狀上皮中數量最多的 adrenergic receptor 為 β2-receptor",
+    "D": "房水生成速率會隨年齡增加而下降"
+   },
+   "answer": "A",
+   "summary": "房水生成以不受壓力影響、需耗能的 active secretion 為主，ultrafiltration 則是依壓力梯度的被動過程。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "錯誤",
+     "text": "課本指出 active secretion 才占房水生成的大部分；ultrafiltration 是隨壓力梯度移動的過程，並非主要機轉。",
+     "refs": [
+      [
+       10,
+       "23"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "Active secretion 需要能量，將鈉、氯、碳酸氫根等離子逆電化學梯度運送，且與壓力無關。",
+     "refs": [
+      [
+       10,
+       "23"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "β2-receptor 是睫狀上皮最普遍的 adrenergic receptor，阻斷它可減少房水生成。",
+     "refs": [
+      [
+       10,
+       "24"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "房水生成速率隨晝夜節律變化，並會隨年齡增加而減少。",
+     "refs": [
+      [
+       10,
+       "28"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-36",
+   "ch": "10-6",
+   "stem": "關於標準自動視野檢查（SAP）的刺激光點與閾值測定，下列敘述何者錯誤？",
+   "options": {
+    "A": "Stimulus size 由 I 到 V，每升一級面積增為 4 倍，HFA 最常用的是 Size III",
+    "B": "SITA Faster 省略了 false-negative 與 fixation-loss catch trials，以縮短檢查時間",
+    "C": "以 Size III 測得 <0 dB 的位置即代表全盲，改用 Size V 光點也無法看見",
+    "D": "HFA 的光強度每改變 1 log unit（10 倍），相當於 10 dB 的差異"
+   },
+   "answer": "C",
+   "summary": "<0 dB 僅表示該尺寸的最強光點未被看見，不代表全盲；同一位置改用較大的 Size V 光點仍可能被看到。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "各級 stimulus 面積依序為前一級的 4 倍（Size I 至 Size V），HFA 最常使用 Size III。",
+     "refs": [
+      [
+       10,
+       "88"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "SITA Faster 透過調整起始光強度、減少 reversal 次數，並取消 false-negative 與 fixation-loss catch trials 來縮短時間。",
+     "refs": [
+      [
+       10,
+       "89"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "<0 dB 只代表該尺寸最強光點未被察覺，並非全盲；同位置改用 Size V 等較大光點仍可能看得見。",
+     "refs": [
+      [
+       10,
+       "88"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "HFA 的光強度範圍跨 5 個數量級，每 1 log unit 的變化對應 10 dB。",
+     "refs": [
+      [
+       10,
+       "88"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-37",
+   "ch": "10-8",
+   "stem": "有關上鞏膜靜脈壓升高（elevated episcleral venous pressure）相關的青光眼，下列何者正確？",
+   "options": {
+    "A": "Superior vena cava syndrome 屬於血管畸形（vascular malformation）類病因",
+    "B": "病人常以紅眼合併明顯搔癢及分泌物來就診",
+    "C": "大多數病例找不到明確病因（idiopathic），有些病例可能具家族性",
+    "D": "施行濾過手術時發生脈絡膜積液或出血的風險低，無須預防性處置"
+   },
+   "answer": "C",
+   "summary": "上鞏膜靜脈壓升高的病例多屬原因不明，表現為無不適的慢性紅眼，濾過手術時應考慮預防脈絡膜積液或出血。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Table 8-1 將上鞏膜靜脈壓升高的病因分為血管畸形與靜脈阻塞兩類；superior vena cava syndrome 屬於靜脈阻塞，而非血管畸形。",
+     "refs": [
+      [
+       10,
+       "140"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "這類病人的紅眼是慢性的，通常沒有眼睛不適、搔癢或分泌物。",
+     "refs": [
+      [
+       10,
+       "140"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "正確",
+     "text": "部分病人可追溯到頭部外傷所致的瘻管，但多數病例屬特發性，有些則呈家族性。",
+     "refs": [
+      [
+       10,
+       "140"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "濾過手術有發生 ciliochoroidal effusion 或 suprachoroidal hemorrhage 的風險，應考慮預防性 sclerotomy 或 scleral window。",
+     "refs": [
+      [
+       10,
+       "142"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-38",
+   "ch": "10-10",
+   "stem": "關於玻璃體視網膜手術或 PRP 後發生的續發性隅角閉鎖，下列何者錯誤？",
+   "options": {
+    "A": "Encircling band 可引起脈絡膜滲漏及睫狀體前旋，使周邊虹膜變平而中央前房相對較深",
+    "B": "眼內注入氣體或矽油後若需 iridotomy，宜做在上方，以免開口被氣體或矽油阻塞",
+    "C": "PRP 後的隅角閉鎖一般為自限性，以 cycloplegic、局部類固醇及 aqueous suppressants 暫時治療",
+    "D": "Scleral buckle 壓迫 vortex vein 而升高上鞏膜靜脈壓時，可能須移動 buckle 或放鬆 encircling band"
+   },
+   "answer": "B",
+   "summary": "氣體與矽油比房水輕、會浮到眼睛上方，因此玻璃體切除術後的 iridotomy 或 iridectomy 應做在下方。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "Scleral buckle（尤其 encircling band）常伴隨脈絡膜滲漏與睫狀體前旋，使周邊虹膜變平、中央前房相對較深，進而造成隅角狹窄或閉鎖。",
+     "refs": [
+      [
+       10,
+       "181"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "氣體與矽油密度比房水低，病人直立時會升到眼睛上方，所以 iridotomy 或 iridectomy 應做在下方，而非上方。",
+     "refs": [
+      [
+       10,
+       "182"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "PRP 後睫狀體增厚前旋並常有環狀前脈絡膜滲漏，此類隅角閉鎖一般會自行緩解，以睫狀肌麻痺劑、局部類固醇及房水抑制劑暫時處理即可。",
+     "refs": [
+      [
+       10,
+       "182"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "Scleral buckle 壓迫 vortex vein 會妨礙靜脈回流、升高上鞏膜靜脈壓與眼壓，這類病例可能只有移動 buckle 或放鬆環扣帶才會改善。",
+     "refs": [
+      [
+       10,
+       "181–182"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-39",
+   "ch": "10-12",
+   "stem": "青光眼病人需以口服 acetazolamide 或 methazolamide 暫時控制眼壓，下列用藥考量何者正確？",
+   "options": {
+    "A": "Methazolamide 的作用時間較 acetazolamide 短，但降眼壓效果較強",
+    "B": "Acetazolamide 主要經肝臟代謝，腎功能不全者不必調降劑量",
+    "C": "建議常規定期檢驗 CBC，以預測 aplastic anemia 等血液惡病質",
+    "D": "肝硬化病人禁用全身性 CAIs，因其可使血氨上升而誘發 hepatic encephalopathy"
+   },
+   "answer": "D",
+   "summary": "全身性 CAI 使尿液鹼化、氨排出減少，血氨上升可誘發肝性腦病變，故肝硬化為禁忌。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "方向相反：methazolamide 的作用時間比 acetazolamide 長、與血清蛋白結合較少，但降眼壓效果較弱。",
+     "refs": [
+      [
+       10,
+       "233"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Acetazolamide 不經代謝、由腎臟排出，腎功能不全者須謹慎並減量；經肝臟代謝的是 methazolamide。",
+     "refs": [
+      [
+       10,
+       "233"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "曾有人建議定期驗 CBC，但其無法預測血液惡病質，因此一般並不建議常規檢驗。",
+     "refs": [
+      [
+       10,
+       "234"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "尿液變鹼使氨的排出減少，血氨升高可誘發肝性腦病變，因此肝硬化病人禁用全身性 CAI。",
+     "refs": [
+      [
+       10,
+       "234"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-40",
+   "ch": "11-2",
+   "stem": "下列關於水晶體囊成分與水晶體纖維層次排列的敘述，何者正確？",
+   "options": {
+    "A": "水晶體囊是以 type I collagen 為主所構成的基底膜",
+    "B": "新纖維形成時舊纖維會被排出，故成人水晶體大小不再增加",
+    "C": "水晶體囊的最外層稱為 zonular lamella，為懸韌帶纖維的附著處",
+    "D": "胚胎期形成的 embryonic nucleus 位於成人水晶體的最外層"
+   },
+   "answer": "C",
+   "summary": "水晶體囊外層的 zonular lamella 是懸韌帶纖維附著的位置。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "水晶體囊是由上皮細胞分泌、以 type IV collagen 與其他基質蛋白構成的彈性基底膜，不是 type I collagen。",
+     "refs": [
+      [
+       11,
+       "20"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "新纖維不斷加入時水晶體不會流失細胞，舊纖維被擠壓向中央，水晶體終生持續生長。",
+     "refs": [
+      [
+       11,
+       "20"
+      ],
+      [
+       11,
+       "23"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "正確",
+     "text": "水晶體囊外層稱為 zonular lamella，作為懸韌帶纖維的附著點。",
+     "refs": [
+      [
+       11,
+       "20"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "最老的 embryonic 與 fetal nucleus 於胚胎期形成並留在水晶體中央；最外層是最新形成的纖維，構成皮質。",
+     "refs": [
+      [
+       11,
+       "23"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-41",
+   "ch": "11-5",
+   "stem": "有關皮質型白內障（cortical cataract）的表現與進展，下列敘述何者錯誤？",
+   "options": {
+    "A": "裂隙燈下最早可見的徵象，為前或後皮質出現空泡（vacuoles）與水裂（water clefts）",
+    "B": "楔形混濁（cortical spokes）於裂隙燈下呈白色，以 retroillumination 觀察則呈暗影",
+    "C": "皮質進一步液化，使水晶體核可在囊袋內自由移動者，稱為 morgagnian cataract",
+    "D": "變性皮質經囊膜漏出後，水晶體膨大且囊膜緊繃者，稱為 hypermature cataract"
+   },
+   "answer": "D",
+   "summary": "皮質全白為 mature（吸水膨大為 intumescent），皮質漏出致囊膜皺縮為 hypermature，皮質液化使核可移動為 morgagnian。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "皮質型白內障在裂隙燈下最先看到的是前或後皮質的空泡與水裂，皮質層間可被液體分開。",
+     "refs": [
+      [
+       11,
+       "62"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "周邊形成、尖端朝中央的楔形混濁，直接照明呈白色，後照法則呈暗色陰影。",
+     "refs": [
+      [
+       11,
+       "62"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "皮質更進一步液化、核可在囊袋內自由移動時，稱為 morgagnian cataract。",
+     "refs": [
+      [
+       11,
+       "63"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Hypermature cataract 是變性皮質漏出後，囊膜呈皺縮（wrinkled and shrunken）；吸水膨大者為成熟期的 intumescent cataract。",
+     "refs": [
+      [
+       11,
+       "63"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-42",
+   "ch": "11-7",
+   "stem": "有關白內障手術計算人工水晶體度數所需的眼球測量，下列何者錯誤？",
+   "options": {
+    "A": "多數醫師要求先停戴 RGP 隱形眼鏡數週再測量，軟式隱形眼鏡所需時間較短",
+    "B": "兩眼眼軸長差異通常不超過 0.3 mm，若無屈光差異等原因而差異較大，應懷疑測量誤差",
+    "C": "術中像差測量（intraoperative aberrometry）不適用於無法配合門診檢查的兒童或成人",
+    "D": "光學生物測量儀需病人注視目標，所測得的是沿視軸（visual axis）的眼軸長"
+   },
+   "answer": "C",
+   "summary": "術中像差測量可直接決定最適 IOL 度數，對無法配合門診檢查的兒童或成人特別有用。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "測量前須減少隱形眼鏡造成的角膜變形；各醫師偏好不同，但多數要求停戴 RGP 數週，軟式隱形眼鏡則可較短。",
+     "refs": [
+      [
+       11,
+       "116"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "兩眼眼軸差通常在 0.3 mm 以內；差距較大時，除非有屈光差異或其他眼部發現可解釋，否則可能是測量不準，應記錄並說明。",
+     "refs": [
+      [
+       11,
+       "114"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "課本指出術中像差測量可直接決定最適 IOL 度數，對無法配合門診檢查的兒童或成人病人反而特別有用。",
+     "refs": [
+      [
+       11,
+       "114"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "光學生物測量儀要求病人注視目標，因此所得眼軸長是沿著視軸量測。",
+     "refs": [
+      [
+       11,
+       "114"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-43",
+   "ch": "11-11",
+   "stem": "有關 Nd:YAG laser posterior capsulotomy 的操作與術後變化，下列何者錯誤？",
+   "options": {
+    "A": "術後短暫眼壓上升的高峰約在治療後 2–3 小時",
+    "B": "術後眼壓上升在有玻璃體脫出或 IOL 未固定於囊袋內的眼睛較常見",
+    "C": "相較於其他材質，silicone IOL 受雷射損傷的閾值似乎較低",
+    "D": "初次擊發應聚焦於後囊前方，再逐步向後移動直到擊穿後囊"
+   },
+   "answer": "D",
+   "summary": "Nd:YAG 後囊切開應先聚焦於後囊稍後方，再逐步往前移動；術後短暫眼壓上升約於 2–3 小時達高峰。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "部分病人術後出現短暫眼壓上升，高峰約在治療後 2–3 小時，推測與雷射打散的碎屑阻塞房水流出有關。",
+     "refs": [
+      [
+       11,
+       "212"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "此種眼壓上升在有玻璃體脫出、IOL 不在囊袋內或原本就有青光眼的眼睛較常見。",
+     "refs": [
+      [
+       11,
+       "212"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "任何後房 IOL 都可能被雷射損傷，而 silicone 材質的損傷閾值看來比其他材質低。",
+     "refs": [
+      [
+       11,
+       "211"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "錯誤",
+     "text": "方向相反：最安全的做法是先聚焦於後囊後表面稍後方，之後往前移動直到擊穿；聚焦在 IOL 後方太遠則無效。",
+     "refs": [
+      [
+       11,
+       "211–212"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-44",
+   "ch": "11-12",
+   "stem": "青光眼病人接受白內障手術時，下列敘述何者正確？",
+   "options": {
+    "A": "單純 phacoemulsification 帶來的降眼壓效果，會隨時間逐漸增強",
+    "B": "預期日後可能需做 filtering surgery 者，宜採 scleral tunnel 而非 clear corneal 切口",
+    "C": "術後因殘留 OVD 造成的眼壓上升，在小樑網外流減少的青光眼眼睛反而較輕微",
+    "D": "已做 peripheral iridotomy 的眼睛，前房注入染劑時可能經 PI 染到玻璃體"
+   },
+   "answer": "D",
+   "summary": "有 peripheral iridotomy 的眼睛，前房注入染劑時須小心，染劑可能經 PI 進入後方而染到玻璃體。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "單純白內障手術雖可降低眼壓，但這個降壓效果會隨時間減弱，而非增強。",
+     "refs": [
+      [
+       11,
+       "246"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "小切口的 clear corneal 術式可減少結膜損傷，對日後可能需要濾過手術的病人特別重要。",
+     "refs": [
+      [
+       11,
+       "246"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "殘留 OVD 或發炎可使術後眼壓上升，而小樑網外流已減少的青光眼眼睛，眼壓會升得更高。",
+     "refs": [
+      [
+       11,
+       "247"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "有 PI 的眼睛手術時可能不慎使玻璃體水化，經前房注入染劑時也要小心，避免染劑經 PI 染到玻璃體。",
+     "refs": [
+      [
+       11,
+       "246–247"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-45",
+   "ch": "12-5",
+   "stem": "關於糖尿病黃斑水腫（DME）治療的 DRCR.net 研究結果，下列敘述何者正確？",
+   "options": {
+    "A": "Protocol T：治療前視力 20/50 或更差者，aflibercept、bevacizumab、ranibizumab 的效果相當",
+    "B": "Protocol B：2 年時 intravitreal triamcinolone 比 focal/grid laser 更有效且副作用較少",
+    "C": "Protocol V：視力 20/25 以上的 center-involved DME 先觀察，2 年視力喪失率與 aflibercept 組相近",
+    "D": "Protocol U：持續性 DME 加用 dexamethasone implant，視力進步優於單用 anti-VEGF"
+   },
+   "answer": "C",
+   "summary": "Protocol V 顯示視力良好（20/25 以上）的 center-involved DME 可先觀察，視力變差再給藥，2 年視力喪失比例與立即治療相近。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Protocol T 中三藥的差異來自治療前視力較差（20/50 或更差）的眼睛：此族群 aflibercept 的進步優於 bevacizumab（1 年時也優於 ranibizumab）；視力 20/32–20/40 者三藥結果才相當。",
+     "refs": [
+      [
+       12,
+       "112"
+      ],
+      [
+       12,
+       "124"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Protocol B 的結果相反：2 年時 focal/grid laser 比 1 mg 或 4 mg 的 intravitreal triamcinolone 更有效，副作用也較少。",
+     "refs": [
+      [
+       12,
+       "112"
+      ],
+      [
+       12,
+       "126"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "正確",
+     "text": "Protocol V 將視力 20/25 以上的 center-involved DME 隨機分為 aflibercept、雷射或觀察，2 年時失去 5 個字母以上的比例無顯著差異，各組平均視力皆為 20/20。",
+     "refs": [
+      [
+       12,
+       "113"
+      ],
+      [
+       12,
+       "126"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "Protocol U 中合併 dexamethasone implant 組的視網膜厚度改善較多，但視力進步並未優於繼續單用 anti-VEGF。",
+     "refs": [
+      [
+       12,
+       "113"
+      ],
+      [
+       12,
+       "126"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-46",
+   "ch": "12-8",
+   "stem": "關於 ROP 消退後的晚期後遺症與 stage 4–5 的手術處置，下列敘述何者錯誤？",
+   "options": {
+    "A": "ETROP 研究中接受雷射的孩童，至 6 歲時約一半出現 -5 D 以上的高度近視",
+    "B": "退化的 ROP 眼日後仍可能發生 rhegmatogenous、traction 或 exudative 視網膜剝離",
+    "C": "Stage 4B 才接受手術者，預後較 stage 4A 時即行 lens-sparing vitrectomy 者為佳",
+    "D": "Fovea plana（中心小凹凹陷變淺或消失）為早產的生物標記，但仍可與良好視力並存"
+   },
+   "answer": "C",
+   "summary": "Stage 4 ROP 應及早手術：在 stage 4A 接受手術者預後優於延至 stage 4B 或 5 才手術者，lens-sparing vitrectomy 為首選。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "ETROP 中接受雷射治療的孩童，1 歲內約四分之一、6 歲時約一半出現 -5 D 以上的高度近視。",
+     "refs": [
+      [
+       12,
+       "210"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "正確",
+     "text": "退化 ROP 眼隨時間較易出現的情況包括各種型態的視網膜剝離：裂孔性、牽引性及滲出性（Coats-like）。",
+     "refs": [
+      [
+       12,
+       "210–211"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": true,
+     "label": "錯誤",
+     "text": "情況相反：在 stage 4A 手術者的結果較延至 stage 4B 或 5 才手術者為佳，且 stage 4A 時行 lens-sparing vitrectomy 可能減少進展到 4B 與 5，因此為首選。",
+     "refs": [
+      [
+       12,
+       "209"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "中心小凹凹陷變淺或消失（fovea plana）是早產的生物標記；雖表示曾早產，仍可能有良好視力。",
+     "refs": [
+      [
+       12,
+       "212"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-47",
+   "ch": "12-14",
+   "stem": "下列會在視網膜形成結晶沉積的藥物或物質，其相關敘述何者錯誤？",
+   "options": {
+    "A": "Tamoxifen 在一般劑量（每日 20 mg）下，視網膜病變少見",
+    "B": "高劑量 canthaxanthine 造成的視網膜結晶，常導致明顯的視力喪失",
+    "C": "Talc emboli 多栓塞於中心窩周圍管徑較小的視網膜小動脈",
+    "D": "Tamoxifen maculopathy 可出現類似 MacTel 2 的血管擴張，應列入 MacTel 2 的鑑別診斷"
+   },
+   "answer": "B",
+   "summary": "Canthaxanthine 與 talc 造成的視網膜結晶一般不影響視力；tamoxifen 視網膜病變在一般劑量下少見，且可模仿 MacTel 2。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "Tamoxifen 在每日 20 mg 的一般劑量下很少引起視網膜病變；結晶性視網膜病變的報告則見於接受高劑量治療的病人。",
+     "refs": [
+      [
+       12,
+       "344–345"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Canthaxanthine 結晶一般不會造成視力喪失，且停藥後可能消退。",
+     "refs": [
+      [
+       12,
+       "346"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "靜脈注射藥物者帶入的 talc 結晶，通常栓塞於中心窩周圍較小管徑的視網膜小動脈。",
+     "refs": [
+      [
+       12,
+       "346"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "Tamoxifen maculopathy 在 FA 與 OCTA 上可見血管擴張，外觀類似 MacTel 2，因此是 MacTel 2 的鑑別診斷之一。",
+     "refs": [
+      [
+       12,
+       "333"
+      ],
+      [
+       12,
+       "345–346"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-48",
+   "ch": "12-19",
+   "stem": "關於裂孔性視網膜剝離（rhegmatogenous retinal detachment）的手術修補，下列敘述何者錯誤？",
+   "options": {
+    "A": "Scleral buckling 特別適用於年輕、有晶體且 posterior hyaloid 仍附著的病人",
+    "B": "Silicone Study 顯示嚴重 PVR 以 SF6 填充，效果與 C3F8 或 silicone oil 相當",
+    "C": "黃斑部剝離未滿 1 週者，約 75% 最終視力可達 20/70 或更佳",
+    "D": "比較 pneumatic retinopexy 與 scleral buckling 的隨機試驗中，兩組復位率差異無統計意義"
+   },
+   "answer": "B",
+   "summary": "Silicone Study 發現嚴重 PVR 以 SF6 填充效果較差，長效的 C3F8 或 silicone oil 兩者結果相近，但 silicone oil 組低眼壓較少。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "正確",
+     "text": "課本指出 scleral buckling 特別適合年輕、有晶體且玻璃體後界膜仍附著的病人，以及多裂孔或 dialysis 造成的剝離。",
+     "refs": [
+      [
+       12,
+       "448–449"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": true,
+     "label": "錯誤",
+     "text": "Silicone Study 結論是 SF6 不如長期 C3F8 或 silicone oil；C3F8 與 silicone oil 之間差異不顯著。",
+     "refs": [
+      [
+       12,
+       "450"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "正確",
+     "text": "黃斑剝離不到 1 週者 75% 最終視力達 20/70 或更好，剝離超過 7–10 天（8 週內）者則降為 50%。",
+     "refs": [
+      [
+       12,
+       "451"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "正確",
+     "text": "該多中心隨機試驗的復位成功率為 pneumatic retinopexy 73%、scleral buckling 82%，差異未達統計顯著。",
+     "refs": [
+      [
+       12,
+       "448"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-49",
+   "ch": "13-3",
+   "stem": "對於曾接受 RK 的眼睛，下列有關其併發症與處置的說法，何者正確？",
+   "options": {
+    "A": "RK 術後夜間的 glare 與 halo，可使用散瞳劑使瞳孔放大以減輕症狀",
+    "B": "RK 術後配戴 rigid contact lens，有助於減少切口的血管新生與結疤",
+    "C": "RK 眼需行 penetrating keratoplasty 時，應避免在 trephination 前縫合 RK 切口",
+    "D": "RK 切口始終是結構上的弱點，曾有術後多年因鈍挫傷而切口破裂的報告"
+   },
+   "answer": "D",
+   "summary": "RK 切口始終是角膜的弱點，術後多年仍有因鈍挫傷而破裂的報告；夜間眩光可用促進縮瞳或減少散瞳的藥物減輕。",
+   "items": [
+    {
+     "key": "A",
+     "answer": false,
+     "label": "錯誤",
+     "text": "夜間 starburst、glare、halo 的處理是用促進縮瞳（如 pilocarpine）或減少散瞳（如 brimonidine）的藥物，讓瞳孔留在中央透明光學區內，而非散瞳。",
+     "refs": [
+      [
+       13,
+       "63"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "RK 術後配戴 rigid contact lens 反而常導致切口血管新生，繼而結疤並造成不規則散光；處理不規則散光較成功的是 scleral contact lens。",
+     "refs": [
+      [
+       13,
+       "63"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "若 RK 眼必須做角膜移植，可能需要先以縫線穩定 RK 切口再做 trephination，以減少切口裂開並方便縫合供體。",
+     "refs": [
+      [
+       13,
+       "64"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": true,
+     "label": "正確",
+     "text": "RK 切口始終是角膜的弱點，文獻曾報告術後多年因鈍挫傷造成 RK 切口破裂。",
+     "refs": [
+      [
+       13,
+       "63"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6-50",
+   "ch": "13-7",
+   "stem": "穿透性角膜移植（PKP）術後的屈光不正考慮以角膜雷射屈光手術矯正，下列何者正確？",
+   "options": {
+    "A": "PKP 後行 PRK 曾發生 graft rejection，宜考慮加強並延長局部類固醇的使用",
+    "B": "PKP 後 surface ablation 的預測性與效果，優於矯正天生的近視與散光",
+    "C": "距 PKP 已相隔多年者，可不必再仔細檢查 graft–host junction 的癒合情形",
+    "D": "PKP 後的平均散光多在 1.00 D 以下，一般以眼鏡即可獲得良好矯正"
+   },
+   "answer": "A",
+   "summary": "PKP 後施行 PRK 曾有角膜移植排斥的報告，因此術後應考慮較高劑量且較長期的局部類固醇。",
+   "items": [
+    {
+     "key": "A",
+     "answer": true,
+     "label": "正確",
+     "text": "PRK 後曾有 graft rejection 的報告，故 PKP 病人接受屈光手術後應考慮提高並延長局部類固醇的劑量與療程。",
+     "refs": [
+      [
+       13,
+       "137"
+      ]
+     ]
+    },
+    {
+     "key": "B",
+     "answer": false,
+     "label": "錯誤",
+     "text": "PKP 後的 surface ablation 雖然結果常不錯，但整體比治療天生的近視與散光較不可預測、效果也較差。",
+     "refs": [
+      [
+       13,
+       "136"
+      ]
+     ]
+    },
+    {
+     "key": "C",
+     "answer": false,
+     "label": "錯誤",
+     "text": "不論距 PKP 已過多久，都應仔細檢查整圈 graft–host wound，找出接合不均的區域。",
+     "refs": [
+      [
+       13,
+       "136"
+      ]
+     ]
+    },
+    {
+     "key": "D",
+     "answer": false,
+     "label": "錯誤",
+     "text": "PKP 後屈光不正極常見，許多系列報告的平均散光為 4.00–5.00 D，許多病例無法以眼鏡矯正，可能需要 RGP。",
+     "refs": [
+      [
+       13,
+       "136"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
