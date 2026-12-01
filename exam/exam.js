@@ -2798,7 +2798,9 @@
   // (.ex-done). Nothing here reads the API or touches the bank's stores (stats, wrong
   // list, stored answers, practice paper); the paper has its own key:
   // hs:exam:mock-paper2 = { a: attempt id, ids: [question id, in paper order],
-  //   set: { c: questions asked for (0: all), o: 'random' | 'number' } or null,
+  //   set: { c: questions asked for (0: all), o: 'random' | 'number',
+  //          b: [BCSC books drawn from] (absent: all), f: true when drawn only from
+  //          questions not drawn before (absent: any) } or null,
   //   sel: { question id: option picked }, el: ms the timer counted, done: handed in,
   //   t: saved ms }
   // No key: no paper. The page may be open in several tabs. Storage holds the paper, and a
@@ -2819,6 +2821,9 @@
   var MOCK_PREV_KEY = 'hs:exam:mock-paper';
   var MOCK_MOVED_KEY = 'hs:exam:mock-moved';
   var MOCK_OLD_PREFIX = 'hs:exam:mock:';
+  // hs:exam:mock-seen = [question id, ...]: every question drawn into a paper on this
+  // device (owner 2026-12-01: 避開已抽過的題目). It only grows, until the reader clears it.
+  var MOCK_SEEN_KEY = 'hs:exam:mock-seen';
   var MOCK_MAX_MS = 24 * 3600 * 1000;
   function initMock(root) {
     var key = MOCK_KEY;
@@ -2837,6 +2842,10 @@
     var finishBtn = bar.querySelector('.ex-mock-finish');
     var resetBtn = bar.querySelector('.ex-mock-reset');
     var scoreEl = bar.querySelector('.ex-score');
+    var bookBoxes = Array.prototype.slice.call(form.querySelectorAll('input[name="ex-book"]'));
+    var freshBox = form.querySelector('input[name="ex-fresh"]');
+    var seenEl = form.querySelector('.ex-mock-seen');
+    var seenClear = form.querySelector('.ex-seen-clear');
     var heading = result.querySelector('h2');
     var byId = Object.create(null);
     var bank = [];         // every question id, in bank order
@@ -2860,6 +2869,7 @@
     var savedAt = 0;       // `counted` at the last save
     var ticker = null;
     var shown = null;      // the `done` the explanations were last opened/closed for
+    var seenHere = {};     // questions drawn here that storage does not hold yet
 
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
     function picks(stored, among) {
@@ -2890,6 +2900,13 @@
       var drawn = plainObject(saved.set);
       if (typeof drawn.c === 'number' && (drawn.o === 'random' || drawn.o === 'number')) {
         state.set = { c: drawn.c, o: drawn.o };
+        if (Array.isArray(drawn.b)) {
+          var books = drawn.b.filter(function (b) {
+            return typeof b === 'string' && bookBoxes.some(function (box) { return box.value === b; });
+          });
+          if (books.length) state.set.b = books;
+        }
+        if (drawn.f === true) state.set.f = true;
       }
       state.a = saved.a;
       state.sel = picks(saved.sel, state.ids);
@@ -2898,6 +2915,41 @@
       return state;
     }
     function own() { return { a: attempt, ids: ids, set: set, sel: sel, el: counted, done: done }; }
+    // The questions drawn before on this device, as a set of ids still in the bank.
+    function seen() {
+      var out = Object.create(null);
+      var stored = kept ? load(MOCK_SEEN_KEY, null) : null;
+      if (Array.isArray(stored)) {
+        stored.forEach(function (id) { if (typeof id === 'string' && byId[id]) out[id] = true; });
+      }
+      Object.keys(seenHere).forEach(function (id) { out[id] = true; });
+      return out;
+    }
+    // Add `drawnIds` to the record: read, add, write (another tab may have added some).
+    function markSeen(drawnIds) {
+      var before = seen();
+      drawnIds.forEach(function (id) { before[id] = true; seenHere[id] = true; });
+      if (kept && storeOk(MOCK_SEEN_KEY, bank.filter(function (id) { return before[id]; }))) seenHere = {};
+    }
+    function chosenBooks() {
+      return bookBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
+    }
+    // The questions of the books ticked, in bank order, less those drawn before when
+    // `fresh` is set.
+    function candidates(fresh) {
+      var books = chosenBooks();
+      var before = fresh ? seen() : null;
+      return bank.filter(function (id) {
+        return books.indexOf(byId[id].getAttribute('data-book')) !== -1 && !(before && before[id]);
+      });
+    }
+    function seenNote() {
+      if (!seenEl) return;
+      var count = Object.keys(seen()).length;
+      seenEl.textContent = '這台裝置已抽過 ' + count + ' / ' + bank.length + ' 題；目前勾選的冊別還有 '
+        + candidates(true).length + ' 題沒抽過。';
+      if (seenClear) seenClear.disabled = count === 0;
+    }
     function answered() { return Object.keys(sel).length; }
     function accrue() {
       if (last === null) return;
@@ -2949,6 +3001,7 @@
       if (moved) {
         act = '';
       } else if (act === 'build') {
+        markSeen(drawn.ids);
         attempt = newId();
         ids = drawn.ids;
         set = drawn.set;
@@ -3022,6 +3075,9 @@
       shown = null;
       noteEl.textContent = '';
       if (!set) return;
+      bookBoxes.forEach(function (box) { box.checked = !set.b || set.b.indexOf(box.value) !== -1; });
+      if (freshBox) freshBox.checked = set.f === true;
+      seenNote();
       Array.prototype.forEach.call(sizeEl.options, function (option) {
         if (option.value === String(set.c)) sizeEl.value = option.value;
       });
@@ -3177,19 +3233,54 @@
       var asked = attempt;   // other tabs go on while the confirmation is open
       if (attempt && (done ? !window.confirm('確定要清除這份試卷的作答與成績，另出一份嗎？')
         : answered() > 0 && !window.confirm('確定要放棄這份未交卷的試卷，另出一份嗎？已作答的內容會清除。'))) return;
+      var books = chosenBooks();
+      if (!books.length) { noteEl.textContent = '請至少選一冊。'; return; }
+      var fresh = !!(freshBox && freshBox.checked);
       var count = parseInt(sizeEl.value, 10);
       if (!(count > 0)) count = 0;
       var chosen = form.querySelector('input[name="ex-order"]:checked');
       var order = chosen && chosen.value === 'number' ? 'number' : 'random';
-      var drawn = bank.slice();
+      var drawn = candidates(fresh);
+      if (!drawn.length) {
+        noteEl.textContent = fresh
+          ? '勾選的冊別裡，題目都已經抽過了。可以取消「避開已抽過的題目」、多勾幾冊，或清除抽題紀錄。'
+          : '勾選的冊別裡沒有題目。';
+        return;
+      }
       if (order === 'random') shuffle(drawn);
+      var short = count > 0 && drawn.length < count;
       if (count > 0) drawn = drawn.slice(0, count);
+      var drawnSet = { c: count, o: order };
+      if (books.length < bookBoxes.length) drawnSet.b = books;
+      if (fresh) drawnSet.f = true;
       commit('build', function () {
-        noteEl.textContent = '共 ' + drawn.length + ' 題，計時開始。';
+        noteEl.textContent = '共 ' + drawn.length + ' 題，計時開始。'
+          + (short ? '（勾選的範圍內' + (fresh ? '還沒抽過的' : '') + '只有 ' + drawn.length + ' 題）' : '');
+        seenNote();
         cards[0].scrollIntoView();
         focus(cards[0].querySelector('input'));
-      }, asked, { ids: drawn, set: { c: count, o: order } });
+      }, asked, { ids: drawn, set: drawnSet });
     });
+    function setBooks(checked) {
+      bookBoxes.forEach(function (box) { box.checked = checked; });
+      seenNote();
+    }
+    var booksAll = form.querySelector('.ex-books-all');
+    var booksNone = form.querySelector('.ex-books-none');
+    if (booksAll) booksAll.addEventListener('click', function () { setBooks(true); });
+    if (booksNone) booksNone.addEventListener('click', function () { setBooks(false); });
+    bookBoxes.forEach(function (box) { box.addEventListener('change', seenNote); });
+    if (seenClear) {
+      seenClear.addEventListener('click', function () {
+        if (!window.confirm('確定要清除抽題紀錄嗎？之後所有題目都會當成還沒抽過。')) return;
+        crossTabLock(key, function () {   // the lock the paper saves (and their record) take
+          seenHere = {};
+          if (kept) { try { localStorage.removeItem(MOCK_SEEN_KEY); } catch (e) { /* storage is off */ } }
+          seenNote();
+          noteEl.textContent = '已清除抽題紀錄。';
+        });
+      });
+    }
     root.addEventListener('change', function (ev) {
       var input = ev.target;
       var card = input && input.closest ? input.closest('.ex-mq') : null;
@@ -3231,13 +3322,19 @@
     window.addEventListener('pageshow', function (ev) { if (ev.persisted && kept) adopt(); });
     window.addEventListener('storage', function (ev) {
       if (kept && (ev.key === null || ev.key === key)) adopt();
+      if (ev.key === null || ev.key === MOCK_SEEN_KEY) seenNote();
     });
     adopt();
+    seenNote();
     if (kept) {
       crossTabLock(key, function () {
         var prev = carryPrev();
         var fixed = carryOver();
         if (prev || fixed) adopt();
+        // The paper stored before the record existed counts as drawn too.
+        var stored = read();
+        if (stored.a) markSeen(stored.ids);
+        seenNote();
       });
     }
   }

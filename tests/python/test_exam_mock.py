@@ -253,7 +253,7 @@ class MockPageTests(unittest.TestCase):
         radios = form.select('input[type="radio"][name="ex-order"]')
         self.assertEqual([r["value"] for r in radios], ["random", "number"])
         self.assertEqual([r["value"] for r in radios if r.has_attr("checked")], ["random"])
-        self.assertEqual([lab.get_text().strip() for lab in form.select("label.ex-check")], ["隨機", "依序（從題庫第 1 題起）"])
+        self.assertEqual([r.parent.get_text().strip() for r in radios], ["隨機", "依序（從題庫第 1 題起）"])
         # a plain button: without the script the form does nothing and goes nowhere
         button = form.select_one("button.ex-build")
         self.assertEqual(button["type"], "button")
@@ -264,6 +264,26 @@ class MockPageTests(unittest.TestCase):
         paper = self.doc.select_one("[data-mock-list]")
         self.assertFalse(paper.select(".ex-mq"))
         self.assertIn("產生試卷並開始計時", paper.select_one("p.ex-pending").get_text())
+
+    def test_the_reader_picks_the_books_and_may_leave_out_questions_drawn_before(self):
+        # owner 2026-12-01: 依 BCSC 冊別篩選, 避開已抽過的題目
+        form = self.doc.select_one("form[data-mock-form]")
+        boxes = form.select('input[type="checkbox"][name="ex-book"]')
+        per_book = Counter(self.data["chapters"][q["ch"]]["book"] for _, q in self.rows)
+        books = [b["book"] for b in self.data["books"] if b["book"] in per_book]
+        self.assertEqual([box["value"] for box in boxes], [str(b) for b in books])
+        self.assertTrue(all(box.has_attr("checked") for box in boxes))
+        for box, book in zip(boxes, books):
+            self.assertEqual(box.parent.get_text().strip(), f"BCSC {book} （{per_book[book]} 題）")
+        self.assertEqual(sum(per_book.values()), len(self.rows))
+        for name in ("ex-books-all", "ex-books-none", "ex-seen-clear"):
+            self.assertEqual(form.select_one(f"button.{name}")["type"], "button")
+        fresh = form.select_one('input[type="checkbox"][name="ex-fresh"]')
+        self.assertFalse(fresh.has_attr("checked"), "the reader opts in")
+        self.assertEqual(fresh.parent.get_text().strip(), "避開已抽過的題目")
+        self.assertEqual(form.select_one(".ex-mock-seen")["aria-live"], "polite")
+        self.assertEqual(form.select_one(".ex-mock-seen").get_text(), "")
+        self.assertIn("避開已抽過的題目", self.doc.select_one(".ex-mock-how").get_text())
 
     def test_sizes_larger_than_the_bank_are_not_offered(self):
         data = dict(self.data)

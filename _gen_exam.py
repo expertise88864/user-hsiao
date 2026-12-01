@@ -1469,7 +1469,10 @@ def mock_card(data: dict, q: dict, no: int, paper: str) -> str:
 def mock_page(data: dict, version: str) -> str:
     rows = [(paper["id"], q) for paper in data["mock"] for q in paper["questions"]]
     total = len(rows)
-    books = {data["chapters"][q["ch"]]["book"] for _, q in rows}
+    per_book = defaultdict(int)
+    for _, q in rows:
+        per_book[data["chapters"][q["ch"]]["book"]] += 1
+    books = set(per_book)
     cards = "".join(mock_card(data, q, n, paper) for n, (paper, q) in enumerate(rows, 1))
     sizes = "".join(
         f'<option value="{n}"{" selected" if n == MOCK_SIZE else ""}>{n} 題</option>'
@@ -1482,23 +1485,39 @@ def mock_page(data: dict, version: str) -> str:
         '<td class="ex-num" data-total></td><td class="ex-num" data-right></td></tr>'
         for b in data["books"] if b["book"] in books
     )
+    # The reader may draw from some books only (owner 2026-12-01), and may leave out the
+    # questions drawn into earlier papers on this device; exam.js keeps that record.
+    boxes = "".join(
+        f'<label class="ex-check"><input type="checkbox" name="ex-book" value="{b["book"]}" checked> '
+        f'BCSC {b["book"]} <span class="ex-count">（{per_book[b["book"]]} 題）</span></label>'
+        for b in data["books"] if b["book"] in books
+    )
     body = (
         '<p class="ex-kicker">模擬考</p><h1 class="ex-h1">自選題數／隨機出題</h1>'
         f'<p class="ex-lead">題庫共 {total} 題單選題，由本站依考題在各冊的比例、題型與深度自編；'
         f"每一題都依 {esc(REFERENCE)} 的課本內容出題，並附逐選項詳解與課本頁碼。不用登入就能作答。</p>"
         '<p class="ex-meta">這些是自編的練習題，不是歷屆考題；歷屆考題在<a href="/exam/practice">考古卷</a>（需要登入）。'
         "題目與詳解仍會修訂。</p>"
-        '<p class="ex-meta ex-mock-how">選好題數與順序後按「產生試卷並開始計時」，就從題庫抽題並開始計時，'
+        '<p class="ex-meta ex-mock-how">選好冊別、題數與順序後按「產生試卷並開始計時」，就從題庫抽題並開始計時，'
         "只計算這一頁顯示在畫面上的時間；交卷後顯示得分、各題的答案與詳解。"
+        "勾選「避開已抽過的題目」時，只從這台裝置還沒抽過的題目出題。"
         "試卷與作答內容只存在這台裝置的瀏覽器裡，中途離開再回來可以接著作答。</p>"
         '<p class="ex-meta ex-mock-nojs">瀏覽器沒有啟用 JavaScript 時不能出題、計時與計分；'
         "下面列出題庫的全部題目，各題的答案與詳解可以直接展開來看。</p>"
         '<form class="ex-practice-form ex-mock-form" data-mock-form>'
+        '<fieldset class="ex-fieldset"><legend>出題範圍（BCSC 冊別）</legend>'
+        f'<div class="ex-checks">{boxes}</div>'
+        '<div class="ex-toolbar"><button type="button" class="ex-books-all">全選</button>'
+        '<button type="button" class="ex-books-none">全不選</button></div></fieldset>'
         '<fieldset class="ex-fieldset"><legend>題數</legend>'
         f'<select name="ex-count" class="ex-select" aria-label="題數">{sizes}</select></fieldset>'
         '<fieldset class="ex-fieldset"><legend>出題順序</legend>'
         '<label class="ex-check"><input type="radio" name="ex-order" value="random" checked> 隨機</label>'
         '<label class="ex-check"><input type="radio" name="ex-order" value="number"> 依序（從題庫第 1 題起）</label></fieldset>'
+        '<fieldset class="ex-fieldset"><legend>已抽過的題目</legend>'
+        '<label class="ex-check"><input type="checkbox" name="ex-fresh"> 避開已抽過的題目</label>'
+        '<p class="ex-meta ex-mock-seen" aria-live="polite"></p>'
+        '<div class="ex-toolbar"><button type="button" class="ex-seen-clear">清除抽題紀錄</button></div></fieldset>'
         '<div class="ex-toolbar"><button type="button" class="ex-build">產生試卷並開始計時</button>'
         '<span class="ex-build-note" aria-live="polite"></span></div></form>'
         '<div class="ex-exam-bar ex-mock-bar" data-mock-bar hidden>'

@@ -19,6 +19,7 @@ const KEY = 'hs:exam:mock-paper2';
 const PREV = 'hs:exam:mock-paper';
 const MOVED_KEY = 'hs:exam:mock-moved';
 const OLD = 'hs:exam:mock:';
+const SEEN = 'hs:exam:mock-seen';
 const BANK = 500;
 const MOVED = '這份試卷已經在另一個分頁更換或清除，這個動作沒有執行。';
 const stored = (page, key = KEY) => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), key);
@@ -389,6 +390,95 @@ test('a paper answered correctly gets full marks, opens no explanation and lists
     expect(row.hidden).toBe(n === 0);
     expect(row.shown).toBe(n > 0);
   }
+});
+
+// Owner order 2026-12-01: draw from the BCSC books ticked (依 BCSC 冊別篩選), and on request
+// only from the questions this device has not drawn before (避開已抽過的題目). Every paper
+// drawn adds its questions to SEEN; 清除抽題紀錄 empties it.
+test('a paper is drawn from the books ticked, and on request without the questions drawn before', async ({ page }) => {
+  await signedOut(page);
+  await page.goto('/exam/mock');
+  const boxes = form(page).locator('input[name="ex-book"]');
+  const box = book => form(page).locator(`input[name="ex-book"][value="${book}"]`);
+  const fresh = form(page).locator('input[name="ex-fresh"]');
+  const seenNote = form(page).locator('.ex-mock-seen');
+  const clear = form(page).locator('.ex-seen-clear');
+  const seenIds = () => stored(page, SEEN);
+  await expect(boxes).toHaveCount(13);
+  await expect(fresh).not.toBeChecked();
+  await expect(seenNote).toHaveText(`這台裝置已抽過 0 / ${BANK} 題；目前勾選的冊別還有 ${BANK} 題沒抽過。`);
+  await expect(clear).toBeDisabled();
+
+  // no book: nothing is drawn
+  await form(page).locator('.ex-books-none').click();
+  await expect(seenNote).toHaveText(`這台裝置已抽過 0 / ${BANK} 題；目前勾選的冊別還有 0 題沒抽過。`);
+  await buildBtn(page).click();
+  await expect(note(page)).toHaveText('請至少選一冊。');
+  await expect(cards(page)).toHaveCount(0);
+  expect(await stored(page)).toBeNull();
+
+  // BCSC 6 only, in bank order
+  const six = await pooled(page).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '6').map(c => c.getAttribute('data-mq')));
+  expect(six.length).toBeGreaterThan(20);
+  await box(6).check();
+  await expect(seenNote).toHaveText(`這台裝置已抽過 0 / ${BANK} 題；目前勾選的冊別還有 ${six.length} 題沒抽過。`);
+  await build(page, 10, 'number');
+  expect(await idsOf(page)).toEqual(six.slice(0, 10));
+  expect(await stored(page)).toMatchObject({ set: { c: 10, o: 'number', b: ['6'] } });
+  expect((await stored(page)).set.f).toBeUndefined();
+  expect(await seenIds()).toEqual(six.slice(0, 10));
+  await expect(seenNote).toHaveText(`這台裝置已抽過 10 / ${BANK} 題；目前勾選的冊別還有 ${six.length - 10} 題沒抽過。`);
+  await expect(clear).toBeEnabled();
+
+  // the form shows what the paper was drawn with after a reload
+  await page.reload();
+  await expect(cards(page)).toHaveCount(10);
+  await expect(box(6)).toBeChecked();
+  await expect(form(page).locator('input[name="ex-book"]:checked')).toHaveCount(1);
+
+  // 避開已抽過的題目: the next ten of BCSC 6
+  await fresh.check();
+  await build(page, 10, 'number');
+  expect(await idsOf(page)).toEqual(six.slice(10, 20));
+  expect(await stored(page)).toMatchObject({ set: { c: 10, o: 'number', b: ['6'], f: true } });
+  expect(await seenIds()).toEqual(six.slice(0, 20));
+
+  // asked for more than are left: all that are left, and the note says so
+  const left = six.length - 20;
+  await sizeEl(page).selectOption('200');
+  await buildBtn(page).click();
+  await expect(note(page)).toHaveText(`共 ${left} 題，計時開始。（勾選的範圍內還沒抽過的只有 ${left} 題）`);
+  await expect(cards(page)).toHaveCount(left);
+  expect(new Set(await idsOf(page))).toEqual(new Set(six.slice(20)));
+  await expect(seenNote).toHaveText(`這台裝置已抽過 ${six.length} / ${BANK} 題；目前勾選的冊別還有 0 題沒抽過。`);
+
+  // none left: the paper stays and the note says what to do
+  const before = (await stored(page)).a;
+  await buildBtn(page).click();
+  await expect(note(page)).toHaveText('勾選的冊別裡，題目都已經抽過了。可以取消「避開已抽過的題目」、多勾幾冊，或清除抽題紀錄。');
+  await expect(cards(page)).toHaveCount(left);
+  expect((await stored(page)).a).toBe(before);
+
+  // another book still has questions not drawn
+  await box(1).check();
+  await build(page, 10, 'random');
+  for (const book of await cards(page).evaluateAll(list => list.map(c => c.getAttribute('data-book')))) expect(book).toBe('1');
+
+  // clearing the record: asked first, then every question counts as not drawn
+  const dismissed = nextDialog(page, false);
+  await clear.click();
+  await dismissed;
+  expect((await seenIds()).length).toBe(six.length + 10);
+  const asked = nextDialog(page, true);
+  await clear.click();
+  expect(await asked).toBe('確定要清除抽題紀錄嗎？之後所有題目都會當成還沒抽過。');
+  await expect(note(page)).toHaveText('已清除抽題紀錄。');
+  expect(await seenIds()).toBeNull();
+  await expect(clear).toBeDisabled();
+  await form(page).locator('.ex-books-all').click();
+  await expect(seenNote).toHaveText(`這台裝置已抽過 0 / ${BANK} 題；目前勾選的冊別還有 ${BANK} 題沒抽過。`);
+  // the paper on the page is not touched by clearing the record
+  await expect(cards(page)).toHaveCount(10);
 });
 
 test('the bank\'s stores are left alone and unusable stored state is dropped', async ({ page }) => {
