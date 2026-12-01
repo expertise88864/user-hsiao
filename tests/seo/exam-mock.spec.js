@@ -13,9 +13,11 @@ test.use({ serviceWorkers: 'block' });
 // Until 2026-12-01 the bank had 200 questions and kept its paper under PREV; the
 // 500-question bank has a key of its own (a 200-question page still open in a tab would
 // write back a stored paper without the questions it does not know), and a paper under
-// PREV is carried over.
+// PREV is carried over on the first visit (MOVED_KEY records it; later visits leave PREV
+// alone).
 const KEY = 'hs:exam:mock-paper2';
 const PREV = 'hs:exam:mock-paper';
+const MOVED_KEY = 'hs:exam:mock-moved';
 const OLD = 'hs:exam:mock:';
 const BANK = 500;
 const MOVED = '這份試卷已經在另一個分頁更換或清除，這個動作沒有執行。';
@@ -709,20 +711,33 @@ test('a paper saved by the 200-question bank carries over, and that bank\'s key 
   expect(await stored(page)).toMatchObject({ a: 'prev1', ids: prevIds, sel: { 'p3-02': 'C', 'p1-01': 'A' }, done: false });
   await expect.poll(() => stored(page, PREV)).toBeNull();
 
-  // a paper of the whole bank: what a 200-question page writes under its own key later
-  // (the paper without papers 5 to 10) does not touch it, and is not carried over
+  expect(await stored(page, MOVED_KEY)).toBe(1);
+
+  // a paper of the whole bank: what a 200-question page still open writes under its own
+  // key later (that paper without papers 5 to 10, or a paper of its own) does not touch
+  // it, and is left alone there: not removed, not carried over after a reset
   await build(page, 0, 'number', true);
   await pick(page, 450, 'A');
   await expect.poll(async () => Object.keys((await stored(page)).sel).length).toBe(1);
   const whole = await stored(page);
   expect(whole.ids).toHaveLength(BANK);
-  await page.evaluate(([prev, paper]) => localStorage.setItem(prev, JSON.stringify(paper)),
-    [PREV, { ...whole, ids: whole.ids.filter(id => /^p[1-4]-/.test(id)), sel: {} }]);
+  const later = { ...whole, ids: whole.ids.filter(id => /^p[1-4]-/.test(id)), sel: {} };
+  await page.evaluate(([prev, paper]) => localStorage.setItem(prev, JSON.stringify(paper)), [PREV, later]);
   await page.reload();
   await expect(cards(page)).toHaveCount(BANK);
   await expect(card(page, 450).locator('input[value="A"]')).toBeChecked();
   expect(await stored(page)).toMatchObject({ a: whole.a, ids: whole.ids, sel: whole.sel });
-  await expect.poll(() => stored(page, PREV)).toBeNull();
+  expect(await stored(page, PREV)).toEqual(later);
+  const own = { a: 'old-tab', ids: fixed(2, 3), set: { c: 10, o: 'number' }, sel: { 'p2-01': 'B' }, el: 9000, done: false, t: 2 };
+  await page.evaluate(([prev, paper]) => localStorage.setItem(prev, JSON.stringify(paper)), [PREV, own]);
+  const asked = nextDialog(page, true);
+  await reset(page).click();
+  await asked;
+  await expect(bar(page)).toBeHidden();
+  await page.reload();
+  await expect(cards(page)).toHaveCount(0);
+  await expect(bar(page)).toBeHidden();
+  expect(await stored(page, PREV)).toEqual(own);
 });
 
 test('with storage unavailable a paper still works on the page', async ({ page }) => {

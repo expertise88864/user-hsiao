@@ -2812,9 +2812,12 @@
   // hs:exam:mock-paper. A page of that bank still open in a tab reads a stored paper
   // without the questions it does not know and writes the rest back, so the 500-question
   // bank keeps its paper under a key of its own; the paper stored under the old key is
-  // carried over (all of its questions are in this bank) and the old key removed.
+  // carried over (all of its questions are in this bank) and the old key removed, once:
+  // hs:exam:mock-moved records that this was done, and later visits leave the old key
+  // alone (a 200-question tab still open may keep a paper of its own there).
   var MOCK_KEY = 'hs:exam:mock-paper2';
   var MOCK_PREV_KEY = 'hs:exam:mock-paper';
+  var MOCK_MOVED_KEY = 'hs:exam:mock-moved';
   var MOCK_OLD_PREFIX = 'hs:exam:mock:';
   var MOCK_MAX_MS = 24 * 3600 * 1000;
   function initMock(root) {
@@ -3113,17 +3116,19 @@
       show();
       if (stale) commit('');
     }
-    // A paper saved under the 200-question bank's key (see above) becomes the paper, unless
-    // a paper is stored already; then the old key is removed. If the paper cannot be
-    // written the old key stays for a later visit. Returns whether a paper was carried over.
+    // On the first visit of this bank, a paper saved under the 200-question bank's key (see
+    // above) becomes the paper, unless a paper is stored already; then the old key is
+    // removed and the move recorded. If the paper or the record cannot be written, the
+    // move is tried again on a later visit. Returns whether a paper was carried over.
     function carryPrev() {
+      if (load(MOCK_MOVED_KEY, null) !== null) return false;
       var prev = load(MOCK_PREV_KEY, null);
-      if (prev === null) return false;
       var carried = false;
-      if (!read().a) {
+      if (prev !== null && !read().a) {
         if (!storeOk(key, prev)) return false;
         carried = !!read().a;
       }
+      if (!storeOk(MOCK_MOVED_KEY, 1)) return carried;
       try { localStorage.removeItem(MOCK_PREV_KEY); } catch (e) { /* storage is off */ }
       return carried;
     }
