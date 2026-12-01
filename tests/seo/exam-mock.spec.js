@@ -580,7 +580,7 @@ test('a record that cannot be written is caught up on the next visit, and a clea
   const again = nextDialog(page, true);
   await clear.click();
   await again;
-  await expect(note(page)).toHaveText('已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理後會恢復原本的紀錄。');
+  await expect(note(page)).toHaveText('已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理或再出題後會恢復原本的紀錄。');
   await expect(seenNote).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
 });
 
@@ -665,6 +665,81 @@ test('a clear lasts a reload even when the paper cannot be saved', async ({ page
   await expect(cards(page)).toHaveCount(10);
   await expect(form(page).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
   expect(await seenOf(page)).toEqual([]);
+});
+
+// Review findings on PR #111 (pass 4): a clear after a paper that could not be saved must
+// also cover the paper still stored; and a clear that could not be written must not, later,
+// wipe out what another tab drew meanwhile.
+test('a clear covers the stored paper too, and a clear that was not written leaves other tabs\' draws alone', async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  for (const page of [a, b]) await signedOut(page);
+  await a.goto('/exam/mock');
+  const six = await pooled(a).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '6').map(c => c.getAttribute('data-mq')));
+  const one = await pooled(a).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '1').map(c => c.getAttribute('data-mq')));
+  await form(a).locator('.ex-books-none').click();
+  await form(a).locator('input[name="ex-book"][value="6"]').check();
+  await form(a).locator('input[name="ex-fresh"]').check();
+  await build(a, 10, 'number');
+  const first = (await stored(a)).a;
+  // the next paper cannot be saved (the record can): storage keeps the first paper
+  await a.evaluate(k => {
+    window.__setItem = Storage.prototype.setItem;
+    const set = window.__setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === k) throw new DOMException('full', 'QuotaExceededError');
+      return set.call(this, name, value);
+    };
+  }, KEY);
+  await buildBtn(a).click();
+  await expect.poll(() => idsOf(a)).toEqual(six.slice(10, 20));
+  expect((await stored(a)).a).toBe(first);
+  expect(await seenOf(a)).toEqual(six.slice(0, 20));
+  const asked = nextDialog(a, true);
+  await form(a).locator('.ex-seen-clear').click();
+  await asked;
+  await expect(note(a)).toHaveText('已清除抽題紀錄。');
+  expect(await seenOf(a)).toEqual([]);
+  // the visit after opens the stored (first) paper and does not add it back
+  await restoreStorage(a);
+  await a.reload();
+  await expect(cards(a)).toHaveCount(10);
+  expect(await idsOf(a)).toEqual(six.slice(0, 10));
+  expect(await seenOf(a)).toEqual([]);
+
+  // A draws ten (stored); then A's clear cannot be written and holds on A's page only
+  await form(a).locator('.ex-books-none').click();
+  await form(a).locator('input[name="ex-book"][value="6"]').check();
+  await form(a).locator('input[name="ex-fresh"]').check();
+  await sizeEl(a).selectOption('10');
+  await buildBtn(a).click();
+  await expect.poll(() => seenOf(a)).toEqual(six.slice(0, 10));
+  await refuseRecord(a, false);
+  const again = nextDialog(a, true);
+  await form(a).locator('.ex-seen-clear').click();
+  await again;
+  await expect(note(a)).toHaveText('已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理或再出題後會恢復原本的紀錄。');
+  // meanwhile B draws from BCSC 1
+  await b.goto('/exam/mock');
+  await form(b).locator('.ex-books-none').click();
+  await form(b).locator('input[name="ex-book"][value="1"]').check();
+  await sizeEl(b).selectOption('10');
+  await orderEl(b, 'number').check();
+  await buildBtn(b).click();
+  await expect.poll(() => idsOf(b)).toEqual(one.slice(0, 10));
+  // A can write again and draws (A took B's paper, and its settings, meanwhile): on A's
+  // page its clear still holds, so the first ten of BCSC 6 come again; the stored record
+  // keeps B's draws and the ten A could not clear
+  await restoreStorage(a);
+  await expect.poll(() => idsOf(a)).toEqual(one.slice(0, 10));
+  await form(a).locator('.ex-books-none').click();
+  await form(a).locator('input[name="ex-book"][value="6"]').check();
+  await form(a).locator('input[name="ex-fresh"]').check();
+  await orderEl(a, 'number').check();
+  await buildBtn(a).click();
+  await expect.poll(() => idsOf(a)).toEqual(six.slice(0, 10));
+  expect(new Set(await seenOf(a))).toEqual(new Set([...six.slice(0, 10), ...one.slice(0, 10)]));
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 20 / ${BANK} 題；`);
 });
 
 test('the bank\'s stores are left alone and unusable stored state is dropped', async ({ page }) => {
