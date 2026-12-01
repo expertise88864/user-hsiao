@@ -10,7 +10,12 @@ test.use({ serviceWorkers: 'block' });
 // pool; exam.js moves the cards drawn into the paper, times it, grades it and keeps it
 // under its own storage key. An attempt saved under one of the four fixed papers this
 // page replaced (hs:exam:mock:<paper id>) is carried over.
-const KEY = 'hs:exam:mock-paper';
+// Until 2026-12-01 the bank had 200 questions and kept its paper under PREV; the
+// 500-question bank has a key of its own (a 200-question page still open in a tab would
+// write back a stored paper without the questions it does not know), and a paper under
+// PREV is carried over.
+const KEY = 'hs:exam:mock-paper2';
+const PREV = 'hs:exam:mock-paper';
 const OLD = 'hs:exam:mock:';
 const BANK = 500;
 const MOVED = '這份試卷已經在另一個分頁更換或清除，這個動作沒有執行。';
@@ -261,9 +266,10 @@ test('a paper of the size asked for is drawn from the whole bank, at random or i
     await expect(card(page, n).locator('legend')).toHaveText(`第 ${n} 題的選項`);
     expect(await stored(page)).toMatchObject({ ids, set: { c: size, o: 'random' }, sel: {}, done: false });
     if (n >= 100) {
-      // not the bank's order, and not one fixed paper (the chance of either is nil)
+      // not the bank's order (the chance of it is nil); the whole bank holds all ten papers
+      // (a draw of 100 may miss one: about 7 in 100,000)
       expect(ids).not.toEqual(bank.slice(0, n));
-      expect(new Set(ids.map(id => id.split('-')[0])).size).toBe(10);
+      if (n === BANK) expect(new Set(ids.map(id => id.split('-')[0])).size).toBe(10);
     }
   }
   // every radio group of the paper is its own: picking in one card leaves the others
@@ -682,6 +688,41 @@ test('an attempt saved under one of the fixed papers continues as a paper of tho
   await expect.poll(() => stored(page, OLD + 'pilot1')).toBeNull();
   expect(await idsOf(page)).toEqual(fixed(4, 50));
   expect(await stored(page)).toMatchObject({ a: graded.a, done: true });
+});
+
+test('a paper saved by the 200-question bank carries over, and that bank\'s key no longer reaches the paper', async ({ page }) => {
+  const prevIds = [...fixed(3, 3), ...fixed(1, 2)];
+  await page.addInitScript(([prev, ids]) => {
+    if (sessionStorage.getItem('seeded')) return;
+    localStorage.setItem(prev, JSON.stringify({ a: 'prev1', ids, set: { c: 10, o: 'random' },
+      sel: { 'p3-02': 'C', 'p1-01': 'A' }, el: 42000, done: false, t: 1000 }));
+    sessionStorage.setItem('seeded', '1');
+  }, [PREV, prevIds]);
+  await freeze(page);
+  await signedOut(page);
+  await page.goto('/exam/mock');
+  await expect(cards(page)).toHaveCount(prevIds.length);
+  expect(await idsOf(page)).toEqual(prevIds);
+  await expect(count(page)).toHaveText(`已作答 2 / ${prevIds.length}`);
+  await expect(card(page, 2).locator('input[value="C"]')).toBeChecked();
+  await expect(timer(page)).toHaveText('00:42');
+  expect(await stored(page)).toMatchObject({ a: 'prev1', ids: prevIds, sel: { 'p3-02': 'C', 'p1-01': 'A' }, done: false });
+  await expect.poll(() => stored(page, PREV)).toBeNull();
+
+  // a paper of the whole bank: what a 200-question page writes under its own key later
+  // (the paper without papers 5 to 10) does not touch it, and is not carried over
+  await build(page, 0, 'number', true);
+  await pick(page, 450, 'A');
+  await expect.poll(async () => Object.keys((await stored(page)).sel).length).toBe(1);
+  const whole = await stored(page);
+  expect(whole.ids).toHaveLength(BANK);
+  await page.evaluate(([prev, paper]) => localStorage.setItem(prev, JSON.stringify(paper)),
+    [PREV, { ...whole, ids: whole.ids.filter(id => /^p[1-4]-/.test(id)), sel: {} }]);
+  await page.reload();
+  await expect(cards(page)).toHaveCount(BANK);
+  await expect(card(page, 450).locator('input[value="A"]')).toBeChecked();
+  expect(await stored(page)).toMatchObject({ a: whole.a, ids: whole.ids, sel: whole.sel });
+  await expect.poll(() => stored(page, PREV)).toBeNull();
 });
 
 test('with storage unavailable a paper still works on the page', async ({ page }) => {

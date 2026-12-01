@@ -2797,7 +2797,7 @@
   // and the stylesheet keeps their explanations closed until the paper is handed in
   // (.ex-done). Nothing here reads the API or touches the bank's stores (stats, wrong
   // list, stored answers, practice paper); the paper has its own key:
-  // hs:exam:mock-paper = { a: attempt id, ids: [question id, in paper order],
+  // hs:exam:mock-paper2 = { a: attempt id, ids: [question id, in paper order],
   //   set: { c: questions asked for (0: all), o: 'random' | 'number' } or null,
   //   sel: { question id: option picked }, el: ms the timer counted, done: handed in,
   //   t: saved ms }
@@ -2808,7 +2808,13 @@
   // Until 2026-11-11 the questions were fixed papers, each a page with its attempt under
   // hs:exam:mock:<paper id> = { a, sel, el, done, t }. The newest of those attempts is
   // carried over as a paper of that fixed paper's questions; then the old keys are removed.
-  var MOCK_KEY = 'hs:exam:mock-paper';
+  // Until 2026-12-01 the bank had 200 questions and the paper was kept under
+  // hs:exam:mock-paper. A page of that bank still open in a tab reads a stored paper
+  // without the questions it does not know and writes the rest back, so the 500-question
+  // bank keeps its paper under a key of its own; the paper stored under the old key is
+  // carried over (all of its questions are in this bank) and the old key removed.
+  var MOCK_KEY = 'hs:exam:mock-paper2';
+  var MOCK_PREV_KEY = 'hs:exam:mock-paper';
   var MOCK_OLD_PREFIX = 'hs:exam:mock:';
   var MOCK_MAX_MS = 24 * 3600 * 1000;
   function initMock(root) {
@@ -3107,6 +3113,20 @@
       show();
       if (stale) commit('');
     }
+    // A paper saved under the 200-question bank's key (see above) becomes the paper, unless
+    // a paper is stored already; then the old key is removed. If the paper cannot be
+    // written the old key stays for a later visit. Returns whether a paper was carried over.
+    function carryPrev() {
+      var prev = load(MOCK_PREV_KEY, null);
+      if (prev === null) return false;
+      var carried = false;
+      if (!read().a) {
+        if (!storeOk(key, prev)) return false;
+        carried = !!read().a;
+      }
+      try { localStorage.removeItem(MOCK_PREV_KEY); } catch (e) { /* storage is off */ }
+      return carried;
+    }
     // An attempt saved under a fixed paper's key (see above) becomes the paper, unless a
     // paper is stored already; then the old keys are removed. If the paper cannot be
     // written the old keys stay for a later visit. Returns whether a paper was carried over.
@@ -3208,7 +3228,13 @@
       if (kept && (ev.key === null || ev.key === key)) adopt();
     });
     adopt();
-    if (kept) crossTabLock(key, function () { if (carryOver()) adopt(); });
+    if (kept) {
+      crossTabLock(key, function () {
+        var prev = carryPrev();
+        var fixed = carryOver();
+        if (prev || fixed) adopt();
+      });
+    }
   }
 
   // ---------------------------------------------------------- init
