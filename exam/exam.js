@@ -2822,7 +2822,9 @@
   var MOCK_MOVED_KEY = 'hs:exam:mock-moved';
   var MOCK_OLD_PREFIX = 'hs:exam:mock:';
   // hs:exam:mock-seen = [question id, ...]: every question drawn into a paper on this
-  // device (owner 2026-12-01: 避開已抽過的題目). It only grows, until the reader clears it.
+  // device (owner 2026-12-01: 避開已抽過的題目). It only grows, until the reader clears it
+  // (then it is [], not removed: no key means the record was never started, and the paper
+  // stored before it existed is added once).
   var MOCK_SEEN_KEY = 'hs:exam:mock-seen';
   var MOCK_MAX_MS = 24 * 3600 * 1000;
   function initMock(root) {
@@ -2870,6 +2872,7 @@
     var ticker = null;
     var shown = null;      // the `done` the explanations were last opened/closed for
     var seenHere = {};     // questions drawn here that storage does not hold yet
+    var seenKept = kept;   // false: the record cannot be stored and lives in seenHere only
 
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
     function picks(stored, among) {
@@ -2918,7 +2921,7 @@
     // The questions drawn before on this device, as a set of ids still in the bank.
     function seen() {
       var out = Object.create(null);
-      var stored = kept ? load(MOCK_SEEN_KEY, null) : null;
+      var stored = seenKept ? load(MOCK_SEEN_KEY, null) : null;
       if (Array.isArray(stored)) {
         stored.forEach(function (id) { if (typeof id === 'string' && byId[id]) out[id] = true; });
       }
@@ -2926,10 +2929,17 @@
       return out;
     }
     // Add `drawnIds` to the record: read, add, write (another tab may have added some).
+    // The record does not depend on the paper being stored: if it cannot be written, the
+    // whole record so far stays on the page.
     function markSeen(drawnIds) {
-      var before = seen();
-      drawnIds.forEach(function (id) { before[id] = true; seenHere[id] = true; });
-      if (kept && storeOk(MOCK_SEEN_KEY, bank.filter(function (id) { return before[id]; }))) seenHere = {};
+      var all = seen();
+      drawnIds.forEach(function (id) { all[id] = true; });
+      if (seenKept && storeOk(MOCK_SEEN_KEY, bank.filter(function (id) { return all[id]; }))) {
+        seenHere = {};
+      } else {
+        seenKept = false;
+        seenHere = all;
+      }
     }
     function chosenBooks() {
       return bookBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
@@ -3275,7 +3285,7 @@
         if (!window.confirm('確定要清除抽題紀錄嗎？之後所有題目都會當成還沒抽過。')) return;
         crossTabLock(key, function () {   // the lock the paper saves (and their record) take
           seenHere = {};
-          if (kept) { try { localStorage.removeItem(MOCK_SEEN_KEY); } catch (e) { /* storage is off */ } }
+          if (seenKept && !storeOk(MOCK_SEEN_KEY, [])) seenKept = false;
           seenNote();
           noteEl.textContent = '已清除抽題紀錄。';
         });
@@ -3322,7 +3332,7 @@
     window.addEventListener('pageshow', function (ev) { if (ev.persisted && kept) adopt(); });
     window.addEventListener('storage', function (ev) {
       if (kept && (ev.key === null || ev.key === key)) adopt();
-      if (ev.key === null || ev.key === MOCK_SEEN_KEY) seenNote();
+      if (seenKept && (ev.key === null || ev.key === MOCK_SEEN_KEY)) seenNote();
     });
     adopt();
     seenNote();
@@ -3331,9 +3341,10 @@
         var prev = carryPrev();
         var fixed = carryOver();
         if (prev || fixed) adopt();
-        // The paper stored before the record existed counts as drawn too.
+        // The paper stored before the record existed counts as drawn too, once: a record
+        // the reader cleared is [] and stays empty.
         var stored = read();
-        if (stored.a) markSeen(stored.ids);
+        if (stored.a && load(MOCK_SEEN_KEY, null) === null) markSeen(stored.ids);
         seenNote();
       });
     }
