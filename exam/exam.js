@@ -2802,6 +2802,7 @@
   //          b: [BCSC books drawn from] (absent: all), f: true when drawn only from
   //          questions not drawn before (absent: any) } or null,
   //   sel: { question id: option picked }, el: ms the timer counted, done: handed in,
+  //   s: its questions are in hs:exam:mock-seen (or the reader cleared that since),
   //   t: saved ms }
   // No key: no paper. The page may be open in several tabs. Storage holds the paper, and a
   // save reads it, adds this tab's changes and writes it back (under the cross-tab lock
@@ -2822,9 +2823,9 @@
   var MOCK_MOVED_KEY = 'hs:exam:mock-moved';
   var MOCK_OLD_PREFIX = 'hs:exam:mock:';
   // hs:exam:mock-seen = [question id, ...]: every question drawn into a paper on this
-  // device (owner 2026-12-01: 避開已抽過的題目). It only grows, until the reader clears it
-  // (then it is [], not removed: no key means the record was never started, and the paper
-  // stored before it existed is added once).
+  // device (owner 2026-12-01: 避開已抽過的題目). It only grows, until the reader clears it.
+  // A stored paper without `s` (drawn before the record existed, or drawn while the record
+  // could not be written) is added to it on the next visit.
   var MOCK_SEEN_KEY = 'hs:exam:mock-seen';
   var MOCK_MAX_MS = 24 * 3600 * 1000;
   function initMock(root) {
@@ -2872,7 +2873,9 @@
     var ticker = null;
     var shown = null;      // the `done` the explanations were last opened/closed for
     var seenHere = {};     // questions drawn here that storage does not hold yet
-    var seenKept = kept;   // false: the record cannot be stored and lives in seenHere only
+    var storageOn = kept;  // storage worked when the page opened
+    var seenKept = kept;   // false: the record could not be stored and lives in seenHere
+    var recorded = false;  // the paper's questions are in the record (stored as `s`)
 
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
     function picks(stored, among) {
@@ -2890,7 +2893,7 @@
     // that has left the bank since). Without an attempt id or a question there is no paper.
     function read() {
       var saved = plainObject(load(key, null));
-      var state = { a: '', ids: [], set: null, sel: {}, el: 0, done: false };
+      var state = { a: '', ids: [], set: null, sel: {}, el: 0, done: false, s: false };
       var seen = Object.create(null);
       if (typeof saved.a !== 'string' || !saved.a || !Array.isArray(saved.ids)) return state;
       saved.ids.forEach(function (id) {
@@ -2915,9 +2918,10 @@
       state.sel = picks(saved.sel, state.ids);
       state.el = time(saved.el);
       state.done = saved.done === true;
+      state.s = saved.s === true;
       return state;
     }
-    function own() { return { a: attempt, ids: ids, set: set, sel: sel, el: counted, done: done }; }
+    function own() { return { a: attempt, ids: ids, set: set, sel: sel, el: counted, done: done, s: recorded }; }
     // The questions drawn before on this device, as a set of ids still in the bank.
     function seen() {
       var out = Object.create(null);
@@ -2930,16 +2934,18 @@
     }
     // Add `drawnIds` to the record: read, add, write (another tab may have added some).
     // The record does not depend on the paper being stored: if it cannot be written, the
-    // whole record so far stays on the page.
+    // whole record so far stays on the page. Returns whether the record was stored.
     function markSeen(drawnIds) {
       var all = seen();
       drawnIds.forEach(function (id) { all[id] = true; });
-      if (seenKept && storeOk(MOCK_SEEN_KEY, bank.filter(function (id) { return all[id]; }))) {
+      if (storageOn && storeOk(MOCK_SEEN_KEY, bank.filter(function (id) { return all[id]; }))) {
+        seenKept = true;
         seenHere = {};
-      } else {
-        seenKept = false;
-        seenHere = all;
+        return true;
       }
+      seenKept = false;
+      seenHere = all;
+      return false;
     }
     function chosenBooks() {
       return bookBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
@@ -2985,10 +2991,12 @@
         sel = s.sel;
         done = s.done;
         counted = s.el;
+        recorded = s.s;
         dirty = {};
         return;
       }
       if (!attempt) return;
+      recorded = recorded || s.s;
       if (!(done && !s.done)) {
         sel = s.sel;
         done = s.done;
@@ -3011,7 +3019,7 @@
       if (moved) {
         act = '';
       } else if (act === 'build') {
-        markSeen(drawn.ids);
+        recorded = markSeen(drawn.ids);
         attempt = newId();
         ids = drawn.ids;
         set = drawn.set;
@@ -3021,6 +3029,7 @@
         applied = true;
       } else if (act === 'reset') {
         attempt = '';
+        recorded = false;
         ids = [];
         set = null;
         sel = {};
@@ -3034,7 +3043,7 @@
       if (!attempt) {
         if (kept) { try { localStorage.removeItem(key); } catch (e) { kept = false; } }
       } else if (kept) {
-        kept = storeOk(key, { a: attempt, ids: ids, set: set, sel: sel, el: Math.round(counted), done: done, t: Date.now() });
+        kept = storeOk(key, { a: attempt, ids: ids, set: set, sel: sel, el: Math.round(counted), done: done, s: recorded, t: Date.now() });
       }
       savedAt = counted;
       return applied;
@@ -3284,10 +3293,15 @@
       seenClear.addEventListener('click', function () {
         if (!window.confirm('確定要清除抽題紀錄嗎？之後所有題目都會當成還沒抽過。')) return;
         crossTabLock(key, function () {   // the lock the paper saves (and their record) take
+          // Always try the write: [] is smaller than any record a full storage refused.
+          var cleared = storageOn && storeOk(MOCK_SEEN_KEY, []);
+          seenKept = cleared;
           seenHere = {};
-          if (seenKept && !storeOk(MOCK_SEEN_KEY, [])) seenKept = false;
+          // The paper on the page stays out of the record from now on.
+          if (attempt) { recorded = true; sync(''); }
           seenNote();
-          noteEl.textContent = '已清除抽題紀錄。';
+          noteEl.textContent = cleared || !storageOn ? '已清除抽題紀錄。'
+            : '已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理後會恢復原本的紀錄。';
         });
       });
     }
@@ -3332,7 +3346,7 @@
     window.addEventListener('pageshow', function (ev) { if (ev.persisted && kept) adopt(); });
     window.addEventListener('storage', function (ev) {
       if (kept && (ev.key === null || ev.key === key)) adopt();
-      if (seenKept && (ev.key === null || ev.key === MOCK_SEEN_KEY)) seenNote();
+      if (ev.key === null || ev.key === MOCK_SEEN_KEY) seenNote();
     });
     adopt();
     seenNote();
@@ -3341,10 +3355,12 @@
         var prev = carryPrev();
         var fixed = carryOver();
         if (prev || fixed) adopt();
-        // The paper stored before the record existed counts as drawn too, once: a record
-        // the reader cleared is [] and stays empty.
+        // A paper whose questions are not in the record yet (see above) is added now.
         var stored = read();
-        if (stored.a && load(MOCK_SEEN_KEY, null) === null) markSeen(stored.ids);
+        if (stored.a && !stored.s && stored.a === attempt && markSeen(stored.ids)) {
+          recorded = true;
+          sync('');
+        }
         seenNote();
       });
     }
