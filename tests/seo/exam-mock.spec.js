@@ -574,14 +574,14 @@ test('a record that cannot be written is caught up on the next visit, and a clea
   await expect(seenNote).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
   expect(await seenOf(page)).toEqual([]);
 
-  // nothing can be written to the record: the clear says it holds for this page only
+  // nothing can be written to the record: nothing is cleared, and the note says so
   await build(page, 10, 'number');
   await refuseRecord(page, false);
   const again = nextDialog(page, true);
   await clear.click();
   await again;
-  await expect(note(page)).toHaveText('已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理或再出題後會恢復原本的紀錄。');
-  await expect(seenNote).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
+  await expect(note(page)).toHaveText('沒有清除：瀏覽器的儲存空間已滿，抽題紀錄寫不進去。');
+  await expect(seenNote).toContainText(`這台裝置已抽過 10 / ${BANK} 題；`);
 });
 
 // Review findings on PR #111 (pass 3): a tab that could not store its draws must not, when
@@ -718,7 +718,8 @@ test('a clear covers the stored paper too, and a clear that was not written leav
   const again = nextDialog(a, true);
   await form(a).locator('.ex-seen-clear').click();
   await again;
-  await expect(note(a)).toHaveText('已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理或再出題後會恢復原本的紀錄。');
+  await expect(note(a)).toHaveText('沒有清除：瀏覽器的儲存空間已滿，抽題紀錄寫不進去。');
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 10 / ${BANK} 題；`);
   // meanwhile B draws from BCSC 1
   await b.goto('/exam/mock');
   await form(b).locator('.ex-books-none').click();
@@ -727,9 +728,8 @@ test('a clear covers the stored paper too, and a clear that was not written leav
   await orderEl(b, 'number').check();
   await buildBtn(b).click();
   await expect.poll(() => idsOf(b)).toEqual(one.slice(0, 10));
-  // A can write again and draws (A took B's paper, and its settings, meanwhile): on A's
-  // page its clear still holds, so the first ten of BCSC 6 come again; the stored record
-  // keeps B's draws and the ten A could not clear
+  // A can write again and draws (A took B's paper, and its settings, meanwhile): the record
+  // keeps B's draws and A's ten, and A draws the next ten of BCSC 6
   await restoreStorage(a);
   await expect.poll(() => idsOf(a)).toEqual(one.slice(0, 10));
   await form(a).locator('.ex-books-none').click();
@@ -737,14 +737,15 @@ test('a clear covers the stored paper too, and a clear that was not written leav
   await form(a).locator('input[name="ex-fresh"]').check();
   await orderEl(a, 'number').check();
   await buildBtn(a).click();
-  await expect.poll(() => idsOf(a)).toEqual(six.slice(0, 10));
-  expect(new Set(await seenOf(a))).toEqual(new Set([...six.slice(0, 10), ...one.slice(0, 10)]));
-  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 20 / ${BANK} 題；`);
+  await expect.poll(() => idsOf(a)).toEqual(six.slice(10, 20));
+  expect(new Set(await seenOf(a))).toEqual(new Set([...six.slice(0, 20), ...one.slice(0, 10)]));
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 30 / ${BANK} 題；`);
 });
 
-test('a clear that was not written hides only what was drawn before it, not what another tab draws later', async ({ context }) => {
-  // Review finding on PR #111 (pass 5): A's page-local clear also hid B's later draws, so a
-  // fresh draw on A repeated them.
+test('a clear that was not written clears nothing, so no tab repeats what another drew', async ({ context }) => {
+  // Review findings on PR #111 (passes 5 and 6): a clear kept on A's page only hid what B
+  // drew afterwards (another book, or the same questions again), so a fresh draw on A
+  // repeated them. A clear that cannot be written now clears nothing.
   const a = await context.newPage();
   const b = await context.newPage();
   for (const page of [a, b]) await signedOut(page);
@@ -765,16 +766,27 @@ test('a clear that was not written hides only what was drawn before it, not what
   const asked = nextDialog(a, true);
   await form(a).locator('.ex-seen-clear').click();
   await asked;
-  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
-  // B draws the first ten of BCSC 1 after A's clear
+  await expect(note(a)).toHaveText('沒有清除：瀏覽器的儲存空間已滿，抽題紀錄寫不進去。');
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 10 / ${BANK} 題；`);
+  // B draws the same ten again (not avoiding drawn ones), then ten of BCSC 1
   await b.goto('/exam/mock');
+  await form(b).locator('.ex-books-none').click();
+  await form(b).locator('input[name="ex-book"][value="6"]').check();
+  await form(b).locator('input[name="ex-fresh"]').uncheck();   // B opened with A's settings
+  await sizeEl(b).selectOption('10');
+  await orderEl(b, 'number').check();
+  await buildBtn(b).click();
+  await expect.poll(() => idsOf(b)).toEqual(six.slice(0, 10));
   await only(b, 1);
   await buildBtn(b).click();
   await expect.poll(() => idsOf(b)).toEqual(one.slice(0, 10));
-  // on A, B's ten count as drawn; the ten before A's clear do not
+  // on A, everything drawn counts: a fresh draw from BCSC 6 and from BCSC 1 gets the next ten
   await expect.poll(() => idsOf(a)).toEqual(one.slice(0, 10));
+  await only(a, 6);
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 20 / ${BANK} 題；`);
+  await buildBtn(a).click();
+  await expect.poll(() => idsOf(a)).toEqual(six.slice(10, 20));
   await only(a, 1);
-  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 10 / ${BANK} 題；`);
   await buildBtn(a).click();
   await expect.poll(() => idsOf(a)).toEqual(one.slice(10, 20));
 });

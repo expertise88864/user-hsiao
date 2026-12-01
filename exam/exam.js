@@ -2829,8 +2829,8 @@
   //   next visit. A clear writes { ids: [], at: [the paper shown and the paper stored],
   //   c: new id } in one write; `c` tells a tab whose earlier additions were never written
   //   that a clear came since, so it drops them instead of bringing cleared questions back.
-  //   A clear that cannot be written holds for that page only. Every write reads the stored
-  //   record first and adds to it, under the paper's cross-tab lock.
+  //   A clear that cannot be written does nothing, and the page says so. Every write reads
+  //   the stored record first and adds to it, under the paper's cross-tab lock.
   var MOCK_SEEN_KEY = 'hs:exam:mock-seen';
   var MOCK_SEEN_AT = 50;   // attempts kept in `at` (only the stored paper's matters)
   var MOCK_MAX_MS = 24 * 3600 * 1000;
@@ -2882,9 +2882,6 @@
     var unstored = {};     // questions drawn here that the stored record does not hold yet
     var unstoredAt = [];   // and their attempts
     var unstoredC = null;  // the stored clear id they were drawn after (null: none)
-    var hidden = null;     // a clear here could not be written: { c, ids } of the stored
-                           // record then; until this page writes the record, those ids
-                           // (not ones added later) are not counted here
 
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
     function picks(stored, among) {
@@ -2942,13 +2939,12 @@
       }
       return out;
     }
-    // The questions drawn before on this device: the stored record (unless a clear here
-    // hides it) and what this tab drew since without being able to store it.
+    // The questions drawn before on this device: the stored record and what this tab drew
+    // since without being able to store it.
     function seen() {
       var r = record();
       var out = Object.create(null);
-      var hide = hidden && hidden.c === r.c ? hidden.ids : null;
-      Object.keys(r.ids).forEach(function (id) { if (!(hide && hide[id])) out[id] = true; });
+      Object.keys(r.ids).forEach(function (id) { out[id] = true; });
       if (unstoredC !== null && unstoredC === r.c) Object.keys(unstored).forEach(function (id) { out[id] = true; });
       return out;
     }
@@ -2976,26 +2972,21 @@
       unstored = {};
       unstoredAt = [];
       unstoredC = null;
-      hidden = null;
       return true;
     }
     // Empty the record. The paper shown and the paper stored (they differ when the paper
     // could not be saved) count as accounted for, so a later visit does not add them back.
-    // Returns whether the clear was stored; if not, it holds for this page only, until the
-    // page next writes the record.
+    // Returns false when storage works but the clear could not be written: then nothing is
+    // cleared (a clear on one page only would count the record differently from the other
+    // tabs and could repeat questions they draw).
     function clearSeen() {
+      var at = [];
+      [attempt, storageOn ? read().a : ''].forEach(function (a) { if (a && at.indexOf(a) === -1) at.push(a); });
+      if (storageOn && !storeOk(MOCK_SEEN_KEY, { ids: [], at: at, c: newId() })) return false;
       unstored = {};
       unstoredAt = [];
       unstoredC = null;
-      var at = [];
-      [attempt, storageOn ? read().a : ''].forEach(function (a) { if (a && at.indexOf(a) === -1) at.push(a); });
-      if (storageOn && storeOk(MOCK_SEEN_KEY, { ids: [], at: at, c: newId() })) {
-        hidden = null;
-        return true;
-      }
-      var r = record();
-      hidden = { c: r.c, ids: r.ids };
-      return false;
+      return true;
     }
     function chosenBooks() {
       return bookBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
@@ -3343,8 +3334,7 @@
           // Always try the write: an empty record is smaller than any a full storage refused.
           var cleared = clearSeen();
           seenNote();
-          noteEl.textContent = cleared || !storageOn ? '已清除抽題紀錄。'
-            : '已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理或再出題後會恢復原本的紀錄。';
+          noteEl.textContent = cleared ? '已清除抽題紀錄。' : '沒有清除：瀏覽器的儲存空間已滿，抽題紀錄寫不進去。';
         });
       });
     }
