@@ -2882,8 +2882,9 @@
     var unstored = {};     // questions drawn here that the stored record does not hold yet
     var unstoredAt = [];   // and their attempts
     var unstoredC = null;  // the stored clear id they were drawn after (null: none)
-    var hideC = null;      // a clear here could not be written: until this page writes the
-                           // record, the stored ids with this clear id are not shown here
+    var hidden = null;     // a clear here could not be written: { c, ids } of the stored
+                           // record then; until this page writes the record, those ids
+                           // (not ones added later) are not counted here
 
     function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
     function picks(stored, among) {
@@ -2946,7 +2947,8 @@
     function seen() {
       var r = record();
       var out = Object.create(null);
-      if (!(hideC !== null && r.c === hideC)) Object.keys(r.ids).forEach(function (id) { out[id] = true; });
+      var hide = hidden && hidden.c === r.c ? hidden.ids : null;
+      Object.keys(r.ids).forEach(function (id) { if (!(hide && hide[id])) out[id] = true; });
       if (unstoredC !== null && unstoredC === r.c) Object.keys(unstored).forEach(function (id) { out[id] = true; });
       return out;
     }
@@ -2974,7 +2976,7 @@
       unstored = {};
       unstoredAt = [];
       unstoredC = null;
-      hideC = null;
+      hidden = null;
       return true;
     }
     // Empty the record. The paper shown and the paper stored (they differ when the paper
@@ -2988,10 +2990,11 @@
       var at = [];
       [attempt, storageOn ? read().a : ''].forEach(function (a) { if (a && at.indexOf(a) === -1) at.push(a); });
       if (storageOn && storeOk(MOCK_SEEN_KEY, { ids: [], at: at, c: newId() })) {
-        hideC = null;
+        hidden = null;
         return true;
       }
-      hideC = record().c;
+      var r = record();
+      hidden = { c: r.c, ids: r.ids };
       return false;
     }
     function chosenBooks() {

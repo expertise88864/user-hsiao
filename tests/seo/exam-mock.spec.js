@@ -742,6 +742,43 @@ test('a clear covers the stored paper too, and a clear that was not written leav
   await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 20 / ${BANK} 題；`);
 });
 
+test('a clear that was not written hides only what was drawn before it, not what another tab draws later', async ({ context }) => {
+  // Review finding on PR #111 (pass 5): A's page-local clear also hid B's later draws, so a
+  // fresh draw on A repeated them.
+  const a = await context.newPage();
+  const b = await context.newPage();
+  for (const page of [a, b]) await signedOut(page);
+  await a.goto('/exam/mock');
+  const six = await pooled(a).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '6').map(c => c.getAttribute('data-mq')));
+  const one = await pooled(a).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '1').map(c => c.getAttribute('data-mq')));
+  const only = async (page, book) => {
+    await form(page).locator('.ex-books-none').click();
+    await form(page).locator(`input[name="ex-book"][value="${book}"]`).check();
+    await form(page).locator('input[name="ex-fresh"]').check();
+    await sizeEl(page).selectOption('10');
+    await orderEl(page, 'number').check();
+  };
+  await only(a, 6);
+  await buildBtn(a).click();
+  await expect.poll(() => seenOf(a)).toEqual(six.slice(0, 10));
+  await refuseRecord(a, false);
+  const asked = nextDialog(a, true);
+  await form(a).locator('.ex-seen-clear').click();
+  await asked;
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
+  // B draws the first ten of BCSC 1 after A's clear
+  await b.goto('/exam/mock');
+  await only(b, 1);
+  await buildBtn(b).click();
+  await expect.poll(() => idsOf(b)).toEqual(one.slice(0, 10));
+  // on A, B's ten count as drawn; the ten before A's clear do not
+  await expect.poll(() => idsOf(a)).toEqual(one.slice(0, 10));
+  await only(a, 1);
+  await expect(form(a).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 10 / ${BANK} 題；`);
+  await buildBtn(a).click();
+  await expect.poll(() => idsOf(a)).toEqual(one.slice(10, 20));
+});
+
 test('the bank\'s stores are left alone and unusable stored state is dropped', async ({ page }) => {
   const bank = [
     ['hs:exam:stats', { 12: [1, 2, 1760000000000] }],
