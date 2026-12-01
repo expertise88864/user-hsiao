@@ -23,6 +23,19 @@ const SEEN = 'hs:exam:mock-seen';
 const BANK = 500;
 const MOVED = '這份試卷已經在另一個分頁更換或清除，這個動作沒有執行。';
 const stored = (page, key = KEY) => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), key);
+// The question ids in the record of questions drawn before (null: no record).
+const seenOf = page => stored(page, SEEN).then(r => (r ? r.ids : null));
+// From now on this page cannot write the record (storage full); with `allowClear` an empty
+// record (a clear) still fits. `restoreStorage` undoes it.
+const refuseRecord = (page, allowClear) => page.evaluate(([k, ok]) => {
+  if (!window.__setItem) window.__setItem = Storage.prototype.setItem;
+  const set = window.__setItem;
+  Storage.prototype.setItem = function (name, value) {
+    if (name === k && !(ok && JSON.parse(value).ids.length === 0)) throw new DOMException('full', 'QuotaExceededError');
+    return set.call(this, name, value);
+  };
+}, [SEEN, allowClear]);
+const restoreStorage = page => page.evaluate(() => { if (window.__setItem) Storage.prototype.setItem = window.__setItem; });
 const signedOut = page => page.route('**/api/exam/data**', r => r.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
 const form = page => page.locator('[data-mock-form]');
 const sizeEl = page => form(page).locator('select[name="ex-count"]');
@@ -403,7 +416,7 @@ test('a paper is drawn from the books ticked, and on request without the questio
   const fresh = form(page).locator('input[name="ex-fresh"]');
   const seenNote = form(page).locator('.ex-mock-seen');
   const clear = form(page).locator('.ex-seen-clear');
-  const seenIds = () => stored(page, SEEN);
+  const seenIds = () => seenOf(page);
   await expect(boxes).toHaveCount(13);
   await expect(fresh).not.toBeChecked();
   await expect(seenNote).toHaveText(`這台裝置已抽過 0 / ${BANK} 題；目前勾選的冊別還有 ${BANK} 題沒抽過。`);
@@ -500,7 +513,7 @@ test('a paper that cannot be stored does not undo the record of questions drawn 
   const six = await pooled(page).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '6').map(c => c.getAttribute('data-mq')));
   await fresh.check();
   await build(page, 10, 'number');
-  expect(await stored(page, SEEN)).toEqual(six.slice(0, 10));
+  expect(await seenOf(page)).toEqual(six.slice(0, 10));
   // from now on the paper cannot be written; the record still can
   await page.evaluate(k => {
     const set = Storage.prototype.setItem;
@@ -517,7 +530,7 @@ test('a paper that cannot be stored does not undo the record of questions drawn 
   await buildBtn(page).click();
   await expect(note(page)).toHaveText('共 10 題，計時開始。');
   await expect.poll(() => idsOf(page)).toEqual(six.slice(20, 30));
-  expect(await stored(page, SEEN)).toEqual(six.slice(0, 30));
+  expect(await seenOf(page)).toEqual(six.slice(0, 30));
 });
 
 // Review findings on PR #111 (pass 2): when the record could not be written, a paper drawn
@@ -528,59 +541,130 @@ test('a record that cannot be written is caught up on the next visit, and a clea
   const fresh = form(page).locator('input[name="ex-fresh"]');
   const seenNote = form(page).locator('.ex-mock-seen');
   const clear = form(page).locator('.ex-seen-clear');
-  // the record cannot grow (storage full); `allow` lets one value through (a clear: '[]')
-  const refuseRecord = allow => page.evaluate(([k, ok]) => {
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (name, value) {
-      if (name === k && value !== ok) throw new DOMException('full', 'QuotaExceededError');
-      return set.call(this, name, value);
-    };
-  }, [SEEN, allow]);
   await form(page).locator('.ex-books-none').click();
   await form(page).locator('input[name="ex-book"][value="6"]').check();
   const six = await pooled(page).evaluateAll(list => list.filter(c => c.getAttribute('data-book') === '6').map(c => c.getAttribute('data-mq')));
   await fresh.check();
   await build(page, 10, 'number');
-  expect(await stored(page)).toMatchObject({ s: true });
-  expect(await stored(page, SEEN)).toEqual(six.slice(0, 10));
+  expect(await seenOf(page)).toEqual(six.slice(0, 10));
 
   // a paper drawn while the record cannot be written: the page still leaves it out
-  await refuseRecord('[]');
+  await refuseRecord(page, true);
   await build(page, 10, 'number');
   expect(await idsOf(page)).toEqual(six.slice(10, 20));
-  expect(await stored(page)).toMatchObject({ s: false });
-  expect(await stored(page, SEEN)).toEqual(six.slice(0, 10));
+  expect(await seenOf(page)).toEqual(six.slice(0, 10));
   await expect(seenNote).toHaveText(`這台裝置已抽過 20 / ${BANK} 題；目前勾選的冊別還有 ${six.length - 20} 題沒抽過。`);
   // the next visit adds it to the record
   await page.reload();
   await expect(cards(page)).toHaveCount(10);
-  await expect.poll(() => stored(page, SEEN)).toEqual(six.slice(0, 20));
-  expect(await stored(page)).toMatchObject({ s: true });
+  await expect.poll(() => seenOf(page)).toEqual(six.slice(0, 20));
   await expect(seenNote).toHaveText(`這台裝置已抽過 20 / ${BANK} 題；目前勾選的冊別還有 ${six.length - 20} 題沒抽過。`);
 
   // the record cannot grow, but a clear ([]) can be written: it is, and it lasts
-  await refuseRecord('[]');
+  await refuseRecord(page, true);
   await build(page, 10, 'number');
   expect(await idsOf(page)).toEqual(six.slice(20, 30));
   const asked = nextDialog(page, true);
   await clear.click();
   await asked;
   await expect(note(page)).toHaveText('已清除抽題紀錄。');
-  expect(await stored(page, SEEN)).toEqual([]);
-  expect(await stored(page)).toMatchObject({ s: true });
+  expect(await seenOf(page)).toEqual([]);
   await page.reload();
   await expect(cards(page)).toHaveCount(10);
   await expect(seenNote).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
-  expect(await stored(page, SEEN)).toEqual([]);
+  expect(await seenOf(page)).toEqual([]);
 
   // nothing can be written to the record: the clear says it holds for this page only
   await build(page, 10, 'number');
-  await refuseRecord(null);
+  await refuseRecord(page, false);
   const again = nextDialog(page, true);
   await clear.click();
   await again;
   await expect(note(page)).toHaveText('已清除這一頁的抽題紀錄；瀏覽器存不下，重新整理後會恢復原本的紀錄。');
   await expect(seenNote).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
+});
+
+// Review findings on PR #111 (pass 3): a tab that could not store its draws must not, when
+// it can again, write back questions another tab cleared or drop another tab's draws; and a
+// clear must last even if the paper cannot be saved.
+test('two tabs: a tab that stores its draws late keeps the other tab\'s clear and draws', async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  for (const page of [a, b]) await signedOut(page);
+  await a.goto('/exam/mock');
+  await b.goto('/exam/mock');
+  const only = async (page, book) => {
+    await form(page).locator('.ex-books-none').click();
+    await form(page).locator(`input[name="ex-book"][value="${book}"]`).check();
+    await form(page).locator('input[name="ex-fresh"]').check();
+    await sizeEl(page).selectOption('10');
+    await orderEl(page, 'number').check();
+  };
+  const draw = async (page, want) => {
+    await buildBtn(page).click();
+    await expect.poll(() => idsOf(page)).toEqual(want);
+  };
+  const of = async (page, book) => pooled(page).evaluateAll((list, bk) => list.filter(c => c.getAttribute('data-book') === bk).map(c => c.getAttribute('data-mq')), String(book));
+  const six = await of(a, 6);
+  const one = await of(a, 1);
+
+  // A draws ten; then A cannot store its record and draws ten more (kept on A's page only)
+  await only(a, 6);
+  await draw(a, six.slice(0, 10));
+  expect(await seenOf(a)).toEqual(six.slice(0, 10));
+  await refuseRecord(a, false);
+  await draw(a, six.slice(10, 20));
+  expect(await seenOf(a)).toEqual(six.slice(0, 10));
+  // B clears the record
+  const asked = nextDialog(b, true);
+  await form(b).locator('.ex-seen-clear').click();
+  await asked;
+  await expect(note(b)).toHaveText('已清除抽題紀錄。');
+  expect(await seenOf(b)).toEqual([]);
+  // A can store again: its draws from before the clear are not written back
+  await restoreStorage(a);
+  await only(a, 6);
+  await draw(a, six.slice(0, 10));
+  expect(await seenOf(a)).toEqual(six.slice(0, 10));
+
+  // A cannot store and draws ten more; meanwhile B draws from another book
+  await refuseRecord(a, false);
+  await draw(a, six.slice(10, 20));
+  await only(b, 1);
+  await draw(b, one.slice(0, 10));
+  // the stored record: A's ten from before, B's ten (A's latest ten are on A's page only)
+  expect(new Set(await seenOf(b))).toEqual(new Set([...six.slice(0, 10), ...one.slice(0, 10)]));
+  // A can store again: B's draws stay, and A's own are added
+  await restoreStorage(a);
+  await only(a, 6);
+  await draw(a, six.slice(20, 30));
+  const record = new Set(await seenOf(a));
+  for (const id of [...six.slice(0, 30), ...one.slice(0, 10)]) expect(record.has(id)).toBe(true);
+  expect(record.size).toBe(40);
+});
+
+test('a clear lasts a reload even when the paper cannot be saved', async ({ page }) => {
+  await signedOut(page);
+  await page.goto('/exam/mock');
+  await form(page).locator('.ex-books-none').click();
+  await form(page).locator('input[name="ex-book"][value="6"]').check();
+  await build(page, 10, 'number');
+  expect((await seenOf(page)).length).toBe(10);
+  await page.evaluate(k => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === k) throw new DOMException('full', 'QuotaExceededError');
+      return set.call(this, name, value);
+    };
+  }, KEY);
+  const asked = nextDialog(page, true);
+  await form(page).locator('.ex-seen-clear').click();
+  await asked;
+  await expect(note(page)).toHaveText('已清除抽題紀錄。');
+  await page.reload();
+  await expect(cards(page)).toHaveCount(10);
+  await expect(form(page).locator('.ex-mock-seen')).toContainText(`這台裝置已抽過 0 / ${BANK} 題；`);
+  expect(await seenOf(page)).toEqual([]);
 });
 
 test('the bank\'s stores are left alone and unusable stored state is dropped', async ({ page }) => {
