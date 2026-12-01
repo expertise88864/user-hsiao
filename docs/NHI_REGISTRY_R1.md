@@ -166,3 +166,21 @@
 ## 七、登錄清單
 
 每條的主題、版本、生效日、來源與受影響文章見 `data/nhi/registry.json` 的 `rules`。effective 是該段文字標註的最近修訂日（民國換算西元），原文未標日期或屬查詢型資料者為 null。
+
+## 八、115.11.23 版更新（2026-12-01）
+
+2026-12-01 執行 `python tools/nhi_check.py`：整份藥品給付規定已換成 115.11.23 版（同一 `dl-` 網址），併入 115/12/1 生效的修訂。結果：變更 7、未變 44、未知 2（`iol-self-pay-leaflet`、`iol-self-pay-category-page` 為 Cloudflare 挑戰頁，與先前相同）。
+
+| 規則 | 115/12/1 的修訂 | 文章處理 |
+|---|---|---|
+| `adalimumab-uveitis-8-2-4-10` | 併入公告 1150058095：Yuflyma 得用於 18 歲以上，另訂活動期、標準療法失敗、檢附資料、劑量與停藥條件 | 葡萄膜炎 RUBI 文章 Q6 與健保段落改為「已生效」，補上 18 歲以上的主要條件 |
+| `biologics-ra-8-2-4-2` | 類風濕性關節炎 DAS28 3.2–5.1 者限 Remsima 靜脈注射劑、Erelzi 或 Yuflyma，另有 RF／anti-CCP、骨侵蝕或腫脹關節、hs-CRP／ESR 條件 | 文章只寫「成人給付適應症是類風濕性關節炎等」，仍正確，未改 |
+| `rituximab-ra-8-2-7` | 前用藥加列 infliximab，起始條件 DAS28>5.1 | 甲狀腺眼疾文章只寫用於類風濕性關節炎等，仍正確，未改 |
+| `anti-vegf-14-9-2-common` | 第 5 點的 dexamethasone 例外加列「非感染性後房葡萄膜炎」 | 文章未提此例外，未改 |
+| `anti-vegf-DME`、`anti-vegf-CRVO` | 更換藥物時須另附一個月內最佳矯正視力（低於 0.8）、眼底照片、FAG、OCT；DME 第二、三次申請 anti-VEGF 後才改用 dexamethasone 植入劑者 HbA1c ≦ 8.0%；改用植入劑時不得具其排除條款情形 | 糖尿病視網膜病變文章補上更換時的檢附資料與 HbA1c 條件 |
+| `ozurdex-14-9-4` | 改用 anti-VEGF 改為「限具同適應症藥品，且擇一申請」並須同上檢附資料；DME 第二次申請植入劑後才改用者 HbA1c ≦ 8.0%；DME 另列腎功能不全可用 OCTA 代替 FAG | 糖尿病視網膜病變文章補上 HbA1c 條件 |
+
+- 七條的 `baseline`、`fingerprint`、`effective`（2026-12-01）已依 115.11.23 版重新產生；`adalimumab-uveitis-8-2-4-10` 的 `topic` 與 `rule_zh` 改為含 18 歲以上的現行條文。
+- 已公告條目 `adalimumab-uveitis-8-2-4-10-2026-12` 已併入現行條目後移除。
+- 同一份 PDF 的其餘規則文字未變，`version` 與 `source.document_version` 一併改標 115.11.23、`retrieved` 2026-12-01。
+- 其他文章引用「115.10.22 更新」之處，所引條文在 115.11.23 版都未變，內容仍正確，這次未改版本標示。

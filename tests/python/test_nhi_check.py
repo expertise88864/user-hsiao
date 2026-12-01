@@ -1,5 +1,6 @@
 """tools/nhi_check.py and data/nhi/registry.json. Offline: every network call is faked."""
 import csv
+import datetime
 import importlib.util
 import io
 import json
@@ -424,10 +425,22 @@ class RegistryContent(unittest.TestCase):
             found = simplified & set(rule["topic"] + rule["rule_zh"])
             self.assertFalse(found, f"{rule['id']}: {sorted(found)}")
 
-    def test_pending_amendment_is_marked_as_not_yet_in_force(self):
-        pending = {rule["id"]: rule for rule in self.rules}["adalimumab-uveitis-8-2-4-10-2026-12"]
-        self.assertEqual(pending["status"], "announced")
-        self.assertEqual(pending["effective"], "2026-12-01")
+    def test_no_announced_amendment_is_left_after_it_took_effect(self):
+        # An amendment announced ahead of time is registered as "announced"; once the
+        # whole-document rules carry it, the current entry takes it over and the
+        # announced entry goes (Yuflyma for adults: announced 115-10-30, in force and
+        # merged into the 115.11.23 rules, 2026-12-01).
+        today = datetime.date.today().isoformat()
+        for rule in self.rules:
+            if rule["status"] == "announced":
+                self.assertGreater(rule["effective"], today, rule["id"])
+
+    def test_adalimumab_uveitis_rule_carries_the_adult_yuflyma_amendment(self):
+        rule = {rule["id"]: rule for rule in self.rules}["adalimumab-uveitis-8-2-4-10"]
+        self.assertEqual(rule["status"], "current")
+        self.assertEqual(rule["effective"], "2026-12-01")
+        self.assertIn(nc.normalize("惟 Yuflyma 得使用於 18 歲以上"), rule["baseline"])
+        self.assertNotIn("adalimumab-uveitis-8-2-4-10-2026-12", {r["id"] for r in self.rules})
 
 
 if __name__ == "__main__":
