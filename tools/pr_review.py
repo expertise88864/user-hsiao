@@ -2,11 +2,11 @@
 """One review per pull request (user decision 2026-10-15).
 
 Reviews the whole PR range merge-base(main, head)..head with the repository's
-read-only Codex wrapper (gpt-6.2-astra / medium, identity verified by the wrapper),
+read-only Codex wrapper (gpt-6.3-astra / medium since 2026-12-12, identity verified by the wrapper),
 then records the outcome on GitHub instead of in commits:
 
 * a PR comment with the verdict, exact base/head SHAs, session and findings;
-* a commit status ``codex-review/gpt-6.2-astra`` on the exact head SHA, which
+* a commit status ``codex-review/gpt-6.3-astra`` on the exact head SHA, which
   ``_delivery.py`` checks before promoting that SHA to main.
 
 Usage (clean checkout of the exact, already pushed codex/* head):
@@ -43,12 +43,13 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = "codex-review/gpt-6.2-astra"
-# Statuses recorded before the 2026-11-18 switch (gpt-6.1-sol / xhigh). A success under one
-# of these is an APPROVE by the model in force at the time and still counts as reviewed;
-# new verdicts are only ever recorded under CONTEXT.
-PAST_CONTEXTS = ("codex-review/gpt-6.1-sol",)
-MODEL = "gpt-6.2-astra"
+CONTEXT = "codex-review/gpt-6.3-astra"
+# Statuses recorded before the 2026-12-12 switch (gpt-6.2-astra / medium) and the 2026-11-18
+# switch (gpt-6.1-sol / xhigh). A success under one of these is an APPROVE by the model in
+# force at the time and still counts as reviewed for --pending (never for promotion:
+# _delivery.py reads CONTEXT only); new verdicts are only ever recorded under CONTEXT.
+PAST_CONTEXTS = ("codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
+MODEL = "gpt-6.3-astra"
 EFFORT = "medium"
 MARKER = "<!-- codex-pr-review -->"
 # Set by --checkout: the separate work tree being reviewed. None = the tooling checkout (ROOT).

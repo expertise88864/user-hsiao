@@ -10,7 +10,9 @@
 #   targeted  一般非 trivial 實作(預設)                     medium / 額外檔 12 / findings 5
 #   deep      auth、金流、DB migration、併發、資安、大重構    medium / 額外檔 30 / findings 8
 #
-# 模型與 effort(使用者 2026-11-18 定案,取代 2026-10-14 的 gpt-6.1-sol / xhigh):所有 PR 審查一律 gpt-6.2-astra / medium,
+# 模型與 effort(使用者 2026-12-12 定案,取代 2026-11-18 的 gpt-6.2-astra / medium 與 2026-10-14 的
+# gpt-6.1-sol / xhigh):所有 PR 審查一律 gpt-6.3-astra / medium(需要 Codex CLI 0.177.3 以上,
+# 2026-12-12 實測 0.169.1 被拒),
 # 不 fallback 到其他模型或較低 effort。模式只差範圍。實際模型/effort/唯讀沙箱由
 # scripts/codex_review_identity.py 對 session 紀錄驗證,證明不了就不算一輪(exit 4)。
 #   resume    第二輪(僅限 confirmed P0/P1/material P2 修正後);沿用第一輪 session
@@ -40,7 +42,7 @@
 #                              目前 checkout,所以 TIP 必須等於 HEAD,否則拒跑。
 set -uo pipefail
 
-MODEL="gpt-6.2-astra"
+MODEL="gpt-6.3-astra"
 HARDEN="${CODEX_REVIEW_HARDEN:-1}"
 STRICT="${CODEX_REVIEW_STRICT:-1}"
 
@@ -177,7 +179,7 @@ resolve_cli() {
 
 VERIFIED_SID=""
 VERIFIED_TOKENS=""
-# 實際 session 必須是本輪、本 repo、gpt-6.2-astra/medium/read-only,且審查者收到的 prompt
+# 實際 session 必須是本輪、本 repo、gpt-6.3-astra/medium/read-only,且審查者收到的 prompt
 # 與送出的($PROMPT_SENT)完全相同;$1 = 續審時預期的 session。
 verify_actual_session() {
   local identity

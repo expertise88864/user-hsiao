@@ -214,7 +214,9 @@ def verify(sha: str, phase: str, cfg: dict, api: API) -> list:
     return evidence
 
 
-REVIEW_CONTEXT = "codex-review/gpt-6.2-astra"
+# User decision 2026-12-12: only gpt-6.3-astra approves a promotion; statuses of the
+# retired reviewers (codex-review/gpt-6.2-astra, codex-review/gpt-6.1-sol) never do.
+REVIEW_CONTEXT = "codex-review/gpt-6.3-astra"
 REVIEW_DESCRIPTION = re.compile(r"(APPROVE|quota-pending) base=([0-9a-f]{40})")
 
 

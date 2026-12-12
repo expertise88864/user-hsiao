@@ -1,4 +1,5 @@
-"""tools/pr_review.py after the 2026-11-18 switch to gpt-6.2-astra/medium. Offline; no GitHub or Codex calls."""
+"""tools/pr_review.py after the 2026-11-18 switch to gpt-6.2-astra/medium and the 2026-12-12 switch to
+gpt-6.3-astra/medium. Offline; no GitHub or Codex calls."""
 import contextlib
 import importlib.util
 import io
@@ -15,6 +16,7 @@ pr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pr)
 
 OLD = "codex-review/gpt-6.1-sol"
+PREV = "codex-review/gpt-6.2-astra"
 HEAD_A, HEAD_B, BASE = "a" * 40, "b" * 40, "c" * 40
 
 
@@ -41,8 +43,9 @@ class FakeAPI:
 
 class PastContextTests(unittest.TestCase):
     def test_contexts_are_the_new_one_plus_the_old_gpt61_status(self):
-        self.assertEqual(pr.CONTEXT, "codex-review/gpt-6.2-astra")
-        self.assertEqual(pr.PAST_CONTEXTS, (OLD,))
+        self.assertEqual(pr.CONTEXT, "codex-review/gpt-6.3-astra")
+        self.assertEqual((pr.MODEL, pr.EFFORT), ("gpt-6.3-astra", "medium"))
+        self.assertEqual(pr.PAST_CONTEXTS, (PREV, OLD))
 
     def test_pending_skips_old_context_success_and_lists_old_quota_pending(self):
         api = FakeAPI({
@@ -303,7 +306,10 @@ class ProvenanceTests(unittest.TestCase):
                       {"model": "gpt-6.1-sol", "effort": "xhigh", "context": OLD},
                       {"model": "gpt-6.1-sol", "effort": "xhigh", "context": pr.CONTEXT},
                       {"model": pr.MODEL, "effort": "xhigh", "context": pr.CONTEXT},
-                      {"model": pr.MODEL, "effort": pr.EFFORT, "context": OLD}):
+                      {"model": pr.MODEL, "effort": pr.EFFORT, "context": OLD},
+                      {"model": "gpt-6.2-astra", "effort": "medium", "context": PREV},
+                      {"model": "gpt-6.2-astra", "effort": "medium", "context": pr.CONTEXT},
+                      {"model": pr.MODEL, "effort": pr.EFFORT, "context": PREV}):
             with self.subTest(extra=extra):
                 self.entry(**extra)
                 with mock.patch.object(pr, "record") as record, self.assertRaises(pr.Blocked) as caught:
@@ -392,7 +398,8 @@ class PromptProofTests(unittest.TestCase):
         good = {"model": pr.MODEL, "effort": pr.EFFORT, "context": pr.CONTEXT, "prompt_verified": True}
         pr.require_current_binding(good)
         for bad in ({}, {**good, "prompt_verified": False}, {**good, "model": "gpt-6.1-sol"},
-                    {**good, "effort": "xhigh"}, {**good, "context": "codex-review/gpt-6.1-sol"}):
+                    {**good, "effort": "xhigh"}, {**good, "context": "codex-review/gpt-6.1-sol"},
+                    {**good, "model": "gpt-6.2-astra"}, {**good, "context": PREV}):
             with self.subTest(bad=bad), self.assertRaises(pr.Blocked):
                 pr.require_current_binding(bad)
 

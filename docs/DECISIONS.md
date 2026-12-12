@@ -1,5 +1,6 @@
 # DECISIONS.md — 已定案決策帳本（Decision Ledger）
 
+> 2026-12-12 使用者定案：所有 PR 審查與第二意見改為 `gpt-6.3-astra`／medium／read-only（需要 Codex CLI 0.177.3 以上），commit status 為 `codex-review/gpt-6.3-astra`；下一行 2026-11-18 的 gpt-6.2-astra 與以下較早條目為當時紀錄，現行規則以此為準。
 > 2026-11-18 使用者定案：所有 PR 審查（首審與續審）改為 `gpt-6.2-astra`／medium／read-only，commit status 為 `codex-review/gpt-6.2-astra`；以下較早條目中的 gpt-6.1-sol／xhigh 為當時紀錄，現行規則以此為準。
 > 同日補充：npm 的 `codex.cmd` 批次檔會把多行 prompt 截成第一行，wrapper 一律改用原生 `codex.exe` 並拒用 `.cmd`／`.bat`；每一輪都比對審查者實際收到的 prompt，計入的裁決、續審與補登都必須附完整 prompt 證明。
 
@@ -165,7 +166,7 @@
 
 ### D-20 發佈閘門（依 2026-09-06 D-28 與 2026-09-23 模型定案）
 1. 本機快速檢查與相關回歸；涉及生成時跑必要產生器及固定點驗證。動態建置鏈以 `.github/workflows/quality.yml` 為準。本機結果不能冒充完整遠端 CI。
-2. 每個 PR 一次獨立 Codex `gpt-6.2-astra/medium/read-only` 審查（2026-10-15 定案；2026-11-18 起模型由 gpt-6.1-sol/xhigh 改為 gpt-6.2-astra/medium；不逐 commit、無 trailer、無 audit commit）：候選推上 `codex/*` 後跑 `python tools/pr_review.py`，經 `scripts/codex_review.sh` 審整段 `merge-base(main, head)..head` 並以 session 紀錄驗證實際模型；修正 CONFIRMED findings 後 `--resume` 至 APPROVE。切換前帶 Claude pending 的 commit 仍以 Claude Code 精確 `claude-opus-5-5/high`、唯讀工具補審，結果記在 PR。額度不足時 status 為 quota-pending 並以 `--pending` 補審；不是 APPROVE，也不豁免 CI。
+2. 每個 PR 一次獨立 Codex `gpt-6.3-astra/medium/read-only` 審查（2026-10-15 定案；2026-11-18 起模型由 gpt-6.1-sol/xhigh 改為 gpt-6.2-astra/medium，2026-12-12 起改為 gpt-6.3-astra/medium；不逐 commit、無 trailer、無 audit commit）：候選推上 `codex/*` 後跑 `python tools/pr_review.py`，經 `scripts/codex_review.sh` 審整段 `merge-base(main, head)..head` 並以 session 紀錄驗證實際模型；修正 CONFIRMED findings 後 `--resume` 至 APPROVE。切換前帶 Claude pending 的 commit 仍以 Claude Code 精確 `claude-opus-5-5/high`、唯讀工具補審，結果記在 PR。額度不足時 status 為 quota-pending 並以 `--pending` 補審；不是 APPROVE，也不豁免 CI。
 3. 正常推 `codex/*` 候選；同 SHA 的完整候選 workflows/jobs/steps、same-repository PR、exact Preview/browser 與適用 Ubuntu 人工視覺核可全部符合，才正常快轉 main。新的修改、生成或整合需要新 SHA 證據，保留 CMS 新提交與受保護修改。
 4. main 後再驗證 exact-SHA 正式 CI、部署與 smoke，才算該批交付；純文件變更同樣適用。缺失、取消、逾時及應跑卻跳過均不通過，禁止 force、no-verify、skip-ci 或降低門檻。
 - **錨**：D-28、`REMOTE_CI_DELIVERY.md`、`_delivery.py`、`_delivery_policy.json`。早期完整本機 CI 後直接 main／歷史 MCP 入口已被取代。

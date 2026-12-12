@@ -153,7 +153,7 @@ class ReviewEntryTests(unittest.TestCase):
     def test_windows_entry_keeps_readonly_and_isolation_with_explicit_backend(self):
         result, args = self.run_entry("deep", "HEAD")
         self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertEqual(args[args.index("--model") + 1], "gpt-6.2-astra")
+        self.assertEqual(args[args.index("--model") + 1], "gpt-6.3-astra")
         self.assertIn("--json", args)
         self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
         self.assertIn("model_reasoning_effort=medium", args)
@@ -289,7 +289,7 @@ class ReviewEntryTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 result, args = self.run_entry(mode, "HEAD")
                 self.assertEqual(result.returncode, 2, result.stderr)
-                self.assertEqual(args[args.index("--model") + 1], "gpt-6.2-astra")
+                self.assertEqual(args[args.index("--model") + 1], "gpt-6.3-astra")
                 self.assertIn("model_reasoning_effort=medium", args)
 
     def test_resume_requests_medium_even_after_a_xhigh_record(self):

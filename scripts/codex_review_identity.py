@@ -15,10 +15,11 @@ import subprocess
 import sys
 
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.I)
-# User decision 2026-11-18: every PR review runs gpt-6.2-astra at medium effort
-# (replaces 2026-10-14 gpt-6.1-sol / xhigh).
+# User decision 2026-12-12: every PR review runs gpt-6.3-astra at medium effort
+# (replaces 2026-11-18 gpt-6.2-astra / medium and 2026-10-14 gpt-6.1-sol / xhigh).
+# gpt-6.3-astra needs Codex CLI 0.177.3+ (2026-12-12: 0.169.1 is rejected).
 # There is no fallback model or effort; a session that cannot prove both fails.
-MODEL = "gpt-6.2-astra"
+MODEL = "gpt-6.3-astra"
 EFFORT = "medium"
 _VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?")
 
