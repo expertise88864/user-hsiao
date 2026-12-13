@@ -192,6 +192,36 @@ test('header search (Ctrl+K) lists exam chapters and note headings after the art
   expect(JSON.stringify(nav)).not.toMatch(/"stem"|"options"|"answer"/);
 });
 
+// Owner order 2026-12-13: the exam area is for signed-in readers only. The index comes with
+// the session cookie; signed out the server answers 401 (middleware.js, not run by the local
+// test server, so it is stood in for here): no exam rows, and the index is not asked again.
+test('header search: signed out (401), articles only and the exam index is asked for once', async ({ page }) => {
+  let asked = 0;
+  let withCookie = null;
+  await page.route('**/exam/nav-search.json**', async r => {
+    asked += 1;
+    withCookie = r.request().headers().cookie || '';
+    await r.fulfill({ status: 401, contentType: 'text/plain', body: 'Sign in at /exam/login.' });
+  });
+  await page.goto('/');
+  // the index is fetched on the first query, after this cookie is set
+  await page.context().addCookies([{ name: 'probe', value: '1', url: page.url() }]);
+  await page.keyboard.press('Control+k');
+  const input = page.locator('#hs-cmdk-input');
+  const results = page.locator('#hs-cmdk-results');
+  await input.fill('青光眼');
+  await expect(results.locator('a.row').first()).toBeVisible();
+  await expect.poll(() => asked).toBe(1);
+  await expect(results.locator('.hs-cmdk-group')).toHaveCount(0);
+  expect(await results.locator('a.row[href^="/exam/"]').count()).toBe(0);
+  await input.fill('MEWDS');
+  await input.fill('glaucoma');
+  await expect(results.locator('a.row').first()).toBeVisible();
+  expect(asked).toBe(1);
+  // the request carried this site's cookies (credentials: 'same-origin')
+  expect(withCookie).toContain('probe=1');
+});
+
 test('header search on the English site does not load the exam index', async ({ page }) => {
   let asked = false;
   page.on('request', r => { if (r.url().includes('/exam/nav-search.json')) asked = true; });

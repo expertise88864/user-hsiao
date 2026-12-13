@@ -38,7 +38,7 @@ class LockedBankTests(unittest.TestCase):
         box = BeautifulSoup(gen.chapter_page(self.data, key, self.version), "html.parser").select_one("#ex-chapter-qs")
         self.assertTrue(box.select_one("p.ex-locked a")["href"].startswith("/exam/login?next="))
         hub = BeautifulSoup(gen.hub_page(self.data, self.version), "html.parser").get_text()
-        self.assertIn("考題、答案與詳解需要登入才能看", hub)
+        self.assertIn("整個考試區的內容都需要登入；登入後 30 天內不需要再輸入密碼。", hub)
         self.assertNotIn("都公開，不用登入", hub)
 
     def test_the_bank_endpoint_fails_closed_and_is_never_shared(self):

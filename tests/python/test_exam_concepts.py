@@ -102,7 +102,9 @@ class ConceptPageTests(unittest.TestCase):
 
     def test_head_and_indexing(self):
         self.assertEqual(self.doc.title.get_text(), "考點總覽" + gen.SITE_SUFFIX)
-        self.assertEqual(self.doc.select_one('meta[name="robots"]')["content"], "noindex,follow")
+        # every exam page is noindex,nofollow while the exam area is locked (2026-12-13)
+        self.assertEqual(self.doc.select_one('meta[name="robots"]')["content"],
+                         "noindex,nofollow" if gen.EXAM_LOCKED else "noindex,follow")
         self.assertEqual(self.doc.select_one('link[rel="canonical"]')["href"], gen.DOMAIN + "/exam/concepts")
         self.assertNotIn("/exam/concepts", gen.indexed_routes(self.data))
         self.assertEqual(self.doc.select_one("body")["data-exam-page"], "concepts")

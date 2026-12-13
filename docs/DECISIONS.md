@@ -4,12 +4,22 @@
 > 2026-11-18 使用者定案：所有 PR 審查（首審與續審）改為 `gpt-6.2-astra`／medium／read-only，commit status 為 `codex-review/gpt-6.2-astra`；以下較早條目中的 gpt-6.1-sol／xhigh 為當時紀錄，現行規則以此為準。
 > 同日補充：npm 的 `codex.cmd` 批次檔會把多行 prompt 截成第一行，wrapper 一律改用原生 `codex.exe` 並拒用 `.cmd`／`.bat`；每一輪都比對審查者實際收到的 prompt，計入的裁決、續審與補登都必須附完整 prompt 證明。
 
+### D-32 考試區整區需要登入（2026-12-13）
+
+- 使用者定案：「把考試區整個鎖起來 需要輸入密碼（同題目密碼）才能登入進入看重點及題目及答案」。取代先前「課本重點公開、可被索引」「模擬考免登入」的安排。
+- 做法：`middleware.js` 對 `/exam` 與 `/exam/*`（含 `notes-data.json`、`nav-search.json`）每個請求檢查 `/api/exam/login` 發的 session cookie（與題庫同一個 `EXAM_PASSWORD`，Web Crypto 驗 HMAC；沒設密碼一律拒絕）。未登入：頁面 307 到 `/exam/login?next=…`，資料檔 401；都不快取（`private, no-store`）。開放的只有 `/exam/login` 與 `/exam/exam.js`。
+- 登入 cookie 改為 `SameSite=Lax`，讓已登入的人從其他網站的連結點進來也認得；登入／登出仍只接受同站表單。
+- 所有考試頁 `noindex,nofollow`，sitemap 與 `api/_exam_routes.js` 不列考試頁（`_gen_exam.py` 的 `EXAM_LOCKED`）；service worker 不經手 `/exam`（CACHE `hs-v75`）；首頁 Cmd+K 帶 cookie 取考試索引，未登入不顯示考試結果。
+- 登入頁文字依使用者：「請輸入密碼，或是寄信 f94001115@gmail.com 詢問詳情」。
+- 限制：GitHub repo 是公開的，`data/exam/` 與產生的 `exam/*.html` 仍可在 GitHub 讀到；改成私人 repo 由使用者決定。
+- 重新開放條件：使用者明說要公開哪一部分。
+
 ### D-31 CI 對 Vercel 的請求預算（2026-10-18）
 
 - 背景：Vercel Hobby 帳號 30 天 100 萬次 CDN 請求（所有專案共用）在 2026-10-18 用完、網站被暫停；本專案用量最大（改動前每次推 codex/* 約 6,700 次、推 main 約 2,000 次）。使用者核可下列做法，品質門檻不變。
 - 同一個 SHA 只對部署跑一次瀏覽器檢查：`visual-regression.yml` 只在 push（codex/** 與 main）與手動觸發執行；`quality.yml` 的 Lighthouse 與 axe 只在 push／手動執行，pull_request 只跑不連部署的驗證與連結檢查；刪除與 Preview browser job 重複的 `pr-preview-screenshots.yml`。交付證據（`_delivery.py`、`_vercel_gate.cjs`）本來就只讀 push run。候選分支的新 push 取消舊 run，main 從不取消。
 - CI 瀏覽器不預抓：`DN.prefetchAllowed()` 在 `navigator.webdriver` 為真時停用 `prefetchOnIdle` 與下一篇預抓（預抓只是提示、不改畫面）；一般讀者也不再預抓目前頁面本身。
-- 內容檢查與截圖封鎖 service worker（Playwright `serviceWorkers: 'block'`）；`scripts/sw-smoke.cjs` 在 Preview browser job 對 `/` 驗證註冊、啟用、SHELL 預快取（不得是轉址回應）與離線頁，為必要步驟，與 `_check_pwa.py` 互補。`sw.js` 的清單只用 cleanUrls／無結尾斜線的正式網址，安裝時不重抓已開啟的頁面（CACHE `hs-v74`）。
+- 內容檢查與截圖封鎖 service worker（Playwright `serviceWorkers: 'block'`）；`scripts/sw-smoke.cjs` 在 Preview browser job 對 `/` 驗證註冊、啟用、SHELL 預快取（不得是轉址回應）與離線頁，為必要步驟，與 `_check_pwa.py` 互補。`sw.js` 的清單只用 cleanUrls／無結尾斜線的正式網址，安裝時不重抓已開啟的頁面（CACHE `hs-v75`）；整個 `/exam` 不經 service worker（2026-12-13 起考試區需登入）。
 - Lighthouse 的字型環境準備頁每個 URL 只跑一次；計分仍是每 URL 3 runs、門檻不變。
 - 視覺測試不自動重試（`retries: 0`）：10/14–10/17 歷史沒有任何「重試後通過」，重試只讓確定性差異的請求變三倍。失敗要診斷，不重擲。
 - Preview／正式部署等待由 600 秒改為 2400 秒：重跑的主因是 Hobby 建置排隊（10/14–10/17 實測首次 Preview 完成最慢 2,227 秒），不是測試不穩。部署失敗仍由既有 finality 判斷提早結束。重跑時只用「Re-run failed jobs」。

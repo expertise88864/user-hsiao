@@ -35,7 +35,8 @@ PUBLIC_STATIC_ROUTES = {
     "/about",
     "/blog",
     "/blog/topics",
-    "/exam",
+    # /exam left this list 2026-12-13: the whole exam area is behind the login (owner
+    # order), noindex and out of the sitemap.
     "/privacy",
     "/tools",
 }

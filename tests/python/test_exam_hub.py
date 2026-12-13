@@ -70,7 +70,8 @@ class ExamHubTests(unittest.TestCase):
         # Owner order 2026-10-18: tools, access note, 考古卷, then the search box.
         # 2026-11-03: the 「繼續閱讀」 card (filled by exam.js) sits after the search block
         # (box, status, results) and before the chapters, as on the dermatology site.
-        marks = ['class="ex-tools"', "課本重點整理公開；考題、答案與詳解需要登入才能看。",
+        # 2026-12-13: the access note says the whole exam area needs the login.
+        marks = ['class="ex-tools"', "整個考試區的內容都需要登入；登入後 30 天內不需要再輸入密碼。",
                  'href="/exam/practice"', 'data-hub-search', 'class="ex-find-status"', 'id="ex-find-results"',
                  'class="ex-continue"', ">依 BCSC 章節瀏覽</h2>", ">出題頻率：最常考</h2>",
                  'class="ex-rank"', 'class="ex-more"']

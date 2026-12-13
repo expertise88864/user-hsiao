@@ -696,6 +696,12 @@ def indexable(key: str, data: dict) -> bool:
     return key in data["notes"]
 
 
+# Owner order 2026-12-13: the whole exam area (notes, questions, answers, the mock exam) is
+# for signed-in readers only. middleware.js sends signed-out requests for any /exam page to
+# /exam/login, so no exam page is indexed or listed in a sitemap while this holds.
+EXAM_LOCKED = True
+
+
 # ---------------------------------------------------------------- concepts (考點)
 # Owner decision 2026-10-28 (mirrors the dermatology exam section): every chapter with
 # notes lists its 考點 in a 「本章考點」 block, and one /exam/concepts page lists all of
@@ -999,7 +1005,8 @@ def page(*, path, title, description, crumbs, schema_type, body, kind, robots, v
     if side:
         content = f'{side}<div class="ex-content">{content}</div>'
     out = (
-        head(title=title, description=description, path=path, robots=robots, jsonld=jsonld, version=version,
+        head(title=title, description=description, path=path,
+             robots="noindex,nofollow" if EXAM_LOCKED else robots, jsonld=jsonld, version=version,
              image=image)
         + f'<body class="hs-exam" data-exam-page="{kind}">\n'
         + header()
@@ -1033,7 +1040,7 @@ HUB_SEARCH = (
     '<div class="ex-find-row"><input id="ex-find-q" name="q" type="search" class="ex-input" '
     'placeholder="例如 PVRL、Vogt-Koyanagi-Harada、圓錐角膜" autocomplete="off" aria-describedby="ex-find-hint">'
     '<button type="submit" class="ex-cta-btn">找章節</button></div>'
-    '<p id="ex-find-hint" class="ex-meta">列出提到這個病的章節與段落，點段落會直接跳到課本重點的那一段。只搜尋公開的課本重點，不含考題。</p>'
+    '<p id="ex-find-hint" class="ex-meta">列出提到這個病的章節與段落，點段落會直接跳到課本重點的那一段。只搜尋課本重點，不含考題。</p>'
     '</form>'
     '<p class="ex-find-status" aria-live="polite"></p>'
     '<div id="ex-find-results" class="ex-find-results"></div>'
@@ -1296,10 +1303,11 @@ def hub_page(data: dict, version: str) -> str:
         '<li><a class="ex-cta ex-cta-alt" href="/exam/progress">讀書進度</a></li>'
         '<li><a class="ex-cta ex-cta-alt" href="/exam/review">錯題本與 Anki 匯出</a></li>'
         '<li><a class="ex-cta ex-cta-alt" href="/exam/login">登入／登出題庫</a></li></ul>'
-        '<p class="ex-meta">課本重點整理公開；考題、答案與詳解需要登入才能看。</p>'
+        '<p class="ex-meta">整個考試區的內容都需要登入；登入後 30 天內不需要再輸入密碼。</p>'
         '<p class="ex-practice"><a class="ex-cta" href="/exam/practice">考古卷：自選範圍／隨機出題</a> '
-        # Owner order 2026-11-10: the public mock exam (self-written questions, no login).
-        f'<a class="ex-cta ex-cta-alt" href="/exam/mock">模擬考：自編 {mock_total(data)} 題（免登入）</a></p>'
+        # Owner order 2026-11-10: the mock exam (self-written questions); behind the login
+        # with the rest of the exam area since 2026-12-13.
+        f'<a class="ex-cta ex-cta-alt" href="/exam/mock">模擬考：自編 {mock_total(data)} 題</a></p>'
         f"{HUB_SEARCH}"
         # 「繼續閱讀」 (as on the dermatology exam section, 2026-11-03): after the search block,
         # before the chapters. Filled by exam.js from this device's saved reading positions;
@@ -1495,8 +1503,8 @@ def mock_page(data: dict, version: str) -> str:
     body = (
         '<p class="ex-kicker">模擬考</p><h1 class="ex-h1">自選題數／隨機出題</h1>'
         f'<p class="ex-lead">題庫共 {total} 題單選題，由本站依考題在各冊的比例、題型與深度自編；'
-        f"每一題都依 {esc(REFERENCE)} 的課本內容出題，並附逐選項詳解與課本頁碼。不用登入就能作答。</p>"
-        '<p class="ex-meta">這些是自編的練習題，不是歷屆考題；歷屆考題在<a href="/exam/practice">考古卷</a>（需要登入）。'
+        f"每一題都依 {esc(REFERENCE)} 的課本內容出題，並附逐選項詳解與課本頁碼。</p>"
+        '<p class="ex-meta">這些是自編的練習題，不是歷屆考題；歷屆考題在<a href="/exam/practice">考古卷</a>。'
         "題目與詳解仍會修訂。</p>"
         '<p class="ex-meta ex-mock-how">選好冊別、題數與順序後按「產生試卷並開始計時」，就從題庫抽題並開始計時，'
         "只計算這一頁顯示在畫面上的時間；交卷後顯示得分、各題的答案與詳解。"
@@ -1538,9 +1546,9 @@ def mock_page(data: dict, version: str) -> str:
         f'<h2 class="ex-h2" id="ex-mock-pool-h">題庫的全部題目（{total} 題）</h2>'
         f'<div class="ex-list" data-mock-pool>{cards}</div></section>'
     )
-    return page(path="/exam/mock", title=f"眼科專科考試模擬考：自編 {total} 題，自選題數與順序（免登入）",
+    return page(path="/exam/mock", title=f"眼科專科考試模擬考：自編 {total} 題，自選題數與順序",
                 description=f"眼科專科醫師考試模擬考：依考題在各冊的比例、題型與深度自編 {total} 題單選題，"
-                            "可自選題數、隨機或依序出題，不用登入即可計時作答、交卷計分，並對照逐選項詳解與 BCSC 2025–2026 課本頁碼。",
+                            "可自選題數、隨機或依序出題，計時作答、交卷計分，並對照逐選項詳解與 BCSC 2025–2026 課本頁碼。",
                 crumbs=[("模擬考", "/exam/mock")], schema_type="WebPage", body=body, kind="mock",
                 # Indexed and in the sitemap: the owner read the pilot (2026-11-10) and said
                 # the questions that follow may be indexed too.
@@ -1588,10 +1596,16 @@ def progress_page(version: str) -> str:
                 robots="noindex,follow", version=version)
 
 
+# Owner order 2026-12-13: the whole exam area is behind this page; the wording of the
+# request (請輸入密碼，或是寄信 … 詢問詳情) is the owner's.
+EXAM_CONTACT = "f94001115@gmail.com"
+
+
 def login_page(version: str) -> str:
     body = (
-        '<p class="ex-kicker">題庫登入</p><h1 class="ex-h1">登入題庫</h1>'
-        '<p class="ex-meta">考題、答案與詳解需要登入才能看；課本重點整理不用登入。登入後 30 天內不需要再輸入密碼。</p>'
+        '<p class="ex-kicker">考試區登入</p><h1 class="ex-h1">登入考試區</h1>'
+        f'<p class="ex-lead ex-login-ask">請輸入密碼，或是寄信 <a href="mailto:{EXAM_CONTACT}">{EXAM_CONTACT}</a> 詢問詳情。</p>'
+        '<p class="ex-meta">考試區的課本重點、考題、答案與詳解及模擬考都需要登入才能看。登入後 30 天內不需要再輸入密碼。</p>'
         '<p class="ex-login-msg" role="alert" hidden></p>'
         '<form class="ex-login" method="post" action="/api/exam/login">'
         '<input type="hidden" name="next" value="/exam">'
@@ -1601,8 +1615,8 @@ def login_page(version: str) -> str:
         '<form class="ex-logout" method="post" action="/api/exam/logout">'
         '<button type="submit" class="ex-link-btn">登出這台裝置</button></form>'
     )
-    return page(path="/exam/login", title="眼科專科考試題庫登入",
-                description="眼科專科醫師考試讀書筆記的題庫登入頁：登入後可以看考題、答案與詳解；各章課本重點整理不需要登入即可閱讀。",
+    return page(path="/exam/login", title="眼科專科考試區登入",
+                description="眼科專科醫師考試讀書筆記的登入頁：請輸入密碼登入，登入後可以看各章課本重點、考題、答案與詳解及模擬考。",
                 crumbs=[("登入", "/exam/login")], schema_type="WebPage", body=body, kind="login",
                 robots="noindex,nofollow", version=version)
 
@@ -2049,6 +2063,8 @@ def build(content_date: str | None = None) -> dict[str, str]:
 def indexed_routes(data: dict | None = None) -> list[str]:
     """Indexable exam routes, for the sitemap generators (_gen_feeds.py, api/sitemap.js)."""
     data = data or load()
+    if EXAM_LOCKED:
+        return []
     return ["/exam", "/exam/mock"] + [f"/exam/{slug(k)}" for k in data["chapters"] if indexable(k, data)]
 
 

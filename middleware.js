@@ -22,8 +22,8 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
   "/": [
     "sha256-4rkSKQTogZg1mQF03z7khRIvM8xj7s1LZDFR4JnUZ70=",
     "sha256-A00a+zm6fwfkVq72pWcXpcFkGGole5G5pO9fbp1AJiE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw=",
     "sha256-zKTndoC5WNkYObKlClSVe8R2wKKkFiVuKX8paGX4jHE="
   ],
   "/404": [
@@ -48,27 +48,27 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
   ],
   "/admin": [
     "sha256-ROekgISKYE440bo/ezC6ARODijM3i1yBKVesrsjQpLY=",
-    "sha256-lm9VCyuIZYYXzkdpf/z04f8XLX5CA2/n5Ws/lkMnw2k=",
+    "sha256-fUFbmHtK1aC9BVb5PFmkeliXSWrzUcQzm7Ft3RUtz2Y=",
     "sha256-n6/K9tAN+B37mXGJmevpqK/IVChiBt50RWZnGp4Ybr8="
   ],
   "/admin.html": [
     "sha256-ROekgISKYE440bo/ezC6ARODijM3i1yBKVesrsjQpLY=",
-    "sha256-lm9VCyuIZYYXzkdpf/z04f8XLX5CA2/n5Ws/lkMnw2k=",
+    "sha256-fUFbmHtK1aC9BVb5PFmkeliXSWrzUcQzm7Ft3RUtz2Y=",
     "sha256-n6/K9tAN+B37mXGJmevpqK/IVChiBt50RWZnGp4Ybr8="
   ],
   "/blog": [
     "sha256-GKpQe42vqElXybRQMylBrMnjICIrWNQ76LyFY+srkGE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/": [
     "sha256-GKpQe42vqElXybRQMylBrMnjICIrWNQ76LyFY+srkGE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/cataract-comprehensive-guide": [
     "sha256-4+KZQAuj0kFWr9n/nfDdKVqDeUYExYEgtwlmzXyKu0M=",
@@ -109,26 +109,26 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/diabetic-retinopathy-dementia-trinetx-cohort": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/diabetic-retinopathy-dementia-trinetx-cohort.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/dims-pediatric-myopia-control": [
     "sha256-49j4MRi/n64QCzBSEKbl919jO7nj63UZEZ/ekLA0Xsg=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
-    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM="
+    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/dims-pediatric-myopia-control.html": [
     "sha256-49j4MRi/n64QCzBSEKbl919jO7nj63UZEZ/ekLA0Xsg=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
-    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM="
+    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/dry-eye-myths": [
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
@@ -141,14 +141,14 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/dry-eye-symptom-sign-discordance-dream": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-dcRU+lSI0geJtoQbrYxg9/obmFcIYoqn2io2dwI0P04="
+    "sha256-dcRU+lSI0geJtoQbrYxg9/obmFcIYoqn2io2dwI0P04=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/dry-eye-symptom-sign-discordance-dream.html": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-dcRU+lSI0geJtoQbrYxg9/obmFcIYoqn2io2dwI0P04="
+    "sha256-dcRU+lSI0geJtoQbrYxg9/obmFcIYoqn2io2dwI0P04=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/floaters-retinal-detachment": [
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
@@ -189,23 +189,23 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/hzo-stromal-keratitis-zeds-lessons": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/hzo-stromal-keratitis-zeds-lessons.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/index.html": [
     "sha256-GKpQe42vqElXybRQMylBrMnjICIrWNQ76LyFY+srkGE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/lacrimal-gland-tumor": [
     "sha256-4+KZQAuj0kFWr9n/nfDdKVqDeUYExYEgtwlmzXyKu0M=",
@@ -219,23 +219,23 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
   ],
   "/blog/monitoring-myopia-ser-vs-axial-length": [
     "sha256-MhBhTNaFIzcEEpGPZbPqtnc3AXYvHdx6f+jTWTimZ1s=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
-    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM="
+    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/monitoring-myopia-ser-vs-axial-length.html": [
     "sha256-MhBhTNaFIzcEEpGPZbPqtnc3AXYvHdx6f+jTWTimZ1s=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
-    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM="
+    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/ophthalmic-trauma-overlooked-burden": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-Tq9UQ+o7cjuXuQjGwYJBWW7lY/7xWwImS6s919sv46M=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE="
   ],
   "/blog/ophthalmic-trauma-overlooked-burden.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-Tq9UQ+o7cjuXuQjGwYJBWW7lY/7xWwImS6s919sv46M=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE="
   ],
@@ -270,14 +270,14 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/pterygium-surgery-fixation-methods-2026-nma": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/pterygium-surgery-fixation-methods-2026-nma.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
@@ -322,31 +322,31 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/blog/toric-iol-astigmatism-cataract-review": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/blog/toric-iol-astigmatism-cataract-review.html": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en": [
     "sha256-4rkSKQTogZg1mQF03z7khRIvM8xj7s1LZDFR4JnUZ70=",
     "sha256-A00a+zm6fwfkVq72pWcXpcFkGGole5G5pO9fbp1AJiE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw=",
     "sha256-zKTndoC5WNkYObKlClSVe8R2wKKkFiVuKX8paGX4jHE="
   ],
   "/en/": [
     "sha256-4rkSKQTogZg1mQF03z7khRIvM8xj7s1LZDFR4JnUZ70=",
     "sha256-A00a+zm6fwfkVq72pWcXpcFkGGole5G5pO9fbp1AJiE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw=",
     "sha256-zKTndoC5WNkYObKlClSVe8R2wKKkFiVuKX8paGX4jHE="
   ],
   "/en/about": [
@@ -363,19 +363,19 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
   ],
   "/en/blog": [
     "sha256-GKpQe42vqElXybRQMylBrMnjICIrWNQ76LyFY+srkGE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/": [
     "sha256-GKpQe42vqElXybRQMylBrMnjICIrWNQ76LyFY+srkGE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/cataract-comprehensive-guide": [
     "sha256-4+KZQAuj0kFWr9n/nfDdKVqDeUYExYEgtwlmzXyKu0M=",
@@ -424,30 +424,30 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/diabetic-retinopathy-dementia-trinetx-cohort": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/diabetic-retinopathy-dementia-trinetx-cohort.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/dims-pediatric-myopia-control": [
     "sha256-49j4MRi/n64QCzBSEKbl919jO7nj63UZEZ/ekLA0Xsg=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
+    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/dims-pediatric-myopia-control.html": [
     "sha256-49j4MRi/n64QCzBSEKbl919jO7nj63UZEZ/ekLA0Xsg=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
+    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/dry-eye-myths": [
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
@@ -462,16 +462,16 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/dry-eye-symptom-sign-discordance-dream": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-dcRU+lSI0geJtoQbrYxg9/obmFcIYoqn2io2dwI0P04=",
-    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
+    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/dry-eye-symptom-sign-discordance-dream.html": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-dcRU+lSI0geJtoQbrYxg9/obmFcIYoqn2io2dwI0P04=",
-    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
+    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/floaters-retinal-detachment": [
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
@@ -520,26 +520,26 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/hzo-stromal-keratitis-zeds-lessons": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/hzo-stromal-keratitis-zeds-lessons.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/index.html": [
     "sha256-GKpQe42vqElXybRQMylBrMnjICIrWNQ76LyFY+srkGE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/lacrimal-gland-tumor": [
     "sha256-4+KZQAuj0kFWr9n/nfDdKVqDeUYExYEgtwlmzXyKu0M=",
@@ -555,26 +555,26 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
   ],
   "/en/blog/monitoring-myopia-ser-vs-axial-length": [
     "sha256-MhBhTNaFIzcEEpGPZbPqtnc3AXYvHdx6f+jTWTimZ1s=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
+    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/monitoring-myopia-ser-vs-axial-length.html": [
     "sha256-MhBhTNaFIzcEEpGPZbPqtnc3AXYvHdx6f+jTWTimZ1s=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
+    "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/ophthalmic-trauma-overlooked-burden": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-Tq9UQ+o7cjuXuQjGwYJBWW7lY/7xWwImS6s919sv46M=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
   ],
   "/en/blog/ophthalmic-trauma-overlooked-burden.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-Tq9UQ+o7cjuXuQjGwYJBWW7lY/7xWwImS6s919sv46M=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8="
@@ -616,15 +616,15 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/pterygium-surgery-fixation-methods-2026-nma": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/pterygium-surgery-fixation-methods-2026-nma.html": [
-    "sha256-+/eIYDbhrZt9hWQ+KkiKTDf6ELBjNUIFtipZ/Xzq2us=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-S28ajZjiLxM9Y+XdUKOrL81ZQoIFgHpKTfv4XcN8p0w=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
@@ -678,25 +678,25 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/en/blog/toric-iol-astigmatism-cataract-review": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/blog/toric-iol-astigmatism-cataract-review.html": [
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-haK95xnKsrGjr/r8ImyKMi6OeANjeZ4eYEBRbzUoCUE=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
-    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
+    "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw="
   ],
   "/en/index.html": [
     "sha256-4rkSKQTogZg1mQF03z7khRIvM8xj7s1LZDFR4JnUZ70=",
     "sha256-A00a+zm6fwfkVq72pWcXpcFkGGole5G5pO9fbp1AJiE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
     "sha256-mF8V189oxtqFL/bSxPwEqkVyNUxu8hheXUs/R3bukP8=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw=",
     "sha256-zKTndoC5WNkYObKlClSVe8R2wKKkFiVuKX8paGX4jHE="
   ],
   "/en/notes": [
@@ -738,8 +738,8 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
   "/index.html": [
     "sha256-4rkSKQTogZg1mQF03z7khRIvM8xj7s1LZDFR4JnUZ70=",
     "sha256-A00a+zm6fwfkVq72pWcXpcFkGGole5G5pO9fbp1AJiE=",
-    "sha256-Mml+zqrPySoMS5hITdJd89w2T6J8g76ZB55bJNGq8+g=",
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
+    "sha256-u9ZNTA1WDf015lXNXAsaVIeUj5NzTRMeuQG/g+JNZuw=",
     "sha256-zKTndoC5WNkYObKlClSVe8R2wKKkFiVuKX8paGX4jHE="
   ],
   "/notes": [
@@ -781,16 +781,16 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
     "sha256-rGiBM5cdQnyb16undhBx5h6DuPxP9z4XODuFk+oiriU="
   ],
   "/tools/eye-3d": [
+    "sha256-07u3RWqeX8tABwxe1bh2Df4ZhJMsBVFmK2dunIgK0BM=",
     "sha256-4+KZQAuj0kFWr9n/nfDdKVqDeUYExYEgtwlmzXyKu0M=",
     "sha256-OvH6xqosxT9hN7O6pYkZkLNnUa4OiLRSyQCwzibET3E=",
-    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-mx5EythTSEE4eaoj1NtQPfJc10crcZACpXxxlgUKgjQ="
+    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM="
   ],
   "/tools/eye-3d.html": [
+    "sha256-07u3RWqeX8tABwxe1bh2Df4ZhJMsBVFmK2dunIgK0BM=",
     "sha256-4+KZQAuj0kFWr9n/nfDdKVqDeUYExYEgtwlmzXyKu0M=",
     "sha256-OvH6xqosxT9hN7O6pYkZkLNnUa4OiLRSyQCwzibET3E=",
-    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
-    "sha256-mx5EythTSEE4eaoj1NtQPfJc10crcZACpXxxlgUKgjQ="
+    "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM="
   ],
   "__fallback__": [
     "sha256-OwlutfLqbnfaznYQmMILGp3d3XjtESylXzpzZCeH+pM=",
@@ -803,8 +803,78 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({
 export const config = {
   matcher: [
     '/((?!api|_next|_vercel|admin|sw\\.js|robots\\.txt|sitemap\\.xml|.*\\.(?:js|css|svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?|xml|json|txt|map)).*)',
+    // The exam area's data files (notes-data.json, nav-search.json) are gated too.
+    '/exam/:path*',
   ],
 };
+
+// ---------------------------------------------------------------- exam area gate
+// Owner order 2026-12-13: the whole exam area (notes, questions, answers, the mock exam)
+// is for signed-in readers only, with the bank's shared password. The session cookie is
+// the one /api/exam/login sets (api/_exam_session.js: `<expiry-ms>.<hmac-sha256 of
+// "exam:<expiry-ms>" keyed by EXAM_PASSWORD>`); this re-checks it with Web Crypto, since
+// the Edge runtime has no Node crypto. Without EXAM_PASSWORD nothing verifies (fail
+// closed). Open: the login page and the script it runs.
+const EXAM_COOKIE_RE = /(?:^|;\s*)hs_exam_session=([^;]+)/;
+const EXAM_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+const EXAM_OPEN = new Set(['/exam/login', '/exam/exam.js']);
+// Same pattern as api/_exam_session.js safeNext and exam.js LOGIN_NEXT.
+const EXAM_NEXT = /^\/exam(?:(?:\/[a-z0-9-]+)?(?:#q-\d{1,5})?|\/search\?q=(?:[\w.!~*'()-]|%[0-9A-F]{2}){1,600})$/;
+
+// The path as the file server will resolve it: decoded, lower-cased, without repeated or
+// trailing slashes or a .html suffix. A path that cannot be decoded counts as exam.
+function examPath(pathname) {
+  let p;
+  try { p = decodeURIComponent(pathname); } catch (e) { return '/exam'; }
+  p = p.replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase();
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  return p.replace(/\.html$/, '');
+}
+
+export function examGated(pathname) {
+  const p = examPath(pathname);
+  if (p !== '/exam' && !p.startsWith('/exam/')) return false;
+  return !EXAM_OPEN.has(p);
+}
+
+function hexBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+export async function examSignedIn(cookieHeader, secret, now = Date.now()) {
+  if (typeof secret !== 'string' || !secret) return false;
+  const m = String(cookieHeader || '').match(EXAM_COOKIE_RE);
+  if (!m) return false;
+  let token;
+  try { token = decodeURIComponent(m[1]); } catch (e) { return false; }
+  const parts = token.split('.');
+  if (parts.length !== 2 || !/^\d{13}$/.test(parts[0]) || !/^[0-9a-f]{64}$/.test(parts[1])) return false;
+  const exp = Number(parts[0]);
+  if (exp <= now || exp > now + EXAM_SESSION_MS) return false;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  return crypto.subtle.verify('HMAC', key, hexBytes(parts[1]), enc.encode(`exam:${exp}`));
+}
+
+// Signed out: a page goes to the login page (which returns the reader here afterwards);
+// anything else (data files) answers 401. Neither may be cached.
+function examDenied(url) {
+  const page = !/\.[a-z0-9]+$/i.test(url.pathname) || /\.html$/i.test(url.pathname);
+  if (!page) {
+    return new Response('Sign in at /exam/login.', {
+      status: 401,
+      headers: { 'Cache-Control': 'private, no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+  const back = url.pathname + (url.pathname === '/exam/search' ? url.search : '');
+  const next = EXAM_NEXT.test(back) ? back : '/exam';
+  return new Response(null, {
+    status: 307,
+    headers: { Location: `/exam/login?next=${encodeURIComponent(next)}`, 'Cache-Control': 'private, no-store' },
+  });
+}
 
 function hashesForRequest(req) {
   let pathname = '/';
@@ -859,7 +929,19 @@ function buildCsp(scriptHashes, editorDocument = false) {
   ].join('; ');
 }
 
+// Outside the exam area the answer is returned synchronously, as before the gate (the
+// editor test servers call this function and read its headers directly); exam requests
+// wait for the session check.
 export default function middleware(req) {
+  let url = null;
+  try { url = new URL(req.url); } catch (e) { /* not an exam request */ }
+  if (url === null || !examGated(url.pathname)) return pageResponse(req, false);
+  const secret = typeof process !== 'undefined' && process.env ? process.env.EXAM_PASSWORD : '';
+  return examSignedIn(req.headers.get('cookie'), secret)
+    .then(ok => (ok ? pageResponse(req, true) : examDenied(url)));
+}
+
+function pageResponse(req, gated) {
   const headers = new Headers();
   // v37.30 — vercel.json USED TO ALSO set a `Content-Security-Policy`
   // header on the `/(.*)` wildcard rule with `script-src 'unsafe-inline'`.
@@ -876,6 +958,8 @@ export default function middleware(req) {
   } catch (e) { /* retain the restrictive unknown-route fallback */ }
   headers.set('Content-Security-Policy', buildCsp(hashesForRequest(req), editorDocument));
   if (!editorDocument) headers.set('Reporting-Endpoints', 'csp-endpoint="/api/csp-report"');
+  // A signed-in reader's exam pages and data are for them only.
+  if (gated) headers.set('Cache-Control', 'private, no-store');
   headers.set('x-middleware-next', '1');
   return new Response(null, { headers });
 }

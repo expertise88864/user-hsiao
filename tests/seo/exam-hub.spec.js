@@ -70,7 +70,7 @@ test('hub order: tools, access note, 考古卷, search, chapters, frequency', as
     const pick = [
       ['h1', document.querySelector('main h1')],
       ['tools', document.querySelector('.ex-tools')],
-      ['note', [...document.querySelectorAll('main .ex-meta')].find(p => p.textContent.startsWith('課本重點整理公開'))],
+      ['note', [...document.querySelectorAll('main .ex-meta')].find(p => p.textContent.startsWith('整個考試區'))],
       ['practice', document.querySelector('a[href="/exam/practice"]')],
       ['search', document.querySelector('form[data-hub-search]')],
       ['chapters', [...document.querySelectorAll('main h2')].find(h => h.textContent === '依 BCSC 章節瀏覽')],

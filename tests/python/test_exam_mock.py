@@ -195,9 +195,13 @@ class MockPageTests(unittest.TestCase):
         cls.html = gen.mock_page(cls.data, cls.version)
         cls.doc = BeautifulSoup(cls.html, "html.parser")
 
-    def test_public_indexed_page_without_login(self):
-        self.assertEqual(self.doc.select_one('meta[name="robots"]')["content"], "index,follow,max-image-preview:large")
-        self.assertIn("/exam/mock", gen.indexed_routes(self.data))
+    def test_page_needs_no_api_and_is_noindex_while_the_exam_area_is_locked(self):
+        # Owner order 2026-12-13: the whole exam area, this page too, is for signed-in
+        # readers (middleware.js), so it is noindex and out of the sitemap.
+        self.assertEqual(self.doc.select_one('meta[name="robots"]')["content"], "noindex,nofollow")
+        self.assertNotIn("/exam/mock", gen.indexed_routes(self.data))
+        self.assertNotIn("免登入", self.html)
+        self.assertNotIn("不用登入", self.html)
         self.assertEqual(self.doc.select_one('link[rel="canonical"]')["href"], gen.DOMAIN + "/exam/mock")
         self.assertEqual(self.doc.body["data-exam-page"], "mock")
         self.assertEqual(self.doc.select_one("h1").get_text(), "自選題數／隨機出題")
@@ -331,7 +335,7 @@ class MockPageTests(unittest.TestCase):
         self.assertIn("data-mock-list", built)
         self.assertNotIn("data-mock-paper", built)
         routes = gen.indexed_routes(self.data)
-        self.assertEqual([r for r in routes if r.startswith("/exam/mock")], ["/exam/mock"])
+        self.assertEqual([r for r in routes if r.startswith("/exam/mock")], [] if gen.EXAM_LOCKED else ["/exam/mock"])
         self.assertFalse(hasattr(gen, "mock_path"))
         # the fixed papers' addresses (published 2026-11-11) lead to the page that replaced them
         redirects = {r["source"]: r for r in json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["redirects"]}
@@ -344,17 +348,21 @@ class MockPageTests(unittest.TestCase):
         for name in ("sitemap.xml", "api/_exam_routes.js"):
             with self.subTest(file=name):
                 listed = (ROOT / name).read_text(encoding="utf-8")
-                self.assertIn("/exam/mock", listed)
+                if gen.EXAM_LOCKED:   # 2026-12-13: no exam page is listed while the area is locked
+                    self.assertNotIn("/exam/mock", listed)
+                else:
+                    self.assertIn("/exam/mock", listed)
                 self.assertNotIn("/exam/mock-", listed)
 
     def test_page_is_linked_from_the_hub(self):
         hub = BeautifulSoup(gen.hub_page(self.data, self.version), "html.parser")
         link = hub.select_one('p.ex-practice a[href="/exam/mock"]')
-        self.assertEqual(link.get_text(), f"模擬考：自編 {len(self.rows)} 題（免登入）")
+        # 2026-12-13: behind the login with the rest of the exam area, so no 「免登入」
+        self.assertEqual(link.get_text(), f"模擬考：自編 {len(self.rows)} 題")
         self.assertEqual(len(self.rows), 500)
-        # the past papers keep their own name and the login note is unchanged
+        # the past papers keep their own name; the login note covers the whole area (2026-12-13)
         self.assertEqual(hub.select_one('a[href="/exam/practice"]').get_text(), "考古卷：自選範圍／隨機出題")
-        self.assertIn("考題、答案與詳解需要登入才能看", hub.get_text())
+        self.assertIn("整個考試區的內容都需要登入", hub.get_text())
 
 
 if __name__ == "__main__":

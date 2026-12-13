@@ -116,8 +116,11 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(moved[f"/exam/bcsc{key}"]["published"], self.ledger[f"/exam/bcsc{key}"]["published"])
         self.assertIn('"dateModified":"2099-01-01"', files[f"bcsc{key}.html"])
         self.assertIn('<time datetime="2099-01-01">2099-01-01</time>', files[f"bcsc{key}.html"])
-        self.assertIn(f"url: '/exam/bcsc{key}', priority: '0.6', changefreq: 'monthly', lastmod: '2099-01-01'",
-                      files["../api/_exam_routes.js"])
+        if gen.EXAM_LOCKED:   # 2026-12-13: no exam route is listed while the area is locked
+            self.assertNotIn("url: '/exam", files["../api/_exam_routes.js"])
+        else:
+            self.assertIn(f"url: '/exam/bcsc{key}', priority: '0.6', changefreq: 'monthly', lastmod: '2099-01-01'",
+                          files["../api/_exam_routes.js"])
 
     def test_check_mode_fails_when_the_ledger_is_stale(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -177,6 +180,12 @@ class CommittedOutputTests(unittest.TestCase):
         lastmods = dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", sitemap))
         ledger = committed_ledger()
         routes = gen.indexed_routes()
+        if gen.EXAM_LOCKED:
+            # 2026-12-13: the exam area is behind the login; no exam page is in a sitemap.
+            self.assertEqual(routes, [])
+            self.assertNotIn(gen.DOMAIN + "/exam", sitemap)
+            self.assertNotIn("url: '/exam", (ROOT / "api" / "_exam_routes.js").read_text(encoding="utf-8"))
+            return
         self.assertTrue(routes)
         for route in routes:
             self.assertEqual(lastmods.get(gen.DOMAIN + route), ledger[route]["modified"], route)

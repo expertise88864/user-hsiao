@@ -20,8 +20,11 @@
 // were 308 redirects: each install fetched the redirect plus its target, and
 // the offline fallback held a redirected response for /offline.html. Renaming
 // the cache drops those entries.
-const CACHE = 'hs-v74';
-const RUNTIME = 'hs-runtime-v36';
+// v74 -> v75 and runtime v36 -> v37: the whole /exam area (notes too) is now for
+// signed-in readers only (owner 2026-12-13). The worker no longer touches /exam,
+// and renaming both caches drops the chapter pages and notes earlier visits kept.
+const CACHE = 'hs-v75';
+const RUNTIME = 'hs-runtime-v37';
 const RUNTIME_MAX_ENTRIES = 60;
 const GENERATED_JSON = new Set([
   '/assets/search-index.json',
@@ -280,6 +283,11 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname === '/admin' ||
       url.pathname.startsWith('/admin') ||
       url.pathname.startsWith('/api/')) {
+    return;
+  }
+  // The exam area is checked at the server on every request (signed-in readers only),
+  // so it is never cached here or served from a cache when offline.
+  if (url.pathname === '/exam' || url.pathname.startsWith('/exam/')) {
     return;
   }
   // v37.1: bypass /reset-sw pages so the SW reset flow always hits network

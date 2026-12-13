@@ -46,7 +46,7 @@ test('a correct password sets an HttpOnly session cookie and redirects to a safe
   await login(mockReq({ method: 'POST', body: { password: PASSWORD, next: '/exam/bcsc12-4#q-1441' } }), res);
   assert.equal(res.statusCode, 303);
   assert.equal(res.headers.location, '/exam/bcsc12-4#q-1441');
-  assert.match(res.headers['set-cookie'], /^hs_exam_session=\d{13}\.[0-9a-f]{64}; HttpOnly; Secure; SameSite=Strict; Path=\/; Max-Age=2592000$/);
+  assert.match(res.headers['set-cookie'], /^hs_exam_session=\d{13}\.[0-9a-f]{64}; HttpOnly; Secure; SameSite=Lax; Path=\/; Max-Age=2592000$/);
 });
 
 test('a wrong or missing password sets no cookie and returns to the login page', async () => {

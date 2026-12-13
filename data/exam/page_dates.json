@@ -1,7 +1,7 @@
 {
  "/exam": {
-  "hash": "4c585ad2cab13f12",
-  "modified": "2026-12-01",
+  "hash": "aca06550cead906a",
+  "modified": "2026-12-13",
   "published": "2026-10-14"
  },
  "/exam/bcsc1-1": {
@@ -1070,13 +1070,13 @@
   "published": "2026-10-28"
  },
  "/exam/login": {
-  "hash": "d0ca6ec4a878b0cd",
-  "modified": "2026-11-25",
+  "hash": "568b4b3670c7100c",
+  "modified": "2026-12-13",
   "published": "2026-11-25"
  },
  "/exam/mock": {
-  "hash": "7919fbd11ea5b595",
-  "modified": "2026-12-01",
+  "hash": "5a8fe37aa6414779",
+  "modified": "2026-12-13",
   "published": "2026-11-10"
  },
  "/exam/practice": {

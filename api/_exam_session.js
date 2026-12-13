@@ -47,13 +47,17 @@ export function isExamSignedIn(req) {
   return verifyExamToken(examTokenFromReq(req), examSecret());
 }
 
+// SameSite=Lax (2026-12-13): the whole exam area is behind this cookie now (middleware.js),
+// so a signed-in reader following a link from another site (a chat app, a search result)
+// must still be recognised; Strict would send them to the login page. Login and logout
+// stay protected against cross-site posts by isSameOriginPost.
 export function examCookie(token) {
-  return [`${EXAM_COOKIE}=${encodeURIComponent(token)}`, 'HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/',
+  return [`${EXAM_COOKIE}=${encodeURIComponent(token)}`, 'HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/',
     `Max-Age=${Math.floor(EXAM_SESSION_MS / 1000)}`].join('; ');
 }
 
 export function clearedExamCookie() {
-  return `${EXAM_COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`;
+  return `${EXAM_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
 }
 
 // Only same-site /exam pages (optionally a question anchor, or the search page with its

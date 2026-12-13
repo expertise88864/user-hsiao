@@ -70,19 +70,21 @@ EXPECTED = {
         "Content-Type": "application/javascript; charset=utf-8",
         "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
     },
+    # Owner order 2026-12-13: the exam area is for signed-in readers only (middleware.js
+    # checks the session on every request), so its pages and data are never shared-cached.
     "/exam/notes-data.json": {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
+        "Cache-Control": "private, no-store",
     },
     "/exam/nav-search.json": {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
+        "Cache-Control": "private, no-store",
     },
     "/exam": {
-        "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=86400",
+        "Cache-Control": "private, no-store",
     },
     "/exam/:page([a-z0-9-]+)": {
-        "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=86400",
+        "Cache-Control": "private, no-store",
     },
     "/tools/eye-3d-worker.js": {
         "Content-Type": "application/javascript; charset=utf-8",
