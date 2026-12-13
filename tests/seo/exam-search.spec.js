@@ -222,6 +222,38 @@ test('header search: signed out (401), articles only and the exam index is asked
   expect(withCookie).toContain('probe=1');
 });
 
+// Review finding on PR #113: the index kept on the page stayed searchable after the reader
+// logged out in another tab. Each reopening now asks the server about the session first.
+test('header search: after logging out elsewhere, reopening the search shows no exam rows', async ({ page }) => {
+  let session = 204;
+  let checks = 0;
+  let fetched = 0;
+  await page.route(/\/api\/exam\/data\?check=1$/, r => { checks += 1; return r.fulfill({ status: session, body: '' }); });
+  page.on('request', r => { if (r.url().includes('/exam/nav-search.json')) fetched += 1; });
+  await page.goto('/');
+  const input = page.locator('#hs-cmdk-input');
+  const results = page.locator('#hs-cmdk-results');
+  await page.keyboard.press('Control+k');
+  await input.fill('青光眼');
+  await expect(results.locator('.hs-cmdk-group')).toHaveText('專科考試筆記');
+  await input.press('Escape');
+  // still signed in: reopening checks the session and shows the exam rows again
+  await page.keyboard.press('Control+k');
+  await expect.poll(() => checks).toBe(1);
+  await input.fill('青光眼');
+  await expect(results.locator('.hs-cmdk-group')).toHaveText('專科考試筆記');
+  await input.press('Escape');
+  // logged out in another tab: no exam rows, and the index is not fetched again
+  session = 401;
+  await page.keyboard.press('Control+k');
+  await expect.poll(() => checks).toBe(2);
+  await input.fill('青光眼');
+  await expect(results.locator('a.row').first()).toBeVisible();
+  await expect(results.locator('.hs-cmdk-group')).toHaveCount(0);
+  expect(await results.locator('a.row[href^="/exam/"]').count()).toBe(0);
+  expect(fetched).toBe(1);
+});
+
 test('header search on the English site does not load the exam index', async ({ page }) => {
   let asked = false;
   page.on('request', r => { if (r.url().includes('/exam/nav-search.json')) asked = true; });

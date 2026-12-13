@@ -168,6 +168,31 @@ test('the sign-in bar offers logout when signed in and login when signed out', a
   await expect(page.locator('.ex-auth')).toHaveCount(0);
 });
 
+// Review finding on PR #113: since 2026-12-13 every exam page is for signed-in readers, but
+// a page restored from the back/forward cache does not pass the server again. It is hidden
+// when left and shown again only after the server confirms the session; otherwise reloaded.
+test('a locked page restored from the back/forward cache needs the session again', async ({ page }) => {
+  let session = 204;
+  await page.route(/\/api\/exam\/data\?check=1$/, r => r.fulfill({ status: session, body: '' }));
+  const hidden = () => page.evaluate(() => document.documentElement.style.visibility);
+  const leave = () => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+  const restore = () => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await page.goto('/exam/mock');
+  await leave();
+  expect(await hidden()).toBe('hidden');
+  await restore();
+  await expect.poll(hidden).toBe('');
+  // logged out meanwhile: the page reloads (and the server sends the reader to the login page)
+  await leave();
+  session = 401;
+  await Promise.all([page.waitForEvent('load'), restore()]);
+  expect(await hidden()).toBe('');
+  // the login page itself is never hidden
+  await page.goto('/exam/login');
+  await leave();
+  expect(await hidden()).toBe('');
+});
+
 test('a page restored from the back/forward cache after logout drops the bank', async ({ page }) => {
   await signIn(page);
   await page.goto('/exam/bcsc12-4');

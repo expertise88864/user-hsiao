@@ -2700,6 +2700,10 @@
     var EXAM = null;
     var _cmdkExamPromise = null;
     var _cmdkExamDenied = false;
+    // The index kept on the page is shown only while the session is known to be valid: a
+    // fresh fetch proves it; each later opening of the search asks the server again (the
+    // reader may have logged out in another tab), and exam rows wait for the answer.
+    var _cmdkExamOk = false;
     var MAX_EXAM = 5;
     function examNorm(text) {
       var s = String(text || '');
@@ -2723,6 +2727,7 @@
         })
         .then(function (rows) {
           if (!Array.isArray(rows)) throw new Error('exam index');
+          _cmdkExamOk = true;
           EXAM = [];
           rows.forEach(function (row) {
             if (!Array.isArray(row) || !/^\d+-\d+$/.test(String(row[0]))) return;
@@ -2743,9 +2748,21 @@
         .catch(function () { _cmdkExamPromise = null; return false; });
       return _cmdkExamPromise;
     }
+    function recheckExam() {
+      _cmdkExamOk = false;
+      return fetch('/api/exam/data?check=1', { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 204) { _cmdkExamOk = true; return true; }
+          EXAM = null;
+          _cmdkExamPromise = null;
+          _cmdkExamDenied = true;
+          return false;
+        })
+        .catch(function () { return false; });
+    }
     function examMatches(q) {
       q = examNorm(q);
-      if (!EXAM || !q) return [];
+      if (!EXAM || !_cmdkExamOk || !q) return [];
       var words = q.split(' ');
       var hits = [];
       EXAM.forEach(function (ch) {
@@ -2797,7 +2814,8 @@
       loadGeneratedSearchIndex().then(function (changed) {
         if (changed && overlay.classList.contains('open')) render(input.value);
       });
-      loadExamIndex().then(function (changed) {
+      var known = EXAM !== null;
+      (known ? recheckExam() : loadExamIndex()).then(function (changed) {
         if (changed && overlay.classList.contains('open') && input.value.trim()) render(input.value);
       });
       _cmdkPrevFocus = document.activeElement;

@@ -2775,19 +2775,32 @@
   // Back/forward cache: a page restored after logout must not keep the signed-in
   // bank. Drop it (and rendered question cards) when the page is hidden, and
   // reload a restored page that had it so access is checked again.
+  // Since 2026-12-13 every exam page but the login page is for signed-in readers
+  // (middleware.js), and a page restored from the cache does not pass the server again:
+  // the page is hidden when left, and shown again on return only once the server confirms
+  // the session; otherwise it is reloaded, which leads to the login page.
+  var lockedPage = document.body.hasAttribute('data-exam-page')
+    && document.body.getAttribute('data-exam-page') !== 'login';
   window.addEventListener('pagehide', function () {
     bankPromise = null;
     document.querySelectorAll('.ex-q, .ex-search-qs').forEach(function (node) { node.remove(); });
+    if (lockedPage) document.documentElement.style.visibility = 'hidden';
   });
   window.addEventListener('pageshow', function (ev) {
-    if (ev.persisted && document.body.getAttribute('data-exam-bank') === '1') location.reload();
-    // Back from a chapter: show the reading rounds recorded meanwhile.
-    else if (ev.persisted) {
+    if (!ev.persisted) return;
+    if (document.body.getAttribute('data-exam-bank') === '1') { location.reload(); return; }
+    var back = function () {
+      document.documentElement.style.visibility = '';
+      // Back from a chapter: show the reading rounds recorded meanwhile.
       fillHubBadges();
       fillContinue();
       var pg = document.getElementById('ex-progress');
       if (pg) renderProgress(pg);
-    }
+    };
+    if (!lockedPage) { back(); return; }
+    fetch('/api/exam/data?check=1', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (r.status === 204) back(); else location.reload(); })
+      .catch(function () { location.reload(); });
   });
 
   // ---------------------------------------------------------- mock exam (/exam/mock)
