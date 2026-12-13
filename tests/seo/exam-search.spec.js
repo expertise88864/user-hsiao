@@ -159,6 +159,8 @@ test('ranked names: whole-word abbreviations, glossary full names and Chinese na
 });
 
 test('header search (Ctrl+K) lists exam chapters and note headings after the articles', async ({ page }) => {
+  // signed in: the session check each opening makes answers 204
+  await page.route(/\/api\/exam\/data\?check=1$/, r => r.fulfill({ status: 204, body: '' }));
   await page.goto('/');
   await page.keyboard.press('Control+k');
   const input = page.locator('#hs-cmdk-input');
@@ -236,22 +238,50 @@ test('header search: after logging out elsewhere, reopening the search shows no 
   await page.keyboard.press('Control+k');
   await input.fill('青光眼');
   await expect(results.locator('.hs-cmdk-group')).toHaveText('專科考試筆記');
+  expect(checks).toBe(1);
   await input.press('Escape');
   // still signed in: reopening checks the session and shows the exam rows again
   await page.keyboard.press('Control+k');
-  await expect.poll(() => checks).toBe(1);
+  await expect.poll(() => checks).toBe(2);
   await input.fill('青光眼');
   await expect(results.locator('.hs-cmdk-group')).toHaveText('專科考試筆記');
   await input.press('Escape');
   // logged out in another tab: no exam rows, and the index is not fetched again
   session = 401;
   await page.keyboard.press('Control+k');
-  await expect.poll(() => checks).toBe(2);
+  await expect.poll(() => checks).toBe(3);
   await input.fill('青光眼');
   await expect(results.locator('a.row').first()).toBeVisible();
   await expect(results.locator('.hs-cmdk-group')).toHaveCount(0);
   expect(await results.locator('a.row[href^="/exam/"]').count()).toBe(0);
   expect(fetched).toBe(1);
+});
+
+// Review finding on PR #113 (pass 2): an index request still on its way when the search was
+// closed, the reader logged out and the search reopened, made the exam rows searchable.
+test('header search: an answer that arrives for an earlier opening does not count', async ({ page }) => {
+  let session = 204;
+  let releaseIndex;
+  const indexHeld = new Promise(resolve => { releaseIndex = resolve; });
+  await page.route(/\/api\/exam\/data\?check=1$/, r => r.fulfill({ status: session, body: '' }));
+  await page.route('**/exam/nav-search.json**', async r => {
+    const response = await r.fetch();
+    await indexHeld;
+    await r.fulfill({ response });
+  });
+  await page.goto('/');
+  const input = page.locator('#hs-cmdk-input');
+  const results = page.locator('#hs-cmdk-results');
+  await page.keyboard.press('Control+k');
+  await input.press('Escape');
+  session = 401;
+  await page.keyboard.press('Control+k');
+  releaseIndex();
+  await input.fill('青光眼');
+  await expect(results.locator('a.row').first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(results.locator('.hs-cmdk-group')).toHaveCount(0);
+  expect(await results.locator('a.row[href^="/exam/"]').count()).toBe(0);
 });
 
 test('header search on the English site does not load the exam index', async ({ page }) => {

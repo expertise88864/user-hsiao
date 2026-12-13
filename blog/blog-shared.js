@@ -2700,10 +2700,12 @@
     var EXAM = null;
     var _cmdkExamPromise = null;
     var _cmdkExamDenied = false;
-    // The index kept on the page is shown only while the session is known to be valid: a
-    // fresh fetch proves it; each later opening of the search asks the server again (the
-    // reader may have logged out in another tab), and exam rows wait for the answer.
+    // Exam rows show only once the server has confirmed the session for the current opening
+    // of the search (the reader may have logged out in another tab since the index was
+    // fetched, or while it was being fetched); an answer that belongs to an earlier opening
+    // does not count.
     var _cmdkExamOk = false;
+    var _cmdkOpening = 0;
     var MAX_EXAM = 5;
     function examNorm(text) {
       var s = String(text || '');
@@ -2727,7 +2729,6 @@
         })
         .then(function (rows) {
           if (!Array.isArray(rows)) throw new Error('exam index');
-          _cmdkExamOk = true;
           EXAM = [];
           rows.forEach(function (row) {
             if (!Array.isArray(row) || !/^\d+-\d+$/.test(String(row[0]))) return;
@@ -2748,10 +2749,10 @@
         .catch(function () { _cmdkExamPromise = null; return false; });
       return _cmdkExamPromise;
     }
-    function recheckExam() {
-      _cmdkExamOk = false;
+    function recheckExam(opening) {
       return fetch('/api/exam/data?check=1', { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) {
+          if (opening !== _cmdkOpening) return false;
           if (r.status === 204) { _cmdkExamOk = true; return true; }
           EXAM = null;
           _cmdkExamPromise = null;
@@ -2814,10 +2815,14 @@
       loadGeneratedSearchIndex().then(function (changed) {
         if (changed && overlay.classList.contains('open')) render(input.value);
       });
-      var known = EXAM !== null;
-      (known ? recheckExam() : loadExamIndex()).then(function (changed) {
-        if (changed && overlay.classList.contains('open') && input.value.trim()) render(input.value);
-      });
+      var opening = ++_cmdkOpening;
+      _cmdkExamOk = false;
+      if (cmdkLang() !== 'en' && !_cmdkExamDenied) {
+        Promise.all([loadExamIndex(), recheckExam(opening)]).then(function (done) {
+          if (done[0] !== false && done[1] && opening === _cmdkOpening && EXAM
+              && overlay.classList.contains('open') && input.value.trim()) render(input.value);
+        });
+      }
       _cmdkPrevFocus = document.activeElement;
       var modal = overlay.querySelector('#hs-cmdk-modal');
       if (modal) {
@@ -2832,6 +2837,8 @@
     }
     function close() {
       overlay.classList.remove('open');
+      _cmdkOpening += 1;   // answers still on their way belong to a closed search
+      _cmdkExamOk = false;
       document.body.style.overflow = '';
       // Restore focus to whichever element opened the modal (typically the
       // header search button) so keyboard users don't lose their place.
