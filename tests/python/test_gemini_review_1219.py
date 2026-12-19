@@ -210,7 +210,11 @@ class CommandRuleTests(unittest.TestCase):
                 # 外審 PR #87:短選項群組裡的 -O(git grep 會用 shell 執行 pager)與 PowerShell 的彎引號
                 ("git grep -lOpython def", False), ("git grep -iOpowershell x", False), ("git log -O x", False),
                 ("git diff ‘--output=pwn.txt’", False), ("git grep “-Opython” def", False),
-                ("git grep -n 未核實 -- legacy_evidence.py", True), ("git log --oneline -O", False)):
+                ("git grep -n 未核實 -- legacy_evidence.py", True), ("git log --oneline -O", False),
+                # alaska 移植外審:PowerShell 的逗號會組成陣列,「,--output=x」照樣以 --output=x 傳給 git;「--%」停止解析
+                ("git diff ,--output=pwn.txt", False), ("git grep ,-Opython def", False), ("git status ,-s,-b", False),
+                ("git diff --output,pwn.txt", False), ("git blame -L 1,20 README.md", False),
+                ("git log --% --format=%h", False), ("git log --format=%h -1", True)):
             with self.subTest(line=line):
                 ok = any(p.fullmatch(line) for p in allow) and not any(p.fullmatch(line) for p in deny)
                 self.assertIs(ok, allowed)
@@ -294,6 +298,40 @@ class ConsoleTests(unittest.TestCase):
             self.assertEqual(g.main(["ask", "q.txt"]), 0)
             out.flush()
         self.assertIn("–".encode("utf-8"), out.buffer.getvalue())
+
+
+
+class VerdictlessRoundTests(unittest.TestCase):
+    def test_every_generation_is_proven_and_a_verdictless_round_is_not_recorded(self):
+        """alaska 移植外審:沒有結論的一輪也要證明模型;且不可寫 last_session_id/last_pass,
+        否則下一次 resume 會把失敗的第一輪當成已完成。"""
+        for response, rc in (("text without a verdict", 5), ("ok\n\nREQUEST_CHANGES", 2)):
+            with self.subTest(rc=rc), tempfile.TemporaryDirectory(prefix="gemini-review-state-") as tmp:
+                state = Path(tmp)
+                proven = []
+                with mock.patch.multiple(
+                        g, STATE=state, target_root=lambda: state, check_range=lambda cwd: "a" * 40,
+                        git=lambda *a, **k: "", agy_binary=lambda: "agy", ensure_agent=lambda: None,
+                        snapshot=lambda cwd: ("h", ""),
+                        run_agy=lambda *a, response=response: (_run(response=response), "", ""),
+                        prove_model=lambda cid, started: proven.append(cid)), \
+                     mock.patch.object(g.sys, "stdout", io.StringIO()), mock.patch.object(g.sys, "stderr", io.StringIO()):
+                    (state / "last_session_id").write_text("0" * 8 + "-0000-0000-0000-" + "0" * 12, encoding="utf-8")
+                    (state / "last_pass").write_text("3", encoding="utf-8")   # 上一個 PR 的續審狀態(外審 PR #89)
+                    self.assertEqual(g.review(["targeted", "main"]), rc)
+                    self.assertEqual(proven, [CID])
+                    if rc == 5:   # 沒有結論:舊狀態已清掉,resume 不可接到上一個 PR 的對話
+                        with self.assertRaises(g.Fail) as exc:
+                            g.review(["resume"])
+                        self.assertEqual(exc.exception.code, 64)
+                    else:
+                        self.assertEqual((state / "last_session_id").read_text(encoding="utf-8"), CID)
+                    self.assertIs((state / "last_session_id").is_file(), rc != 5)
+                    self.assertIs((state / "last_pass").is_file(), rc != 5)
+
+    def test_the_reviewer_is_told_that_commas_and_stop_parsing_are_denied(self):
+        """外審 PR #89:逗號與 --% 會被拒絕並中斷整輪,指令說明要先講清楚。"""
+        self.assertTrue("commas" in g.TOOLS_NOTE and "--%" in g.TOOLS_NOTE and "1,20" in g.TOOLS_NOTE)
 
 
 if __name__ == "__main__":
