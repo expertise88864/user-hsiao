@@ -244,6 +244,38 @@ class PromptTests(unittest.TestCase):
                 self.assertIs(bool(g.DIFF_MARKER.search(f"evidence\n{line}\nmore")), is_diff)
 
 
+class ResumeInputTests(unittest.TestCase):
+    """外審 user-hsiao PR #114 / user PR #235:續審不可默默丟掉呼叫端給的更新任務說明與本機驗證摘要。"""
+
+    def _clean(self):
+        for key in ("CODEX_REVIEW_BASE", "CODEX_REVIEW_PREV_TIP", "CODEX_REVIEW_REBUTTAL_FILE",
+                    "CODEX_REVIEW_VERIFICATION"):
+            os.environ.pop(key, None)
+
+    def test_resume_carries_the_updated_task_context_and_rejects_diffs_or_missing_files(self):
+        with mock.patch.dict(os.environ, {}), tempfile.TemporaryDirectory(prefix="gemini-review-ctx-") as tmp:
+            self._clean()
+            ctx = Path(tmp) / "ctx.txt"
+            ctx.write_text("Fixed finding 1; scope unchanged.", encoding="utf-8")
+            text = g.resume_prompt(2, "b" * 40, str(ctx))
+            self.assertIn("UPDATED TASK CONTEXT:\nFixed finding 1; scope unchanged.", text)
+            self.assertNotIn("UPDATED TASK CONTEXT", g.resume_prompt(2, "b" * 40))
+            ctx.write_text("diff --git a/x b/x\n@@ -1 +1 @@\n", encoding="utf-8")
+            with self.assertRaises(g.Fail):
+                g.resume_prompt(2, "b" * 40, str(ctx))
+            with self.assertRaises(g.Fail):
+                g.resume_prompt(2, "b" * 40, str(Path(tmp) / "missing.txt"))
+
+    def test_resume_carries_the_local_verification_and_rejects_diffs(self):
+        with mock.patch.dict(os.environ, {}):
+            self._clean()
+            os.environ["CODEX_REVIEW_VERIFICATION"] = "unittest: 433 OK"
+            self.assertIn("LOCAL VERIFICATION (this pass):\nunittest: 433 OK", g.resume_prompt(2, "b" * 40))
+            os.environ["CODEX_REVIEW_VERIFICATION"] = "diff --git a/x b/x\n@@ -1 +1 @@\n"
+            with self.assertRaises(g.Fail):
+                g.resume_prompt(2, "b" * 40)
+
+
 class PrReviewWiringTests(unittest.TestCase):
     """tools/pr_review.py and the main push gate (_delivery.py) use the Gemini wrapper and context."""
 
