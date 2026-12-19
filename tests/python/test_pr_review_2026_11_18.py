@@ -1,5 +1,6 @@
-"""tools/pr_review.py after the 2026-11-18 switch to gpt-6.2-astra/medium and the 2026-12-12 switch to
-gpt-6.3-astra/medium. Offline; no GitHub or Codex calls."""
+"""tools/pr_review.py after the 2026-11-18 switch to gpt-6.2-astra/medium, the 2026-12-12 switch to
+gpt-6.3-astra/medium and the 2026-12-19 switch to Gemini 4 Neon/xhigh (tools/gemini_review.py).
+Offline; no GitHub, Codex or Gemini calls."""
 import contextlib
 import importlib.util
 import io
@@ -17,7 +18,9 @@ _spec.loader.exec_module(pr)
 
 OLD = "codex-review/gpt-6.1-sol"
 PREV = "codex-review/gpt-6.2-astra"
+ASTRA = "codex-review/gpt-6.3-astra"
 HEAD_A, HEAD_B, BASE = "a" * 40, "b" * 40, "c" * 40
+CID = "4672e066-3cae-4efd-935b-719b63d1d245"   # a conversation id as tools/gemini_review.py writes it
 
 
 def status(ident, context, state, description, login="owner"):
@@ -42,10 +45,28 @@ class FakeAPI:
 
 
 class PastContextTests(unittest.TestCase):
-    def test_contexts_are_the_new_one_plus_the_old_gpt61_status(self):
-        self.assertEqual(pr.CONTEXT, "codex-review/gpt-6.3-astra")
-        self.assertEqual((pr.MODEL, pr.EFFORT), ("gpt-6.3-astra", "medium"))
-        self.assertEqual(pr.PAST_CONTEXTS, (PREV, OLD))
+    def test_contexts_are_the_new_one_plus_every_codex_status(self):
+        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-xhigh")
+        self.assertEqual((pr.MODEL, pr.EFFORT), ("gemini-4-neon", "xhigh"))
+        self.assertEqual(pr.PAST_CONTEXTS, (ASTRA, PREV, OLD))
+
+    def test_pending_treats_gpt63_like_every_other_retired_context(self):
+        """2026-12-19: a gpt-6.3-astra APPROVE counts as reviewed for --pending; its
+        quota-pending is still listed, to be re-reviewed with Gemini 4 Neon / xhigh."""
+        api = FakeAPI({HEAD_A: [status(1, ASTRA, "success", f"APPROVE base={BASE}")],
+                       HEAD_B: [status(2, ASTRA, "pending", f"quota-pending base={BASE}")]})
+        prs = [{"number": n, "state": "open", "merged_at": None, "title": f"t{n}", "head": {"sha": sha}}
+               for n, sha in ((1, HEAD_A), (2, HEAD_B))]
+        out = io.StringIO()
+        with mock.patch.object(pr, "all_prs", return_value=prs), \
+             mock.patch.object(pr.subprocess, "run"), mock.patch.object(pr, "git", return_value=""), \
+             contextlib.redirect_stdout(out):
+            pr.list_pending(api)
+        text = out.getvalue()
+        self.assertNotIn("#1 ", text)
+        self.assertIn(f"#2 [open] {HEAD_B[:12]} quota-pending base={BASE}", text)
+        self.assertEqual(pr.reviewed_base(FakeAPI({HEAD_B: [status(2, ASTRA, "pending", f"quota-pending base={BASE}")]}),
+                                          HEAD_B), BASE)
 
     def test_pending_skips_old_context_success_and_lists_old_quota_pending(self):
         api = FakeAPI({
@@ -155,10 +176,21 @@ class CheckoutTests(unittest.TestCase):
 
     def test_use_checkout_requires_the_same_repository(self):
         self.init_repo(self.tool, "https://github.com/owner/repo.git")
-        self.init_repo(self.review, "https://github.com/owner/repo")
-        pr.use_checkout(str(self.review))
-        self.assertEqual(pr.repo_dir(), self.review.resolve())
+        subprocess.run(["git", "-C", str(self.tool), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                        "commit", "-q", "--allow-empty", "-m", "init"], check=True, capture_output=True)
+        worktree = self.base / "worktree"
+        subprocess.run(["git", "-C", str(self.tool), "worktree", "add", "-q", "--detach", str(worktree)],
+                       check=True, capture_output=True)
+        pr.use_checkout(str(worktree))
+        self.assertEqual(pr.repo_dir(), worktree.resolve())
         with mock.patch.object(pr, "CHECKOUT", None):
+            # 2026-12-19: a separate clone with the same origin is refused too; the Gemini wrapper
+            # reviews only a worktree that shares this checkout's git directory.
+            self.init_repo(self.review, "https://github.com/owner/repo")
+            with self.assertRaises(pr.Blocked) as caught:
+                pr.use_checkout(str(self.review))
+            self.assertIn("git worktree add --detach", str(caught.exception))
+            self.assertIsNone(pr.CHECKOUT)
             other = self.base / "other"
             other.mkdir()
             self.init_repo(other, "https://github.com/someone/else.git")
@@ -172,26 +204,48 @@ class CheckoutTests(unittest.TestCase):
             with self.assertRaises(pr.Blocked):
                 pr.use_checkout(str(plain))
 
-    def test_run_review_uses_checkout_for_cwd_state_and_the_tooling_wrapper(self):
-        state = self.review / ".codex-review"
+    def test_run_review_uses_checkout_as_target_and_the_tooling_wrapper_and_state(self):
+        """2026-12-19: tools/gemini_review.py takes the reviewed worktree as CODEX_REVIEW_TARGET
+        and keeps .codex-review in the tooling checkout, so the state is read from there."""
+        state = self.tool / ".codex-review"
         state.mkdir()
-        (self.tool / "scripts").mkdir()
-        (self.tool / "scripts" / "codex_review.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+        (self.tool / "tools").mkdir()
+        (self.tool / "tools" / "gemini_review.py").write_text("# wrapper\n", encoding="utf-8")
+        (self.review / ".codex-review").mkdir()
+        (self.review / ".codex-review" / "last_message.txt").write_text("APPROVE\n", encoding="utf-8")
         calls = []
 
         def fake_run(args, **kwargs):
             calls.append((args, kwargs))
-            (state / "last_message.txt").write_text("APPROVE\n", encoding="utf-8")
-            (state / "last_session_id").write_text("sid-from-checkout", encoding="utf-8")
-            return subprocess.CompletedProcess(args, 0)
-        with mock.patch.object(pr, "CHECKOUT", self.review), mock.patch.object(pr, "bash", return_value="bash"), \
+            (state / "last_message.txt").write_text("findings\n\nREQUEST_CHANGES\n", encoding="utf-8")
+            (state / "last_session_id").write_text(CID, encoding="utf-8")
+            return subprocess.CompletedProcess(args, 2)
+        with mock.patch.object(pr, "CHECKOUT", self.review), \
+             mock.patch.dict(pr.os.environ, {"CODEX_REVIEW_REPO": "stale"}), \
              mock.patch.object(pr.subprocess, "run", fake_run):
-            verdict, session, _ = pr.run_review("targeted", BASE, HEAD_A, None, None)
-        self.assertEqual((verdict, session), ("APPROVE", "sid-from-checkout"))
+            verdict, session, message = pr.run_review("targeted", BASE, HEAD_A, None, None)
+        self.assertEqual((verdict, session), ("REQUEST_CHANGES", CID))
+        self.assertIn("findings", message)
         args, kwargs = calls[0]
         self.assertEqual(Path(kwargs["cwd"]), self.review)
-        self.assertEqual(kwargs["env"]["CODEX_REVIEW_REPO"], str(self.review))
-        self.assertEqual(args[1], (self.tool / "scripts" / "codex_review.sh").as_posix())
+        self.assertEqual(kwargs["env"]["CODEX_REVIEW_TARGET"], str(self.review))
+        self.assertNotIn("CODEX_REVIEW_REPO", kwargs["env"])
+        self.assertEqual(args[:4], [pr.sys.executable, "-X", "utf8",
+                                    (self.tool / "tools" / "gemini_review.py").as_posix()])
+
+    def test_run_review_without_checkout_sets_no_target(self):
+        state = self.tool / ".codex-review"
+        state.mkdir()
+        envs = []
+
+        def fake_run(args, **kwargs):
+            envs.append(kwargs["env"])
+            return subprocess.CompletedProcess(args, 64)
+        with mock.patch.object(pr, "wrapper", return_value="tools/gemini_review.py"), \
+             mock.patch.dict(pr.os.environ, {"CODEX_REVIEW_TARGET": "stale"}), \
+             mock.patch.object(pr.subprocess, "run", fake_run):
+            self.assertEqual(pr.run_review("targeted", BASE, HEAD_A, None, None)[0], "ERROR")
+        self.assertNotIn("CODEX_REVIEW_TARGET", envs[0])
 
     def test_main_backfill_runs_in_the_checkout_and_explains_a_head_mismatch(self):
         subprocess_run = mock.Mock(return_value=subprocess.CompletedProcess([], 0))
@@ -219,18 +273,15 @@ class CheckoutTests(unittest.TestCase):
         self.assertIn((self.tool / "tools" / "pr_review.py").as_posix(), message)
         self.assertEqual(subprocess_run.call_args.kwargs["cwd"], self.review)
 
-        # Same head: the review runs with the checkout as repository and keeps its state there.
+        # Same head: the review runs with the checkout as repository; the state stays in the
+        # tooling checkout, where tools/gemini_review.py writes it (2026-12-19).
         fake_pr["head"]["sha"] = HEAD_A
         seen = {}
 
         def fake_review(*args):
             seen["repo"] = pr.repo_dir()
             seen["ctx"] = args[3]
-            (self.review / ".codex-review").mkdir(exist_ok=True)
-            (self.review / ".codex-review" / "last_identity.json").write_text(
-                json.dumps({"actualModel": pr.MODEL, "actualEffort": pr.EFFORT, "sessionId": "sid",
-                            "promptVerified": True}), encoding="utf-8")
-            return "APPROVE", "sid", "ok"
+            return "APPROVE", CID, "ok\n\nAPPROVE"
         with contextlib.ExitStack() as stack:
             for patcher in common:
                 stack.enter_context(patcher)
@@ -240,8 +291,10 @@ class CheckoutTests(unittest.TestCase):
             self.assertEqual(pr.main(), 0)
         self.assertEqual(seen["repo"], self.review)
         self.assertIsNone(seen["ctx"])
-        self.assertTrue((self.review / ".codex-review").is_dir())
-        self.assertEqual(finish.call_args.args[3], self.review / ".codex-review" / "pr_review.json")
+        self.assertTrue((self.tool / ".codex-review").is_dir())
+        self.assertFalse((self.review / ".codex-review").exists())
+        self.assertEqual(finish.call_args.args[3], self.tool / ".codex-review" / "pr_review.json")
+        self.assertIs(finish.call_args.args[2]["prompt_verified"], True)
 
 
     def test_relative_ctx_is_resolved_against_the_callers_cwd_before_the_wrapper_runs(self):
@@ -252,11 +305,7 @@ class CheckoutTests(unittest.TestCase):
 
         def fake_review(*args):
             seen["ctx"] = args[3]
-            (self.review / ".codex-review").mkdir(exist_ok=True)
-            (self.review / ".codex-review" / "last_identity.json").write_text(
-                json.dumps({"actualModel": pr.MODEL, "actualEffort": pr.EFFORT, "sessionId": "sid",
-                            "promptVerified": True}), encoding="utf-8")
-            return "APPROVE", "sid", "ok"
+            return "APPROVE", CID, "ok\n\nAPPROVE"
 
         def fake_git(*args):
             return {"rev-parse HEAD": HEAD_A, "rev-parse FETCH_HEAD": "9" * 40}.get(
@@ -305,11 +354,14 @@ class ProvenanceTests(unittest.TestCase):
         for extra in ({},
                       {"model": "gpt-6.1-sol", "effort": "xhigh", "context": OLD},
                       {"model": "gpt-6.1-sol", "effort": "xhigh", "context": pr.CONTEXT},
-                      {"model": pr.MODEL, "effort": "xhigh", "context": pr.CONTEXT},
+                      {"model": pr.MODEL, "effort": "medium", "context": pr.CONTEXT},
                       {"model": pr.MODEL, "effort": pr.EFFORT, "context": OLD},
                       {"model": "gpt-6.2-astra", "effort": "medium", "context": PREV},
                       {"model": "gpt-6.2-astra", "effort": "medium", "context": pr.CONTEXT},
-                      {"model": pr.MODEL, "effort": pr.EFFORT, "context": PREV}):
+                      {"model": pr.MODEL, "effort": pr.EFFORT, "context": PREV},
+                      {"model": "gpt-6.3-astra", "effort": "medium", "context": ASTRA},
+                      {"model": "gpt-6.3-astra", "effort": "medium", "context": pr.CONTEXT},
+                      {"model": pr.MODEL, "effort": pr.EFFORT, "context": ASTRA}):
             with self.subTest(extra=extra):
                 self.entry(**extra)
                 with mock.patch.object(pr, "record") as record, self.assertRaises(pr.Blocked) as caught:
@@ -325,28 +377,45 @@ class ProvenanceTests(unittest.TestCase):
         record.assert_called_once()
         self.assertFalse(self.unrecorded.exists())
 
-    def test_provenance_comes_from_the_verified_identity_not_from_this_tool(self):
+    def test_provenance_comes_from_the_wrappers_verified_verdict(self):
+        """2026-12-19: tools/gemini_review.py returns a verdict exit code only after it proved
+        gemini-4-neon / xhigh and a read-only run; a codex-era last_identity.json is not read."""
         state = self.dir / ".codex-review"
         state.mkdir()
-        with mock.patch.object(pr, "CHECKOUT", self.dir):
-            with self.assertRaises(pr.Blocked):  # no identity proof for a counted verdict
-                pr.verified_provenance("APPROVE")
-            (state / "last_identity.json").write_text(
-                json.dumps({"actualModel": "gpt-6.1-sol", "actualEffort": "xhigh",
-                            "promptVerified": True}), encoding="utf-8")
-            self.assertEqual(pr.verified_provenance("REQUEST_CHANGES"),
-                             {"model": "gpt-6.1-sol", "effort": "xhigh", "context": pr.CONTEXT,
+        (state / "last_identity.json").write_text(
+            json.dumps({"actualModel": "gpt-6.1-sol", "actualEffort": "xhigh", "promptVerified": True}),
+            encoding="utf-8")
+        with mock.patch.object(pr, "ROOT", self.dir), mock.patch.object(pr, "CHECKOUT", self.dir):
+            self.assertEqual(pr.verified_provenance("REQUEST_CHANGES", CID, "x\n\nREQUEST_CHANGES"),
+                             {"model": pr.MODEL, "effort": pr.EFFORT, "context": pr.CONTEXT,
                               "prompt_verified": True})
+            with self.assertRaises(pr.Blocked):   # no wrapper output for a counted verdict
+                pr.verified_provenance("APPROVE")
             # Quota / error rounds never had a verified session; they carry the requested identity.
             self.assertEqual(pr.verified_provenance("QUOTA_PENDING")["model"], pr.MODEL)
 
 
-class WrapperRepoVariableTests(unittest.TestCase):
-    def test_wrapper_honours_codex_review_repo_and_fails_closed(self):
-        text = (ROOT / "scripts" / "codex_review.sh").read_text(encoding="utf-8")
-        self.assertIn('CODEX_REVIEW_REPO', text)
-        self.assertIn('STATE_DIR="$REPO_ROOT/.codex-review"', text)
-        self.assertIn('--repo "$REPO_ROOT"', text)
+class WrapperTargetVariableTests(unittest.TestCase):
+    """The Gemini wrapper reviews CODEX_REVIEW_TARGET only when it is a worktree of this repository."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("gemini_review_target", ROOT / "tools" / "gemini_review.py")
+        self.g = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.g)
+
+    def test_wrapper_keeps_state_in_the_tooling_checkout(self):
+        self.assertEqual(self.g.STATE, ROOT / ".codex-review")
+        self.assertEqual(pr.state_dir(), ROOT / ".codex-review")
+
+    def test_wrapper_honours_codex_review_target_and_fails_closed(self):
+        with mock.patch.dict(self.g.os.environ, {"CODEX_REVIEW_TARGET": str(ROOT)}):
+            self.assertEqual(self.g.target_root().resolve(), ROOT.resolve())
+        with tempfile.TemporaryDirectory(prefix="pr-review-stranger-") as tmp:
+            subprocess.run(["git", "init", "-q", tmp], check=True, capture_output=True)
+            with mock.patch.dict(self.g.os.environ, {"CODEX_REVIEW_TARGET": tmp}), \
+                 self.assertRaises(self.g.Fail) as caught:
+                self.g.target_root()
+            self.assertEqual(caught.exception.code, 64)
 
 
 if __name__ == "__main__":
@@ -355,7 +424,9 @@ if __name__ == "__main__":
 
 class PromptProofTests(unittest.TestCase):
     """2026-11-18: npm's codex.cmd cut every review prompt to its first line. A review
-    verdict counts, resumes and is re-posted only with proof the prompt arrived whole."""
+    verdict counts, resumes and is re-posted only with proof the prompt arrived whole.
+    Since 2026-12-19 that proof is a verdict exit code of tools/gemini_review.py (model and
+    read-only run proven, the prompt passed to agy as one argument) plus its outputs."""
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="pr-review-prompt-proof-")
@@ -366,21 +437,12 @@ class PromptProofTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def proof(self, **changes):
-        data = {"actualModel": pr.MODEL, "actualEffort": pr.EFFORT, "sessionId": "sid-1",
-                "promptVerified": True, **changes}
-        (self.dir / ".codex-review" / "last_identity.json").write_text(json.dumps(data), encoding="utf-8")
-
-    def test_counted_verdict_needs_a_prompt_proof_for_the_same_session(self):
-        self.proof()
-        self.assertTrue(pr.verified_provenance("APPROVE", "SID-1")["prompt_verified"])
-        ok = {"actualModel": pr.MODEL, "actualEffort": pr.EFFORT, "sessionId": "sid-1", "promptVerified": True}
-        missing = {k: v for k, v in ok.items() if k != "promptVerified"}
-        for data in ({**ok, "promptVerified": False}, missing, {**ok, "sessionId": "other"}):
-            with self.subTest(data=data):
-                (self.dir / ".codex-review" / "last_identity.json").write_text(json.dumps(data), encoding="utf-8")
-                with self.assertRaises(pr.Blocked):
-                    pr.verified_provenance("REQUEST_CHANGES", "sid-1")
+    def test_counted_verdict_needs_the_wrappers_message_and_conversation_id(self):
+        self.assertTrue(pr.verified_provenance("APPROVE", CID.upper(), "ok\n\nAPPROVE")["prompt_verified"])
+        for session, message in (("", "ok"), ("unavailable", "ok"), ("sid-1", "ok"),
+                                 (CID, ""), (CID, "  \n")):
+            with self.subTest(session=session, message=message), self.assertRaises(pr.Blocked):
+                pr.verified_provenance("REQUEST_CHANGES", session, message)
 
     def test_quota_and_error_rounds_are_never_prompt_verified(self):
         for verdict in ("QUOTA_PENDING", "ERROR"):
@@ -398,8 +460,9 @@ class PromptProofTests(unittest.TestCase):
         good = {"model": pr.MODEL, "effort": pr.EFFORT, "context": pr.CONTEXT, "prompt_verified": True}
         pr.require_current_binding(good)
         for bad in ({}, {**good, "prompt_verified": False}, {**good, "model": "gpt-6.1-sol"},
-                    {**good, "effort": "xhigh"}, {**good, "context": "codex-review/gpt-6.1-sol"},
-                    {**good, "model": "gpt-6.2-astra"}, {**good, "context": PREV}):
+                    {**good, "effort": "medium"}, {**good, "context": "codex-review/gpt-6.1-sol"},
+                    {**good, "model": "gpt-6.2-astra"}, {**good, "context": PREV},
+                    {**good, "model": "gpt-6.3-astra"}, {**good, "context": ASTRA}):
             with self.subTest(bad=bad), self.assertRaises(pr.Blocked):
                 pr.require_current_binding(bad)
 

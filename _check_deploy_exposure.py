@@ -61,6 +61,7 @@ APPROVED_EXCLUSIONS = {
     'deploy.ps1',                 # deployment procedure
     'deploy.bat',
     'data/',                      # build-time sources (exam bank, notes); pages are generated from them
+    'tools/gemini_review_settings.json',  # PR review wrapper permissions (2026-12-19); review tooling
 }
 
 # Of those, the ones whose removal would re-open S-08.
@@ -87,6 +88,11 @@ NON_RUNTIME_ROOT_FILES = {
     'playwright.config.js', 'playwright.seo.config.js',
     'deploy.ps1', 'deploy.bat', '.gitignore', '.vercelignore',
 }
+# Individually named non-runtime files inside otherwise deployed directories. The
+# read-only PR review wrapper (tools/gemini_review.py, user decision 2026-12-19)
+# hard-codes its permission rules next to itself in tools/; nothing on the site
+# links to or fetches them.
+NON_RUNTIME_FILES = {'tools/gemini_review_settings.json'}
 
 
 def is_runtime_required(path: str) -> bool:
@@ -94,7 +100,7 @@ def is_runtime_required(path: str) -> bool:
     # only, and no page on this site links to a .md. Without the .md rule,
     # api/admin/README.md would count as required purely for sitting under api/,
     # and `*.md` could never be excluded at all.
-    if path.endswith(NON_RUNTIME_SUFFIXES):
+    if path.endswith(NON_RUNTIME_SUFFIXES) or path in NON_RUNTIME_FILES:
         return False
     if '/' in path:
         return path.split('/')[0] not in NON_RUNTIME_DIRS

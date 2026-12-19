@@ -59,3 +59,8 @@ deploy.bat
 # Build-time data sources (exam question bank, chapter notes). The generated
 # /exam pages are what get served; nothing reads data/ at request time.
 data/
+
+# Permission rules of the read-only PR review wrapper (tools/gemini_review.py,
+# user decision 2026-12-19). The wrapper hard-codes this path next to itself; it
+# is review tooling, never read at request time, so it is not published.
+tools/gemini_review_settings.json

@@ -1,3 +1,5 @@
+> 2026-12-19 使用者定案：所有 PR 審查與第二意見改為 Gemini 4 Neon／xhigh（Antigravity CLI `agy` 的 `gemini-4-neon-xhigh`，經 `tools/gemini_review.py` 唯讀 wrapper；取代 gpt-6.3-astra）；commit status 為 `gemini-review/gemini-4-neon-xhigh`，所有 `codex-review/gpt-*` status 不能推 main。下一行 2026-12-12 定案的模型與 status 名稱已被取代。
+
 > 2026-12-12 使用者定案：所有 PR 審查與第二意見改為 gpt-6.3-astra／medium（取代 gpt-6.2-astra；需要 Codex CLI 0.177.3 以上）；commit status 為 `codex-review/gpt-6.3-astra`，舊 gpt-6.2-astra／gpt-6.1-sol status 不能推 main。下一行 2026-11-18 定案的模型與 status 名稱已被取代。
 
 > 2026-11-18 使用者定案：所有 PR 審查改為 gpt-6.2-astra／medium（取代 gpt-6.1-sol／xhigh）；commit status 為 `codex-review/gpt-6.2-astra`，其餘流程不變。以下步驟中的審查模型以此為準。
@@ -22,10 +24,10 @@ change medical content, visual baselines, credentials, recipients or scoring.
    python tools/pr_review.py (step 8) opens that PR when it does not exist yet.
 7. Run: python _delivery.py verify FULL_SHA --phase candidate --wait 1800
 8. Review the whole PR once: python tools/pr_review.py (opens the PR if needed).
-   gpt-6.3-astra/medium read-only via scripts/codex_review.sh (actual model and the complete
-   prompt verified from the session log; never through the npm codex.cmd batch shim) reviews
-   merge-base(main, head)..head; the verdict goes to a PR comment and to the owner's
-   `codex-review/gpt-6.3-astra` status on the exact head.
+   Gemini 4 Neon/xhigh (user decision 2026-12-19; previously gpt-6.3-astra) read-only reviews
+   merge-base(main, head)..head through tools/gemini_review.py, which audits the run as
+   read-only and proves the actual model from the local conversation record. The verdict
+   goes to a PR comment and to the owner's `gemini-review/gemini-4-neon-xhigh` status on the exact head.
    Validate findings, fix only CONFIRMED ones, push, then python tools/pr_review.py --resume
    until APPROVE. A new head needs a new verdict. A finding REJECTED with evidence may be
    rebutted once per head: python tools/pr_review.py --resume --rebuttal FILE (evidence,

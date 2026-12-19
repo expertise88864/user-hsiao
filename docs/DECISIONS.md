@@ -1,5 +1,6 @@
 # DECISIONS.md — 已定案決策帳本（Decision Ledger）
 
+> 2026-12-19 使用者定案：所有 PR 審查與第二意見改為 Gemini 4 Neon／xhigh（`agy` 的 `gemini-4-neon-xhigh`，經 `tools/gemini_review.py` 唯讀 wrapper，模型由本機對話紀錄證明），commit status 為 `gemini-review/gemini-4-neon-xhigh`；所有 `codex-review/gpt-*` status 不能推 main。下一行 2026-12-12 的 gpt-6.3-astra 與以下較早條目為當時紀錄，現行規則以此為準。
 > 2026-12-12 使用者定案：所有 PR 審查與第二意見改為 `gpt-6.3-astra`／medium／read-only（需要 Codex CLI 0.177.3 以上），commit status 為 `codex-review/gpt-6.3-astra`；下一行 2026-11-18 的 gpt-6.2-astra 與以下較早條目為當時紀錄，現行規則以此為準。
 > 2026-11-18 使用者定案：所有 PR 審查（首審與續審）改為 `gpt-6.2-astra`／medium／read-only，commit status 為 `codex-review/gpt-6.2-astra`；以下較早條目中的 gpt-6.1-sol／xhigh 為當時紀錄，現行規則以此為準。
 > 同日補充：npm 的 `codex.cmd` 批次檔會把多行 prompt 截成第一行，wrapper 一律改用原生 `codex.exe` 並拒用 `.cmd`／`.bat`；每一輪都比對審查者實際收到的 prompt，計入的裁決、續審與補登都必須附完整 prompt 證明。

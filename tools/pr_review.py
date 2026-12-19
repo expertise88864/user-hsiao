@@ -2,11 +2,12 @@
 """One review per pull request (user decision 2026-10-15).
 
 Reviews the whole PR range merge-base(main, head)..head with the repository's
-read-only Codex wrapper (gpt-6.3-astra / medium since 2026-12-12, identity verified by the wrapper),
+read-only Gemini wrapper tools/gemini_review.py (Gemini 4 Neon / xhigh since 2026-12-19,
+model and read-only run verified by the wrapper),
 then records the outcome on GitHub instead of in commits:
 
 * a PR comment with the verdict, exact base/head SHAs, session and findings;
-* a commit status ``codex-review/gpt-6.3-astra`` on the exact head SHA, which
+* a commit status ``gemini-review/gemini-4-neon-xhigh`` on the exact head SHA, which
   ``_delivery.py`` checks before promoting that SHA to main.
 
 Usage (clean checkout of the exact, already pushed codex/* head):
@@ -23,8 +24,9 @@ Backfilling a PR published under an older review rule must not run that PR's own
 (old) wrapper and verifier: check its head out in a separate worktree
 (``git worktree add --detach DIR <head>``) and run the CURRENT tool against it with
 ``--checkout DIR``. The tooling (this file, the wrapper, _delivery_policy.json) comes from
-the checkout the command runs in; every git call, the clean-tree check and the
-``.codex-review`` state use DIR.
+the checkout the command runs in; every git call and the clean-tree check use DIR. The
+``.codex-review`` state stays in this tooling checkout, where tools/gemini_review.py keeps it
+(it reviews DIR through CODEX_REVIEW_TARGET, which must be a worktree of this repository).
 
 Exit codes: 0 APPROVE, 2 REQUEST_CHANGES, 3 quota pending, 1 blocked/error.
 Quota pending is not approval; rerun when quota returns (same PR, same head).
@@ -43,18 +45,21 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = "codex-review/gpt-6.3-astra"
-# Statuses recorded before the 2026-12-12 switch (gpt-6.2-astra / medium) and the 2026-11-18
-# switch (gpt-6.1-sol / xhigh). A success under one of these is an APPROVE by the model in
-# force at the time and still counts as reviewed for --pending (never for promotion:
-# _delivery.py reads CONTEXT only); new verdicts are only ever recorded under CONTEXT.
-PAST_CONTEXTS = ("codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
-MODEL = "gpt-6.3-astra"
-EFFORT = "medium"
+CONTEXT = "gemini-review/gemini-4-neon-xhigh"   # 使用者 2026-12-19:改 Gemini 4 Neon / xhigh
+# Statuses recorded before the 2026-12-19 switch (gpt-6.3-astra / medium), the 2026-12-12
+# switch (gpt-6.2-astra / medium) and the 2026-11-18 switch (gpt-6.1-sol / xhigh). A success
+# under one of these is an APPROVE by the model in force at the time and still counts as
+# reviewed for --pending (never for promotion: _delivery.py reads CONTEXT only); their
+# quota-pending is re-reviewed with the current model. New verdicts go only under CONTEXT.
+PAST_CONTEXTS = ("codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
+MODEL = "gemini-4-neon"
+EFFORT = "xhigh"
 MARKER = "<!-- codex-pr-review -->"
 # Set by --checkout: the separate work tree being reviewed. None = the tooling checkout (ROOT).
 CHECKOUT: Path | None = None
 SHA = re.compile(r"^[0-9a-f]{40}$")
+# Conversation ids written by tools/gemini_review.py.
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 QUOTA = re.compile(r"usage limit|rate limit|try again at|quota", re.I)
 BASE_IN_STATUS = re.compile(r"base=([0-9a-f]{40})")
 # A quota/usage message that still says it is retrying did not end the run.
@@ -76,6 +81,11 @@ def repo_dir() -> Path:
     return CHECKOUT or ROOT
 
 
+def state_dir() -> Path:
+    """Review state (.codex-review): always this tooling checkout, where the wrapper writes it."""
+    return ROOT / ".codex-review"
+
+
 def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=repo_dir(), text=True, encoding="utf-8").strip()
 
@@ -85,6 +95,12 @@ def origin_url(directory: Path) -> str:
                             capture_output=True, text=True, encoding="utf-8")
     url = result.stdout.strip() if result.returncode == 0 else ""
     return re.sub(r"(\.git)?/*$", "", url).lower()
+
+
+def common_dir(directory: Path) -> Path | None:
+    result = subprocess.run(["git", "-C", str(directory), "rev-parse", "--path-format=absolute",
+                             "--git-common-dir"], capture_output=True, text=True, encoding="utf-8")
+    return Path(result.stdout.strip()).resolve() if result.returncode == 0 and result.stdout.strip() else None
 
 
 def use_checkout(directory: str) -> None:
@@ -102,6 +118,11 @@ def use_checkout(directory: str) -> None:
     mine, theirs = origin_url(ROOT), origin_url(path)
     if not mine or mine != theirs:
         raise Blocked("--checkout belongs to a different repository (origin remote differs)")
+    # tools/gemini_review.py reviews DIR only when it shares this checkout's git directory
+    # (a `git worktree add` of this repository); refuse a separate clone here, before any review.
+    if common_dir(path) != common_dir(ROOT):
+        raise Blocked("--checkout must be a worktree of this checkout (git worktree add --detach DIR <head>), "
+                      "not a separate clone")
     CHECKOUT = path
 
 
@@ -169,10 +190,10 @@ def bash() -> str:
 
 
 def wrapper() -> str:
-    for rel in ("tools/codex_review.sh", "scripts/codex_review.sh"):
+    for rel in ("tools/gemini_review.py", "scripts/gemini_review.py"):
         if (ROOT / rel).is_file():
             return rel
-    raise Blocked("No Codex review wrapper (tools/ or scripts/codex_review.sh) in this repository")
+    raise Blocked("No Gemini review wrapper (tools/ or scripts/gemini_review.py) in this repository")
 
 
 def find_pr(api: API, branch: str, number: int | None) -> dict | None:
@@ -207,7 +228,7 @@ def provider_quota_error(raw: str) -> bool:
     error stating the plan is exhausted (usage limit / try again at); anything
     still retrying, or a bare transient rate-limit error, is not."""
     lines = [line.strip() for line in raw.splitlines()]
-    lines = [line for line in lines if line and not line.startswith("[codex-review]")]
+    lines = [line for line in lines if line and not line.startswith(("[codex-review]", "[gemini-review]"))]
     if not lines:
         return False
     text = lines[-1]
@@ -243,14 +264,16 @@ def run_review(mode: str, base: str, head: str, ctx: str | None,
     if resume_session and rebuttal:
         # Evidence for findings Claude Code REJECTED; the reviewer re-checks it itself.
         env["CODEX_REVIEW_REBUTTAL_FILE"] = rebuttal
-    # The wrapper and identity verifier always come from the tooling checkout (ROOT), so a
-    # backfill of an old head is judged by the current rule; CODEX_REVIEW_REPO says which
-    # work tree is reviewed.
-    env["CODEX_REVIEW_REPO"] = str(repo_dir())
-    args = [bash(), (ROOT / wrapper()).as_posix()]
+    # The wrapper always comes from the tooling checkout (ROOT), so a backfill of an old head
+    # is judged by the current rule; CODEX_REVIEW_TARGET says which work tree is reviewed.
+    env.pop("CODEX_REVIEW_REPO", None)
+    env.pop("CODEX_REVIEW_TARGET", None)
+    if CHECKOUT is not None:
+        env["CODEX_REVIEW_TARGET"] = str(CHECKOUT)
+    args = [sys.executable, "-X", "utf8", (ROOT / wrapper()).as_posix()]
     args += ["resume", resume_session] if resume_session else [mode, base]
     args += [ctx] if ctx else []  # updated context reaches the reviewer on resume too
-    state = repo_dir() / ".codex-review"
+    state = state_dir()
     # A wrapper that refuses before calling the CLI leaves the previous round's
     # files behind; they must never be read as this head's verdict or quota error.
     for stale in ("last_message.txt", "last_raw.log"):
@@ -266,7 +289,8 @@ def run_review(mode: str, base: str, head: str, ctx: str | None,
         return "APPROVE", session, message
     if rc == 2:
         return "REQUEST_CHANGES", session, message
-    if not message.strip() and provider_quota_error(raw):
+    if not message.strip() and (rc == 4 or provider_quota_error(raw)):
+        # rc 4: tools/gemini_review.py saw the CLI end on a quota/rate-limit error with no result.
         return "QUOTA_PENDING", session, raw[-2000:]
     return "ERROR", session, message or raw[-2000:]
 
@@ -283,10 +307,10 @@ def record(api: API, pr: dict, verdict: str, base: str, head: str, session: str,
     findings = message.strip() or "(no review message)"
     if len(findings) > MAX_COMMENT:
         findings = findings[:MAX_COMMENT] + "\n\n…(truncated)"
-    note = {"QUOTA_PENDING": "Codex quota exhausted. **Pending is not approval**; rerun "
+    note = {"QUOTA_PENDING": "Gemini quota exhausted. **Pending is not approval**; rerun "
                              "`python tools/pr_review.py` on this head when quota returns.",
             "ERROR": "Review did not produce a verified verdict; this round does not count."}.get(verdict, "")
-    body = (f"{MARKER}\n### Codex PR review: **{verdict}**\n\n"
+    body = (f"{MARKER}\n### Gemini PR review: **{verdict}**\n\n"
             f"| | |\n|---|---|\n| model / effort | `{MODEL}` / `{EFFORT}` (read-only, identity verified) |\n"
             f"| range | `{base}..{head}` |\n| round | {('resume + rebuttal' if rebuttal else 'resume') if resume else 'first'} |\n"
             f"| session | `{session}` |\n\n"
@@ -448,9 +472,8 @@ def finish(api: API, pr: dict, entry: dict, binding: Path, unrecorded: Path) -> 
 
 def provenance_matches(entry: dict) -> bool:
     """True when an unrecorded verdict was produced under the review rule now in force.
-    A review verdict also needs proof that the reviewer received the complete prompt
-    (2026-11-18: a batch shim once delivered only its first line); a quota or error
-    round made no verdict and is re-posted as is."""
+    A review verdict also needs the wrapper's verification flag (``prompt_verified``, see
+    verified_provenance); a quota or error round made no verdict and is re-posted as is."""
     if not (entry.get("model") == MODEL and entry.get("effort") == EFFORT
             and entry.get("context") == CONTEXT):
         return False
@@ -467,26 +490,27 @@ def require_current_binding(saved: dict) -> None:
                       "run a first round")
 
 
-def verified_provenance(verdict: str, session: str = "") -> dict:
-    """Model/effort/context a verdict was produced under, from the wrapper's verified identity.
+def verified_provenance(verdict: str, session: str = "", message: str = "") -> dict:
+    """Model/effort/context a verdict was produced under (user decision 2026-12-19).
 
-    APPROVE / REQUEST_CHANGES only come back after the wrapper proved the actual session, and
-    it leaves that proof in .codex-review/last_identity.json. A quota or error round never ran
-    a verified session; those carry the identity this tool requested (never posted as a review)."""
+    tools/gemini_review.py exits 0 (APPROVE) or 2 (REQUEST_CHANGES) only after it audited the
+    run as read-only and proved from the local conversation record that every generation was
+    gemini-4-neon at the pinned xhigh enum; otherwise it exits 6 and the round is an ERROR. The
+    codex-era last_identity.json no longer exists: that exit code is the proof. Since the switch
+    ``prompt_verified`` therefore means "verdict from a wrapper-verified run" (the prompt goes to
+    the agy binary as one argument, not through a batch shim); the key keeps its name so codex-era
+    bindings and unrecorded verdicts, which name another model, still fail closed.
+    A counted verdict still needs the wrapper's outputs of this run (a non-empty last message
+    and a conversation UUID); without them the round does not count. A quota or error round
+    never ran a verified session; it carries the identity this tool requested (never posted
+    as a review)."""
     if verdict not in ("APPROVE", "REQUEST_CHANGES"):
         return {"model": MODEL, "effort": EFFORT, "context": CONTEXT, "prompt_verified": False}
-    proof = repo_dir() / ".codex-review" / "last_identity.json"
-    try:
-        identity = json.loads(proof.read_text(encoding="utf-8"))
-        model, effort = identity["actualModel"], identity["actualEffort"]
-    except (OSError, ValueError, KeyError) as exc:
-        raise Blocked("The wrapper left no verified review identity; this round does not count") from exc
-    if identity.get("promptVerified") is not True:
-        raise Blocked("The wrapper did not prove the reviewer received the complete prompt; "
-                      "this round does not count")
-    if session and str(identity.get("sessionId", "")).lower() != session.lower():
-        raise Blocked("The identity proof belongs to another session; this round does not count")
-    return {"model": model, "effort": effort, "context": CONTEXT, "prompt_verified": True}
+    if not message.strip():
+        raise Blocked("The wrapper left no review message for this verdict; this round does not count")
+    if not UUID.fullmatch(session.lower()):
+        raise Blocked("The wrapper left no conversation id for this verdict; this round does not count")
+    return {"model": MODEL, "effort": EFFORT, "context": CONTEXT, "prompt_verified": True}
 
 
 def retry_record(api: API, pr: dict, head: str, binding: Path, unrecorded: Path) -> int:
@@ -568,9 +592,9 @@ def main() -> int:
         print(f"[pr-review] PR #{pr['number']} range {base[:12]}..{head[:12]} model={MODEL}/{EFFORT}")
         # The wrapper resumes the session recorded in this checkout; make sure that
         # session belongs to this PR, never to another PR reviewed here earlier.
-        (repo_dir() / ".codex-review").mkdir(exist_ok=True)
-        binding = repo_dir() / ".codex-review" / "pr_review.json"
-        unrecorded = repo_dir() / ".codex-review" / "pr_review_unrecorded.json"
+        state_dir().mkdir(exist_ok=True)
+        binding = state_dir() / "pr_review.json"
+        unrecorded = state_dir() / "pr_review_unrecorded.json"
         if args.retry_record:
             return retry_record(api, pr, head, binding, unrecorded)
         if unrecorded.is_file():
@@ -594,7 +618,7 @@ def main() -> int:
                 raise Blocked("The rebuttal must be non-empty evidence text (<= 20000 chars), never a diff")
         if args.resume:
             saved = json.loads(binding.read_text(encoding="utf-8")) if binding.is_file() else {}
-            recorded = repo_dir() / ".codex-review" / "last_session_id"
+            recorded = state_dir() / "last_session_id"
             current = recorded.read_text(encoding="utf-8").strip().lower() if recorded.is_file() else ""
             resume_session = str(saved.get("session", "")).lower()
             if saved.get("pr") != pr["number"] or saved.get("repo") != api.repo \
@@ -609,7 +633,7 @@ def main() -> int:
         # Keep the verdict until GitHub has it: a failed POST is retried with
         # --retry-record instead of being lost (or blocking the next --resume).
         entry = {"repo": api.repo, "pr": pr["number"], "verdict": verdict, "base": base, "head": head,
-                 **verified_provenance(verdict, session), "session": session, "bound_session": resume_session or session,
+                 **verified_provenance(verdict, session, message), "session": session, "bound_session": resume_session or session,
                  "message": message, "resume": args.resume, "rebuttal": bool(rebuttal),
                  "same_head_rebuttal": bool(rebuttal) and previous_head is None}
         unrecorded.write_text(json.dumps(entry), encoding="utf-8")

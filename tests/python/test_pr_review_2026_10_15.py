@@ -106,7 +106,7 @@ class PendingAndBackfillTests(unittest.TestCase):
 
 
 class RunReviewTests(unittest.TestCase):
-    """run_review against a fake wrapper process; no Codex call."""
+    """run_review against a fake wrapper process; no Gemini (agy) call."""
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="pr-review-fixture-")
@@ -114,8 +114,8 @@ class RunReviewTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.state = self.root / ".codex-review"
         self.state.mkdir()
-        for name, value in (("ROOT", self.root), ("bash", lambda: "bash"),
-                            ("wrapper", lambda: "scripts/codex_review.sh")):
+        for name, value in (("ROOT", self.root), ("CHECKOUT", None),
+                            ("wrapper", lambda: "tools/gemini_review.py")):
             patcher = mock.patch.object(pr, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -153,9 +153,26 @@ class RunReviewTests(unittest.TestCase):
     def test_resume_passes_updated_context_to_the_wrapper(self):
         _, calls = self.run_with(2, {"last_message.txt": "REQUEST_CHANGES\n"},
                                  ctx="ctx.txt", resume="sid")
-        self.assertEqual(calls[0][2:], ["resume", "sid", "ctx.txt"])
+        self.assertEqual(calls[0][4:], ["resume", "sid", "ctx.txt"])
         _, calls = self.run_with(2, {"last_message.txt": "REQUEST_CHANGES\n"}, ctx="ctx.txt")
-        self.assertEqual(calls[0][2:], ["targeted", "b" * 40, "ctx.txt"])
+        self.assertEqual(calls[0][4:], ["targeted", "b" * 40, "ctx.txt"])
+
+    def test_the_gemini_wrapper_runs_under_this_python_in_utf8_mode(self):
+        """2026-12-19: tools/gemini_review.py replaces bash + scripts/codex_review.sh."""
+        _, calls = self.run_with(2, {"last_message.txt": "REQUEST_CHANGES\n"})
+        self.assertEqual(calls[0][:4], [pr.sys.executable, "-X", "utf8",
+                                        (self.root / "tools" / "gemini_review.py").as_posix()])
+
+    def test_wrapper_quota_exit_without_a_message_is_quota_pending(self):
+        """rc 4 = tools/gemini_review.py saw the CLI end on its own quota error (no result)."""
+        (verdict, _, _), _ = self.run_with(4, {"last_raw.log": "[gemini-review] mode=targeted\n"})
+        self.assertEqual(verdict, "QUOTA_PENDING")
+        (verdict, _, _), _ = self.run_with(4, {"last_message.txt": "partial review\n"})
+        self.assertEqual(verdict, "ERROR")
+        for rc in (5, 6, 64):
+            with self.subTest(rc=rc):
+                (verdict, _, _), _ = self.run_with(rc, {"last_raw.log": "[gemini-review] ERROR: x\n"})
+                self.assertEqual(verdict, "ERROR")
 
 
 class TerminalQuotaTests(unittest.TestCase):
@@ -209,8 +226,8 @@ class ResumeScopeTests(unittest.TestCase):
             return subprocess.CompletedProcess(args, 64)
         with tempfile.TemporaryDirectory() as tmp, \
              patch.dict(os.environ, {"CODEX_REVIEW_PREV_TIP": "c" * 40}), \
-             patch.object(pr, "ROOT", Path(tmp)), patch.object(pr, "bash", return_value="bash"), \
-             patch.object(pr, "wrapper", return_value="scripts/codex_review.sh"), \
+             patch.object(pr, "ROOT", Path(tmp)), patch.object(pr, "CHECKOUT", None), \
+             patch.object(pr, "wrapper", return_value="tools/gemini_review.py"), \
              patch.object(pr.subprocess, "run", side_effect=fake_run):
             pr.run_review("targeted", "b" * 40, SHA, None, None, "d" * 40)
             pr.run_review("targeted", "b" * 40, SHA, None, "0" * 8 + "-0000-0000-0000-" + "0" * 12, "d" * 40)
@@ -218,7 +235,7 @@ class ResumeScopeTests(unittest.TestCase):
         self.assertEqual(envs[1]["CODEX_REVIEW_PREV_TIP"], "d" * 40)
 
     def test_binding_records_the_head_of_every_verdict(self):
-        # Behaviour of the wrapper side is exercised in test_codex_review_wrapper.py.
+        # Behaviour of the wrapper side is exercised in test_gemini_review_1219.py.
         main_src = (ROOT / "tools" / "pr_review.py").read_text(encoding="utf-8")
         assert '"head": head,' in main_src and "previous_head = resume_base(saved, head, bool(rebuttal))" in main_src
 
@@ -303,8 +320,8 @@ class RebuttalTests(unittest.TestCase):
             return subprocess.CompletedProcess(args, 64)
         with tempfile.TemporaryDirectory() as tmp, \
              patch.dict(os.environ, {"CODEX_REVIEW_REBUTTAL_FILE": "stale"}), \
-             patch.object(pr, "ROOT", Path(tmp)), patch.object(pr, "bash", return_value="bash"), \
-             patch.object(pr, "wrapper", return_value="scripts/codex_review.sh"), \
+             patch.object(pr, "ROOT", Path(tmp)), patch.object(pr, "CHECKOUT", None), \
+             patch.object(pr, "wrapper", return_value="tools/gemini_review.py"), \
              patch.object(pr.subprocess, "run", side_effect=fake_run):
             pr.run_review("targeted", "b" * 40, SHA, None, None, None, "r.txt")
             pr.run_review("targeted", "b" * 40, SHA, None, "0" * 8 + "-0000-0000-0000-" + "0" * 12, None, "r.txt")
