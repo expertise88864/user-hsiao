@@ -1,5 +1,5 @@
 """tools/pr_review.py after the 2026-11-18 switch to gpt-6.2-astra/medium, the 2026-12-12 switch to
-gpt-6.3-astra/medium and the 2026-12-19 switch to Gemini 4 Neon/xhigh (tools/gemini_review.py).
+gpt-6.3-astra/medium and the 2026-12-19 switch to Gemini 4 Neon/high (tools/gemini_review.py).
 Offline; no GitHub, Codex or Gemini calls."""
 import contextlib
 import importlib.util
@@ -46,13 +46,13 @@ class FakeAPI:
 
 class PastContextTests(unittest.TestCase):
     def test_contexts_are_the_new_one_plus_every_codex_status(self):
-        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-xhigh")
-        self.assertEqual((pr.MODEL, pr.EFFORT), ("gemini-4-neon", "xhigh"))
-        self.assertEqual(pr.PAST_CONTEXTS, (ASTRA, PREV, OLD))
+        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-high")
+        self.assertEqual((pr.MODEL, pr.EFFORT), ("gemini-4-neon", "high"))
+        self.assertEqual(pr.PAST_CONTEXTS, ("gemini-review/gemini-4-neon-xhigh", ASTRA, PREV, OLD))
 
     def test_pending_treats_gpt63_like_every_other_retired_context(self):
         """2026-12-19: a gpt-6.3-astra APPROVE counts as reviewed for --pending; its
-        quota-pending is still listed, to be re-reviewed with Gemini 4 Neon / xhigh."""
+        quota-pending is still listed, to be re-reviewed with Gemini 4 Neon / high."""
         api = FakeAPI({HEAD_A: [status(1, ASTRA, "success", f"APPROVE base={BASE}")],
                        HEAD_B: [status(2, ASTRA, "pending", f"quota-pending base={BASE}")]})
         prs = [{"number": n, "state": "open", "merged_at": None, "title": f"t{n}", "head": {"sha": sha}}
@@ -379,7 +379,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_provenance_comes_from_the_wrappers_verified_verdict(self):
         """2026-12-19: tools/gemini_review.py returns a verdict exit code only after it proved
-        gemini-4-neon / xhigh and a read-only run; a codex-era last_identity.json is not read."""
+        gemini-4-neon / high and a read-only run; a codex-era last_identity.json is not read."""
         state = self.dir / ".codex-review"
         state.mkdir()
         (state / "last_identity.json").write_text(

@@ -1,7 +1,7 @@
-"""使用者 2026-12-19 定案:所有 review 與第二意見一律 Gemini 4 Neon / xhigh(tools/gemini_review.py)。
+"""使用者 2026-12-19 定案(2026-12-23 因額度由 xhigh 改 high):所有 review 與第二意見一律 Gemini 4 Neon / high(tools/gemini_review.py)。
 
 agy 沒有唯讀沙箱,所以 wrapper 自己 fail closed:只認唯讀代理、只認 git 唯讀指令、
-整輪被權限中斷或沒有回應不是裁決、模型要從本機對話紀錄證明是 gemini-4-neon / xhigh。
+整輪被權限中斷或沒有回應不是裁決、模型要從本機對話紀錄證明是 gemini-4-neon / high。
 
 Ported from the morning-report repo (tests/test_gemini_review_1219.py, PR #87) to unittest,
 because this repository's CI runs `python -m unittest discover -s tests/python` without pytest.
@@ -43,8 +43,8 @@ def _run(*steps: dict, response: str = "ok\n\nREQUEST_CHANGES", denied=None,
                                            "usage": {"total_tokens": 1234}}}]
 
 
-def _gen(served: bytes = b"gemini-4-neon", requested: bytes = b"gemini-4-neon-xhigh",
-         enum: bytes = b"MODEL_PLACEHOLDER_M535", non_gemini: bytes = b"false") -> bytes:
+def _gen(served: bytes = b"gemini-4-neon", requested: bytes = b"gemini-4-neon-high",
+         enum: bytes = b"MODEL_PLACEHOLDER_M532", non_gemini: bytes = b"false") -> bytes:
     catalogue = b"".join(b"\x12" + bytes([len(s)]) + s for s in (
         b"gemini-4-carbon-high", b"gemini-4-hydrogen-high", b"gemini-4-neon-medium"))
     return (catalogue + b"\xe2\x01" + bytes([len(requested)]) + requested + b"\xf2\x01"
@@ -79,7 +79,7 @@ class TempHomeTest(unittest.TestCase):
 
 class ConstantsTests(unittest.TestCase):
     def test_constants_follow_the_user_decision(self):
-        self.assertEqual((g.MODEL_SLUG, g.MODEL, g.EFFORT), ("gemini-4-neon-xhigh", "gemini-4-neon", "xhigh"))
+        self.assertEqual((g.MODEL_SLUG, g.MODEL, g.EFFORT), ("gemini-4-neon-high", "gemini-4-neon", "high"))
         settings = json.loads((ROOT / "tools" / "gemini_review_settings.json").read_text(encoding="utf-8"))
         deny = settings["permissions"]["deny"]
         for rule in ("write_file(*)", "read_url(*)", "execute_url(*)", "mcp(*)"):
@@ -106,7 +106,7 @@ class AuditTests(unittest.TestCase):
             (_run(_step("run_command", command="git diff HEAD --outp=x")), 6),  # git 寫檔(縮寫選項)
             (_run(_step("run_command", command="git -c core.pager=x log")), 6),
             (_run(_step("read_file", cid="00000000-0000-0000-0000-000000000000")), 6),  # 別的對話
-            (_run(model="gemini-4-neon-high"), 6),                            # 不是 xhigh
+            (_run(model="gemini-4-neon-xhigh"), 6),                            # 不是 high
             (_run(denied=[{"action": "command"}]), 5),                        # 整輪被權限中斷
             (_run(response=""), 5),                                           # 沒有回應
             ([{"event": "init", "conversation_id": CID, "init": {"model": g.MODEL_SLUG}}], 5),
@@ -140,14 +140,14 @@ class AuditTests(unittest.TestCase):
 
 
 class ModelProofTests(TempHomeTest):
-    def test_model_proof_accepts_only_neon_xhigh(self):
+    def test_model_proof_accepts_only_neon_high(self):
         _db(self.home, _gen(), _gen())
         g.prove_model(CID, 0)
 
     def test_model_proof_rejects_any_other_generation(self):
         for row in (_gen(served=b"gemini-4-hydrogen"),                       # 伺服器實際用了別的模型
-                    _gen(requested=b"gemini-4-neon-high"),                   # 請求的不是 xhigh
-                    _gen(enum=b"MODEL_PLACEHOLDER_M532"),                    # effort 代碼不是 xhigh
+                    _gen(requested=b"gemini-4-neon-xhigh"),                   # 請求的不是 high
+                    _gen(enum=b"MODEL_PLACEHOLDER_M535"),                    # effort 代碼不是 high
                     _gen(non_gemini=b"true")):
             with self.subTest(row=row[-60:]):
                 home = Path(tempfile.mkdtemp(dir=self.home))
@@ -159,13 +159,13 @@ class ModelProofTests(TempHomeTest):
 
     def test_model_proof_reads_the_requested_slug_once_per_turn(self):
         """實測:只有每輪第一筆紀錄帶請求的 slug;回應 hash 開頭的 0 會被省略(15 碼)。"""
-        later = _gen().replace(b"\xe2\x01\x13gemini-4-neon-xhigh", b"").replace(
+        later = _gen().replace(b"\xe2\x01\x12gemini-4-neon-high", b"").replace(
             b'"\x1088f2fd2abe89feb1', b'"\x0f8f2fd2abe89feb1')
         _db(self.home, _gen(), later, later)
         g.prove_model(CID, 0)
 
     def test_model_proof_fails_when_no_record_names_the_request(self):
-        later = _gen().replace(b"\xe2\x01\x13gemini-4-neon-xhigh", b"")
+        later = _gen().replace(b"\xe2\x01\x12gemini-4-neon-high", b"")
         _db(self.home, later)
         with self.assertRaises(g.Fail):
             g.prove_model(CID, 0)
@@ -285,7 +285,7 @@ class PrReviewWiringTests(unittest.TestCase):
         spec.loader.exec_module(pr)
         self.assertEqual(pr.wrapper(), "tools/gemini_review.py")
         self.assertEqual((pr.MODEL, pr.EFFORT), (g.MODEL, g.EFFORT))
-        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-xhigh")
+        self.assertEqual(pr.CONTEXT, "gemini-review/gemini-4-neon-high")
         self.assertIn("codex-review/gpt-6.3-astra", pr.PAST_CONTEXTS)
         self.assertEqual(pr.MARKER, "<!-- codex-pr-review -->")   # existing PR comments stay findable
 
@@ -293,7 +293,7 @@ class PrReviewWiringTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("delivery_1219", ROOT / "_delivery.py")
         delivery = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(delivery)
-        self.assertEqual(delivery.REVIEW_CONTEXT, "gemini-review/gemini-4-neon-xhigh")
+        self.assertEqual(delivery.REVIEW_CONTEXT, "gemini-review/gemini-4-neon-high")
 
 
 class QuotaTests(unittest.TestCase):
@@ -331,6 +331,85 @@ class ConsoleTests(unittest.TestCase):
             out.flush()
         self.assertIn("–".encode("utf-8"), out.buffer.getvalue())
 
+
+
+def _quota_run(*steps, error="Individual quota reached. Please upgrade your subscription. Resets in 3h20m14s.",
+               **result) -> list[dict]:
+    """The events the CLI really wrote when the account quota ran out (2026-12-22, PR #238)."""
+    events = _run(*steps, {"event": "step_update", "step_update": {
+        "conversation_id": CID, "step_index": 165, "state": "DONE", "step_type": "error_message"}})
+    events[-1]["result"].update({"status": "ERROR", "response": "", "error": error, **result})
+    return events
+
+
+AGY_429 = ('error: Individual quota reached.\nAGY_ERROR: {"short_error":"RESOURCE_EXHAUSTED (code 429): Individual quota '
+           'reached.","status":"RESOURCE_EXHAUSTED","error_code":429,"retryable":true}')
+
+
+class AccountQuotaTests(unittest.TestCase):
+    def test_an_exhausted_account_quota_is_pending_not_an_error(self):
+        with self.assertRaises(g.Fail) as failed:
+            g.audit(_quota_run(_step("read_file")))
+        self.assertEqual(failed.exception.code, 5)
+        self.assertIs(g.quota_error(_quota_run(), AGY_429), True)
+
+    def test_other_failed_runs_are_never_quota(self):
+        for events, stderr in [
+            (_quota_run(error="internal error"), AGY_429),
+            (_quota_run(status="SUCCESS"), AGY_429),
+            (_quota_run(response="APPROVE"), AGY_429),
+            (_quota_run(denied_actions=[{"action": "command"}]), AGY_429),
+            (_quota_run(), "error: connection reset"),
+            (_quota_run(), AGY_429 + "\nerror: connection reset"),
+            (_quota_run(), AGY_429.replace("429,", "500,")),
+            (_quota_run(), "AGY_ERROR: not json"),
+            (_quota_run() + _quota_run()[-1:], AGY_429),
+        ]:
+            with self.subTest(stderr=stderr, result=events[-1]["result"]):
+                self.assertIs(g.quota_error(events, stderr), False)
+
+    def test_an_error_note_never_hides_a_forbidden_step(self):
+        note = {"event": "step_update", "step_update": {
+            "conversation_id": CID, "state": "DONE", "step_type": "error_message"}}
+        # A run with a verdict that also carries an error note stays blocked, as before.
+        for events in (_quota_run(_step("write_to_file")), _run(note)):
+            with self.subTest(events=len(events)), self.assertRaises(g.Fail) as failed:
+                g.audit(events)
+            self.assertEqual(failed.exception.code, 6)
+
+
+class PinnedCliTests(unittest.TestCase):
+    def find(self, versions: dict[str, str]) -> tuple[str, list[dict]]:
+        """agy_binary() with these fake installed copies, and the environment of each start."""
+        seen: list[dict] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = {"link": Path(tmp) / "agy.exe",
+                     "package": Path(tmp) / "Microsoft" / "WinGet" / "Packages"
+                     / "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe" / "agy.exe"}
+            for name in versions:
+                paths[name].parent.mkdir(parents=True, exist_ok=True)
+                paths[name].write_bytes(b"")
+            by_path = {str(paths[name]): version for name, version in versions.items()}
+
+            def run(cmd, **kw):
+                seen.append(kw["env"])
+                return g.subprocess.CompletedProcess(cmd, 0, by_path[cmd[0]] + "\n", "")
+            with mock.patch.dict(os.environ, {"LOCALAPPDATA": tmp, "GEMINI_REVIEW_AGY": ""}), \
+                    mock.patch.object(g.shutil, "which", lambda _: str(paths["link"]) if "link" in versions else None), \
+                    mock.patch.object(g.subprocess, "run", run):
+                return g.agy_binary(), seen
+
+    def test_a_self_updated_link_does_not_hide_the_pinned_cli(self):
+        found, seen = self.find({"link": "1.6.2", "package": g.CLI_VERSION})
+        self.assertTrue(Path(found).parent.name.startswith("Google.AntigravityCLI"))
+        self.assertEqual({env["AGY_CLI_DISABLE_AUTO_UPDATE"] for env in seen}, {"true"})
+
+    def test_only_unverified_versions_installed_still_fails_closed(self):
+        with self.assertRaises(g.Fail) as failed:
+            self.find({"link": "1.6.2", "package": "1.6.3"})
+        self.assertEqual(failed.exception.code, 6)
+        self.assertIn("1.6.2", str(failed.exception))
+        self.assertIn("1.6.3", str(failed.exception))
 
 
 class VerdictlessRoundTests(unittest.TestCase):

@@ -2,12 +2,12 @@
 """One review per pull request (user decision 2026-10-15).
 
 Reviews the whole PR range merge-base(main, head)..head with the repository's
-read-only Gemini wrapper tools/gemini_review.py (Gemini 4 Neon / xhigh since 2026-12-19,
+read-only Gemini wrapper tools/gemini_review.py (Gemini 4 Neon since 2026-12-19, high since 2026-12-23,
 model and read-only run verified by the wrapper),
 then records the outcome on GitHub instead of in commits:
 
 * a PR comment with the verdict, exact base/head SHAs, session and findings;
-* a commit status ``gemini-review/gemini-4-neon-xhigh`` on the exact head SHA, which
+* a commit status ``gemini-review/gemini-4-neon-high`` on the exact head SHA, which
   ``_delivery.py`` checks before promoting that SHA to main.
 
 Usage (clean checkout of the exact, already pushed codex/* head):
@@ -45,15 +45,15 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTEXT = "gemini-review/gemini-4-neon-xhigh"   # 使用者 2026-12-19:改 Gemini 4 Neon / xhigh
+CONTEXT = "gemini-review/gemini-4-neon-high"   # 使用者 2026-12-23:xhigh 太花額度,改 high
 # Statuses recorded before the 2026-12-19 switch (gpt-6.3-astra / medium), the 2026-12-12
 # switch (gpt-6.2-astra / medium) and the 2026-11-18 switch (gpt-6.1-sol / xhigh). A success
 # under one of these is an APPROVE by the model in force at the time and still counts as
 # reviewed for --pending (never for promotion: _delivery.py reads CONTEXT only); their
 # quota-pending is re-reviewed with the current model. New verdicts go only under CONTEXT.
-PAST_CONTEXTS = ("codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
+PAST_CONTEXTS = ("gemini-review/gemini-4-neon-xhigh", "codex-review/gpt-6.3-astra", "codex-review/gpt-6.2-astra", "codex-review/gpt-6.1-sol")
 MODEL = "gemini-4-neon"
-EFFORT = "xhigh"
+EFFORT = "high"
 MARKER = "<!-- codex-pr-review -->"
 # Set by --checkout: the separate work tree being reviewed. None = the tooling checkout (ROOT).
 CHECKOUT: Path | None = None
@@ -495,7 +495,7 @@ def verified_provenance(verdict: str, session: str = "", message: str = "") -> d
 
     tools/gemini_review.py exits 0 (APPROVE) or 2 (REQUEST_CHANGES) only after it audited the
     run as read-only and proved from the local conversation record that every generation was
-    gemini-4-neon at the pinned xhigh enum; otherwise it exits 6 and the round is an ERROR. The
+    gemini-4-neon at the pinned high enum; otherwise it exits 6 and the round is an ERROR. The
     codex-era last_identity.json no longer exists: that exit code is the proof. Since the switch
     ``prompt_verified`` therefore means "verdict from a wrapper-verified run" (the prompt goes to
     the agy binary as one argument, not through a batch shim); the key keeps its name so codex-era

@@ -214,9 +214,9 @@ def verify(sha: str, phase: str, cfg: dict, api: API) -> list:
     return evidence
 
 
-# User decision 2026-12-19: only Gemini 4 Neon / xhigh approves a promotion; statuses of the
+# User decision 2026-12-23 (xhigh from 2026-12-19): only Gemini 4 Neon / high approves a promotion; statuses of the
 # retired reviewers (codex-review/gpt-6.3-astra, gpt-6.2-astra, gpt-6.1-sol) never do.
-REVIEW_CONTEXT = "gemini-review/gemini-4-neon-xhigh"
+REVIEW_CONTEXT = "gemini-review/gemini-4-neon-high"
 REVIEW_DESCRIPTION = re.compile(r"(APPROVE|quota-pending) base=([0-9a-f]{40})")
 
 

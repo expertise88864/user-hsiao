@@ -1,11 +1,11 @@
 # Codex instructions for HsiaoEye
 
-## 最新使用者定案：所有 review 與第二意見一律 Gemini 4 Neon／xhigh（2026-12-19）
+## 最新使用者定案：所有 review 與第二意見一律 Gemini 4 Neon／high（2026-12-23；2026-12-19 起原為 xhigh，因太花額度改 high）
 
-本節優先於下方及舊文件中所有 `gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.1-sol` 的審查模型敘述（一律讀成 Gemini 4 Neon／xhigh）；每個 PR 審一次、read-only、逐條驗證 finding、`--resume` 到 APPROVE、一次 `--rebuttal`、quota-pending、CI、資料保護、醫療內容核可與視覺基準人工確認等流程不變。
-- diff review、PR review、續審、反駁續審、quota-pending 補審，以及諮詢第二意見，一律 Antigravity CLI（`agy`）的 `gemini-4-neon-xhigh`，經 `tools/pr_review.py` → `tools/gemini_review.py`；第二意見用 `python tools/gemini_review.py ask <問題檔>`。不得 fallback 到其他模型或 effort，不再使用 `codex exec`／`scripts/codex_review.sh`（舊 wrapper 與 `scripts/codex_review_identity.py` 暫留未用，刪除需使用者同意）。
-- commit status 改為 `gemini-review/gemini-4-neon-xhigh`（`tools/pr_review.py`、`_delivery.py` 同步）；推 main 只認這個 context。所有 `codex-review/gpt-*` context 的 APPROVE 只代表切換前已審（`--pending` 不再列出），不能推 main；它們的 quota-pending 以新模型補審，舊的續審綁定與未記錄裁決不能續審或補登。
-- `agy` 沒有唯讀沙箱，wrapper 自己 fail closed：唯讀代理 `ro-reviewer`（只有讀檔與執行指令，無網路搜尋／瀏覽器／子代理／MCP，定義檔逐字比對）、`tools/gemini_review_settings.json`（拒絕寫檔與 URL，只允許純 git 唯讀子指令）、跑完稽核每個工具步驟與 HEAD／工作樹不變，並從本機對話紀錄證明每次生成都是 `gemini-4-neon` + xhigh 代碼；證明不了就不算一輪（exit 6）。`last_identity.json` 不再產生：wrapper 回 APPROVE／REQUEST_CHANGES 的 exit code 就是證明。
+本節優先於下方及舊文件中所有 `gpt-6.3-astra`、`gpt-6.2-astra`、`gpt-6.1-sol` 的審查模型敘述（一律讀成 Gemini 4 Neon／high）；每個 PR 審一次、read-only、逐條驗證 finding、`--resume` 到 APPROVE、一次 `--rebuttal`、quota-pending、CI、資料保護、醫療內容核可與視覺基準人工確認等流程不變。
+- diff review、PR review、續審、反駁續審、quota-pending 補審，以及諮詢第二意見，一律 Antigravity CLI（`agy`）的 `gemini-4-neon-high`，經 `tools/pr_review.py` → `tools/gemini_review.py`；第二意見用 `python tools/gemini_review.py ask <問題檔>`。不得 fallback 到其他模型或 effort，不再使用 `codex exec`／`scripts/codex_review.sh`（舊 wrapper 與 `scripts/codex_review_identity.py` 暫留未用，刪除需使用者同意）。
+- commit status 改為 `gemini-review/gemini-4-neon-high`（`tools/pr_review.py`、`_delivery.py` 同步）；推 main 只認這個 context。`gemini-review/gemini-4-neon-xhigh` 與所有 `codex-review/gpt-*` context 的 APPROVE 只代表切換前已審（`--pending` 不再列出），不能推 main；它們的 quota-pending 以新模型補審，舊的續審綁定與未記錄裁決不能續審或補登。
+- `agy` 沒有唯讀沙箱，wrapper 自己 fail closed：唯讀代理 `ro-reviewer`（只有讀檔與執行指令，無網路搜尋／瀏覽器／子代理／MCP，定義檔逐字比對）、`tools/gemini_review_settings.json`（拒絕寫檔與 URL，只允許純 git 唯讀子指令）、跑完稽核每個工具步驟與 HEAD／工作樹不變，並從本機對話紀錄證明每次生成都是 `gemini-4-neon` + high 代碼；證明不了就不算一輪（exit 6）。`last_identity.json` 不再產生：wrapper 回 APPROVE／REQUEST_CHANGES 的 exit code 就是證明。
 - 補審舊 PR 仍用 `git worktree add --detach DIR <head>` 加 `python tools/pr_review.py --pr N --checkout DIR`；DIR 必須是本 checkout 的 worktree（另 clone 的不收），`.codex-review/` 狀態留在執行工具的這份 checkout。
 - `tools/gemini_review_settings.json` 位在會部署的 `tools/`，已列入 `.vercelignore` 與 `_check_deploy_exposure.py`，不對外發佈。
 - 只認 Antigravity CLI 1.6.1（winget `Google.AntigravityCLI`，2026-12-19 安裝並登入 Google AI Pro）；升級前須重新核對模型代碼，否則 fail closed。
@@ -44,7 +44,7 @@
 - HsiaoEye 視覺基準只能由 Ubuntu 產生並人工確認，不自動接受差異；保留 CMS 新修改，衝突停止，不 force-push。CMS 存檔不等於正式發佈完成。
 - 晨報候選 CI 不得寄信、寫回正式 state 或觸發正式排程；變更產報/LLM/外部資料關鍵路徑時另做不寄信 dry-run。既有正式寄信排程不得因候選驗證中斷。
 - CI 失敗持續診斷並修正可確認缺陷，修正後重跑完整遠端驗證；取消、逾時、缺失、讀不到及應跑卻跳過皆不通過。禁止 skip-ci、降門檻或繞 hook 製造全綠。
-- 審查方式見上方 2026-10-15 定案（每個 PR 一次；現行模型為 Gemini 4 Neon／xhigh／read-only，見上方 2026-12-19 定案）；quota pending 只延後模型審查，不豁免正式發佈的遠端 CI。
+- 審查方式見上方 2026-10-15 定案（每個 PR 一次；現行模型為 Gemini 4 Neon／high／read-only，見上方 2026-12-19 定案）；quota pending 只延後模型審查，不豁免正式發佈的遠端 CI。
 - main 發佈後還要驗證 exact-SHA 正式 CI／部署及適用 smoke checks，才可宣告交付；純文件變更也走候選流程。
 - 詳細入口、範圍與限制見 REMOTE_CI_DELIVERY.md。不得把本機快速檢查說成完整 CI，也不得把候選 CI 綠燈當作正式部署成功。
 
