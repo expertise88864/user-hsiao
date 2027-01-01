@@ -35,7 +35,7 @@ JS_INJECTED_IDS = {
     'hs-progress', 'hs-totop', 'dn-totop', 'hs-cmdk-overlay', 'dn-cmdk-overlay',
     'hs-share', 'hs-bmc', 'hs-feedback', 'hs-author-bio', 'hs-mobile-nav',
     'hs-theme-toggle', 'hs-font-sizer', 'hs-resume-toast', 'hs-en-banner',
-    'dn-en-banner', 'hs-reading-meta', 'hs-inline-cta', 'hs-related-css',
+    'dn-en-banner', 'hs-reading-meta', 'hs-inline-cta',
     'dn-newsletter-h',
 }
 

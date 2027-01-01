@@ -861,18 +861,17 @@
 
     const bar = document.createElement('div');
     bar.id = 'hs-reading-meta';
-    bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 8px;font-size:12.5px;color:var(--ink-2);';
     bar.innerHTML =
-      '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;background:var(--blue-soft);border:1px solid #b8cfe3;color:var(--blue-deep);font-weight:600">' +
+      '<span>' +
         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
         '<span data-zh="閱讀約 ' + minutes + ' 分鐘" data-en="' + minutes + ' min read">閱讀約 ' + minutes + ' 分鐘</span>' +
       '</span>' +
       (reviewedDate ?
-      '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-weight:600">' +
+      '<span>' +
         '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
         '<span data-zh="最後更新 ' + reviewedDate + '" data-en="Last updated · ' + reviewedDate + '">最後更新 ' + reviewedDate + '</span>' +
       '</span>' : '') +
-      '<a href="' + DN.AUTHOR_BIO_URL + '" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;background:#fff;border:1px solid var(--border);color:var(--blue-deep);text-decoration:none;font-weight:600" data-zh="蕭閔謙 醫師 →" data-en="Dr. Hsiao →">蕭閔謙 醫師 →</a>';
+      '<a href="' + DN.AUTHOR_BIO_URL + '" data-zh="蕭閔謙 醫師 →" data-en="Dr. Hsiao →">蕭閔謙 醫師 →</a>';
     target.parentNode.insertBefore(bar, target.nextSibling);
 
     // Reading-progress is now ENGAGEMENT-GATED — see DN.bindReadEngagement.
@@ -959,27 +958,24 @@
     const details = document.createElement('details');
     details.id = 'hs-inline-toc';
     details.open = true;
-    details.style.cssText = 'margin:18px 0 24px;background:linear-gradient(135deg,#f3f7fb 0%,#e6eef6 100%);border:1px solid #b8cfe3;border-radius:14px;padding:0;overflow:hidden';
 
     const summary = document.createElement('summary');
-    summary.style.cssText = 'cursor:pointer;list-style:none;padding:14px 18px;font-size:13px;font-weight:700;color:var(--blue-deep);display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none';
     summary.innerHTML =
-      '<span style="display:inline-flex;align-items:center;gap:8px">' +
+      '<span>' +
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>' +
           '<line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>' +
         '</svg>' +
         '<span data-zh="本篇大綱" data-en="In this article">本篇大綱</span>' +
-        '<span style="font-size:11px;font-weight:600;color:var(--ink-2);opacity:.7">· ' + h2s.length + ' 段</span>' +
+        '<span>· ' + h2s.length + ' 段</span>' +
       '</span>' +
-      '<span style="font-size:11px;color:var(--ink-2);opacity:.7" data-zh="點擊收合" data-en="Click to collapse">點擊收合</span>';
+      '<span data-zh="點擊收合" data-en="Click to collapse">點擊收合</span>';
     details.appendChild(summary);
 
     // Match each h2[id] in proseZh with its English counterpart in proseEn (id + "-en")
     const proseEnInline = document.getElementById('proseEn');
 
     const ol = document.createElement('ol');
-    ol.style.cssText = 'list-style:none;counter-reset:toc;padding:4px 18px 14px;margin:0;display:flex;flex-direction:column;gap:2px';
     h2s.forEach(function (h, i) {
       const idZh = h.id;
       const textZh = (h.textContent || ('Section ' + (i + 1))).trim();
@@ -988,10 +984,9 @@
       const enH = proseEnInline ? document.getElementById(idZh + '-en') : null;
       const textEn = (enH && (enH.textContent || '').trim()) || textZh;
       const li = document.createElement('li');
-      li.style.cssText = 'counter-increment:toc;position:relative;padding:5px 4px 5px 32px';
       li.innerHTML =
-        '<span style="position:absolute;left:0;top:5px;width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--blue-deep);background:#fff;border:1px solid #b8cfe3;border-radius:6px">' + (i + 1) + '</span>' +
-        '<a href="#' + idZh + '" data-toc-inline="' + idZh + '" data-zh="' + attrEsc(textZh) + '" data-en="' + attrEsc(textEn) + '" style="display:block;color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.6;font-weight:500">' + textZh + '</a>';
+        '<span>' + (i + 1) + '</span>' +
+        '<a href="#' + idZh + '" data-toc-inline="' + idZh + '" data-zh="' + attrEsc(textZh) + '" data-en="' + attrEsc(textEn) + '">' + textZh + '</a>';
       ol.appendChild(li);
     });
     details.appendChild(ol);
@@ -1033,16 +1028,16 @@
     // Style is set fully via JS so we can re-measure on resize. Width is
     // computed from the actual article bounding rect so the TOC NEVER
     // overlaps the content regardless of viewport / article container width.
-    aside.style.cssText = 'position:fixed;top:120px;max-height:calc(100vh - 160px);overflow-y:auto;padding:14px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 28px -14px rgba(58,90,124,.22);font-size:12.5px;line-height:1.7;z-index:30;display:none;transition:opacity .25s ease, transform .25s ease;';
+    aside.style.cssText = 'position:fixed;top:120px;max-height:calc(100vh - 160px);overflow-y:auto;padding:0 16px 0 0;border-right:1px solid var(--border);font-size:13.5px;line-height:1.6;z-index:30;display:none;transition:opacity .25s ease, transform .25s ease;';
     const proseEnFloat = document.getElementById('proseEn');
-    let html = '<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--blue-deep);font-weight:700;margin-bottom:8px" data-zh="本篇大綱" data-en="Contents">本篇大綱</div><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px" id="hs-toc-list">';
+    let html = '<div style="color:var(--ink);font-weight:700;margin-bottom:8px" data-zh="本篇大綱" data-en="Contents">本篇大綱</div><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px" id="hs-toc-list">';
     h2s.forEach(function (h, i) {
       const idZh = h.id;
       const textZh = (h.textContent || ('Section ' + (i + 1))).trim().slice(0, 28);
       // M-04: getElementById avoids querySelector selector-escaping SyntaxError.
       const enH = proseEnFloat ? document.getElementById(idZh + '-en') : null;
       const textEn = (enH && (enH.textContent || '').trim().slice(0, 28)) || textZh;
-      html += '<li><a href="#' + idZh + '" data-toc="' + idZh + '" data-zh="' + attrEsc(textZh) + '" data-en="' + attrEsc(textEn) + '" style="display:block;padding:5px 8px;border-radius:6px;color:var(--ink-2);text-decoration:none;border-left:2px solid transparent;transition:all .15s">' + textZh + '</a></li>';
+      html += '<li><a href="#' + idZh + '" data-toc="' + idZh + '" data-zh="' + attrEsc(textZh) + '" data-en="' + attrEsc(textEn) + '" style="display:block;padding:3px 0;color:var(--ink-2);text-decoration:none">' + textZh + '</a></li>';
     });
     html += '</ul>';
     aside.innerHTML = html;
@@ -1053,8 +1048,6 @@
       links.forEach(function (l) {
         const active = l.dataset.toc === id;
         l.style.color = active ? 'var(--blue-deep)' : 'var(--ink-2)';
-        l.style.background = active ? 'var(--blue-soft)' : 'transparent';
-        l.style.borderLeftColor = active ? 'var(--blue)' : 'transparent';
         l.style.fontWeight = active ? '700' : '500';
       });
     }
@@ -1251,8 +1244,8 @@
     if (document.getElementById('hs-font-sizer')) return;
     if (!document.querySelector('.prose, #proseZh, #proseEn')) return;
 
-    const savedSize = (function(){ try { return localStorage.getItem('hs-font-size') || 'M'; } catch(e){ return 'M'; } })();
-    const sizeMap = { 'S': '15px', 'M': '16.5px', 'L': '18.5px' };
+    const sizeMap = { 'S': '15px', 'M': '17px', 'L': '19px', 'XL': '22px' };
+    const savedSize = (function(){ try { const v = localStorage.getItem('hs-font-size'); return Object.hasOwn(sizeMap, v) ? v : 'M'; } catch(e){ return 'M'; } })();
     function applyFontSize(s) {
       let styleEl = document.getElementById('hs-font-size-style');
       if (!styleEl) {
@@ -1260,9 +1253,11 @@
         styleEl.id = 'hs-font-size-style';
         document.head.appendChild(styleEl);
       }
+      // Tables follow by em; captions and references grow with the two large steps.
+      const small = s === 'XL' ? '18px' : (s === 'L' ? '16px' : '');
       styleEl.textContent =
-        '.prose, #proseZh, #proseEn { font-size: ' + sizeMap[s] + ' !important; }' +
-        '.prose p, #proseZh p, #proseEn p { font-size: ' + sizeMap[s] + ' !important; }';
+        '.prose, #proseZh, #proseEn, .prose p, #proseZh p, #proseEn p { font-size: ' + sizeMap[s] + ' !important; }' +
+        (small ? 'article figcaption, .prose ol.references, .prose ol.references li, .hs-table-hint { font-size: ' + small + ' !important; }' : '');
       try { localStorage.setItem('hs-font-size', s); } catch (e) {}
     }
     applyFontSize(savedSize);
@@ -1286,7 +1281,7 @@
       'box-shadow:0 6px 18px -8px rgba(58,90,124,.45);overflow:hidden;opacity:0;' +
       'pointer-events:none;transition:opacity .25s;';
 
-    ['S', 'M', 'L'].forEach(function (s) {
+    Object.keys(sizeMap).forEach(function (s, i) {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.size = s;
@@ -1294,9 +1289,9 @@
         'width:38px;height:32px;border:0;cursor:pointer;font-weight:700;' +
         'background:' + (s === savedSize ? '#3a5a7c' : 'transparent') + ';' +
         'color:' + (s === savedSize ? '#fff' : '#3a5a7c') + ';';
-      b.style.fontSize = s === 'S' ? '11px' : (s === 'M' ? '13px' : '15px');
+      b.style.fontSize = [11, 13, 15, 17][i] + 'px';
       b.id = 'hs-font-size-' + s;
-      b.dataset.zh = s === 'S' ? '小' : (s === 'M' ? '中' : '大');
+      b.dataset.zh = ['小', '中', '大', '特大'][i];
       b.dataset.en = s;
       b.textContent = DN.detectLang() === 'en' ? b.dataset.en : b.dataset.zh;
       b.setAttribute('aria-labelledby', fontLabel.id + ' ' + b.id);
@@ -1364,12 +1359,12 @@
     if (!existing) sec.id = 'hs-support';
     sec.className = 'max-w-3xl mx-auto px-5 sm:px-8 my-6';
     sec.innerHTML =
-      '<div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin:32px 0 24px;box-shadow:0 8px 18px -10px rgba(58,90,124,.18)">' +
+      '<div class="hs-end-block">' +
         '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
-          '<div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f3f7fb,#e6eef6);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid #fff;box-shadow:0 4px 10px -2px rgba(58,90,124,.3);color:var(--blue-deep)" aria-hidden="true">' + DN.SUPPORT_ICON + '</div>' +
+          '<div style="flex-shrink:0;color:var(--hs-link-ink,var(--blue-deep))" aria-hidden="true">' + DN.SUPPORT_ICON + '</div>' +
           '<div style="flex:1;min-width:200px">' +
             '<div style="font-family:\'Noto Serif TC\',Georgia,serif;font-size:16px;font-weight:700;color:var(--ink)" data-zh="支持作者" data-en="Support the author">支持作者</div>' +
-            '<div style="font-size:13px;color:#334155;line-height:1.85;margin-top:6px" ' +
+            '<div style="font-size:15px;color:var(--ink-2);line-height:1.8;margin-top:4px" ' +
               'data-zh="蕭閔謙醫師為個人衛教專案，無業配、無贊助、無廣告分潤。如果這些內容對你或家人有幫助，歡迎請我喝杯咖啡，讓我有更多時間整理新主題。" ' +
               'data-en="Dr. Hsiao runs HsiaoEye as a personal patient-education project — no sponsorships, no affiliate links, no ad revenue. If this has helped you or your family, you\'re welcome to buy me a coffee.">' +
               '蕭閔謙醫師為個人衛教專案，無業配、無贊助、無廣告分潤。如果這些內容對你或家人有幫助，歡迎請我喝杯咖啡，讓我有更多時間整理新主題。' +
@@ -1377,8 +1372,8 @@
           '</div>' +
           '<a href="' + DN.BMC_URL + '" target="_blank" rel="noopener noreferrer" ' +
             'style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;' +
-            'border-radius:9999px;background:#fff;color:var(--blue-deep);text-decoration:none;' +
-            'font-size:13px;font-weight:600;flex-shrink:0;line-height:1;border:1px solid var(--border)" ' +
+            'min-height:44px;border-radius:6px;color:var(--hs-link-ink,var(--blue-deep));text-decoration:none;' +
+            'font-size:14px;font-weight:600;flex-shrink:0;line-height:1;border:1px solid var(--border)" ' +
             'data-zh="Ko-fi 支持" data-en="Support on Ko-fi">Ko-fi 支持</a>' +
         '</div>' +
       '</div>';
@@ -1570,14 +1565,6 @@
     // If the mount already has children (already populated), bail.
     if (existing && existing.children.length) return;
     scored = (scored || []).slice(0, 4);
-    // v36.1: one-shot CSS for the 2-column layout + mobile fallback.
-    if (!document.getElementById('hs-related-css')) {
-      var rcss = document.createElement('style');
-      rcss.id = 'hs-related-css';
-      rcss.textContent =
-        '@media (max-width:520px){.hs-related-grid{grid-template-columns:1fr!important}}';
-      document.head.appendChild(rcss);
-    }
 
     var wrap;
     if (existing) {
@@ -1592,7 +1579,7 @@
     // 4 cards collapse into 3+1 on wider screens — visually unbalanced).
     // 2 columns × up to 2 rows: cards now fill 左上→右上→左下→右下 cleanly.
     // On <520px viewport the grid drops to 1 column for readability.
-    let html = '<div style="border-top:1px solid var(--line);padding-top:24px"><div id="hs-related-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--blue-deep);font-weight:700;margin-bottom:12px" data-zh="你可能也會想看" data-en="Related reads">你可能也會想看</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px" class="hs-related-grid">';
+    let html = '<div class="hs-end-block"><div id="hs-related-title" class="hs-end-title" data-zh="你可能也會想看" data-en="Related reads">你可能也會想看</div><div class="hs-related-grid">';
     // v36.2: on /en/ pages, link to /en/blog/<slug>, not /blog/<slug>.
     // Critical SEO fix: previously every JS-injected "related reads" card
     // on an EN article linked back to the ZH version, sending Google the
@@ -1602,10 +1589,9 @@
       var tagEn   = a.tag_en   || a.tag;
       var metaZh  = a.tag + ' · ' + a.date;
       var metaEn  = tagEn      + ' · ' + a.date;
-      html += '<a href="' + DN.articlePath(a.slug) + '" style="display:flex;flex-direction:column;gap:6px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--ink);transition:all .15s;box-shadow:0 1px 2px rgba(15,23,42,.04)">' +
-        '<span style="font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--blue-deep);text-transform:uppercase" data-zh="' + attrEsc(a.tag) + '" data-en="' + attrEsc(tagEn) + '">' + tagEn + '</span>' +
-        '<span style="font-size:14px;font-weight:700;line-height:1.4;font-family:Noto Serif TC,Georgia,serif" data-hs-text data-zh="' + attrEsc(a.title) + '" data-en="' + attrEsc(titleEn) + '">' + attrEsc(a.title) + '</span>' +
-        '<span style="font-size:11.5px;color:var(--muted)" data-zh="' + attrEsc(metaZh) + '" data-en="' + attrEsc(metaEn) + '">' + metaZh + '</span>' +
+      html += '<a href="' + DN.articlePath(a.slug) + '">' +
+        '<span class="hs-related-name" data-hs-text data-zh="' + attrEsc(a.title) + '" data-en="' + attrEsc(titleEn) + '">' + attrEsc(a.title) + '</span>' +
+        '<span class="hs-related-date" data-zh="' + attrEsc(metaZh) + '" data-en="' + attrEsc(metaEn) + '">' + metaZh + '</span>' +
       '</a>';
     });
     html += '</div></div>';
@@ -2463,7 +2449,8 @@
   // Markup comes from _gen_blog_filter.py (#hs-hub). One search box with a live
   // result count, 「全部主題」 + category chips and topic chips filter the
   // #hs-article-list cards. Nothing selected: the newest DN.HOME_CAP articles
-  // (CSS cap). A search or chip shows every match and drops the pinned card.
+  // (CSS cap). A search or chip lists every match under the hub, where the
+  // reader is looking; 最新文章 above it stays as it is, so nothing jumps.
   DN.HOME_CAP = 5;
   DN.bindHomeHub = function () {
     var hub = document.getElementById('hs-hub');
@@ -2471,7 +2458,9 @@
     var input = document.getElementById('hs-search-input');
     if (!hub || !list || !input) return;
     var status = document.getElementById('hs-hub-status');
+    var results = document.getElementById('hs-hub-results');
     var empty = document.getElementById('dn-search-empty');
+    if (!results) return;
     var chips = Array.prototype.slice.call(hub.querySelectorAll('.hub-chip'));
     var active = null;   // the pressed category/topic chip, or null for 全部主題
     function catOf(card) {
@@ -2494,7 +2483,8 @@
       var cards = Array.prototype.slice.call(list.querySelectorAll('.article-list-item'));
       var filtering = !!(q || active);
       var shown = 0;
-      cards.forEach(function (card) {
+      results.textContent = '';
+      if (filtering) cards.forEach(function (card) {
         var ok = true;
         if (active && active.hasAttribute('data-hub-cat')) ok = catOf(card) === active.getAttribute('data-hub-cat');
         if (active && active.hasAttribute('data-hub-topic')) ok = topicOf(card) === active.getAttribute('data-hub-topic');
@@ -2503,10 +2493,15 @@
           var text = card.textContent + ' ' + (h ? (h.getAttribute('data-zh') || '') + ' ' + (h.getAttribute('data-en') || '') : '');
           ok = text.toLowerCase().indexOf(q) !== -1;
         }
-        card.classList.toggle('is-hidden', filtering && !ok);
-        if (filtering && ok) shown++;
+        if (!ok) return;
+        var copy = card.cloneNode(true);
+        copy.removeAttribute('style');
+        copy.classList.remove('hs-vt-card');
+        copy.classList.add('visible');   // below the cap the reveal never ran
+        results.appendChild(copy);
+        shown++;
       });
-      list.classList.toggle('is-filtered', filtering);
+      results.hidden = !shown;
       if (empty) empty.style.display = filtering && !shown ? 'block' : 'none';
       if (!filtering) {
         var cap = Math.min(DN.HOME_CAP, cards.length);
@@ -2532,11 +2527,10 @@
       chip.disabled = false;
       chip.addEventListener('click', function () {
         press(chip === active ? null : chip);
-        // Phones: the topic cards push the results below the fold.
-        var top = list.getBoundingClientRect().top;
-        if (active && top > window.innerHeight * 0.7) {
+        // Phones: the topic rows push the results below the fold.
+        if (active && results.getBoundingClientRect().top > window.innerHeight * 0.7) {
           var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          document.getElementById('articles').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+          results.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
         }
       });
     });
@@ -3256,7 +3250,7 @@
     if (DN._vitalsBound) return;
     DN._vitalsBound = true;
     var vitalsScript = document.createElement('script');
-    vitalsScript.src = '/assets/vitals.min.js?v=20260750';
+    vitalsScript.src = '/assets/vitals.min.js?v=20260751';
     vitalsScript.addEventListener('load', function () {
       if (window.HsiaoVitals) window.HsiaoVitals.observeVitals(send);
     });
@@ -3851,13 +3845,13 @@
     }
     box.className = 'max-w-3xl mx-auto px-5 sm:px-8 my-6';
     box.innerHTML =
-      '<div style="background:#fafaf7;border:1px dashed #dcd5c8;border-radius:12px;padding:14px 18px;font-size:13px;color:#5e574e;line-height:1.75;display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+      '<div class="hs-end-block" style="font-size:15px;color:var(--ink-2);line-height:1.8;display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
         '<div style="flex:1;min-width:220px">' +
           '<strong data-zh="發現錯誤、過時資訊、引用爭議？" data-en="Spot an error or outdated info?">發現錯誤、過時資訊、引用爭議？</strong><br/>' +
           '<span data-zh="本文歡迎讀者回饋，我會親自閱讀每封信並依據文獻校正。" data-en="Reader feedback welcome — each email is read personally and corrections are made per current literature.">本文歡迎讀者回饋，我會親自閱讀每封信並依據文獻校正。</span>' +
         '</div>' +
         '<a href="mailto:f94001115@gmail.com?subject=' + subject + '&body=' + body + '" ' +
-          'style="flex-shrink:0;padding:8px 16px;border-radius:9999px;background:#243b56;color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap" ' +
+          'style="flex-shrink:0;padding:10px 16px;border-radius:6px;background:#3a5a7c;color:#fff;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap" ' +
           'data-feedback-link data-zh="提交內容回饋 →" data-en="Send feedback →">提交內容回饋 →</a>' +
       '</div>';
     if (!isMount) article.parentNode.insertBefore(box, article.nextSibling);
@@ -3903,7 +3897,7 @@
     DN._adminLoaded = true;
     var s = document.createElement('script');
     s.id = 'hs-admin-runtime';
-    s.src = '/blog/blog-admin.js?v=20260750';
+    s.src = '/blog/blog-admin.js?v=20260751';
     s.defer = true;
     s.onerror = function () {
       console.warn('[hs-admin] failed to load /blog/blog-admin.js');

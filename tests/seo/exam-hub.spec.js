@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 test.use({ serviceWorkers: 'block' });
 
 // Owner requests 2026-10-17:
-// 1. 首頁最新文章／所有文章置頂一張「眼科專科醫師考試重點整理與考題解析」卡片（連到 /exam），
+// 1. 首頁的考試專區是獨立的深色橫幅（2027-01-01，D-36；原本置頂在最新文章）；所有文章頁置頂一張「眼科專科醫師考試重點整理與考題解析」卡片（連到 /exam），
 //    但它不是文章：不算進篩選、計數與日期排序。
 // 2. 專科考試首頁可以搜尋病名（全名／縮寫），依章節列出段落，點下去直接跳到那一段。
 // 3. 專科考試首頁順序：搜尋 → 工具 → 公開／登入說明 → 考古卷 → 依 BCSC 章節瀏覽 → 出題頻率
@@ -12,19 +12,15 @@ async function signedOut(page) {
   await page.route('**/api/exam/data**', r => r.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
 }
 
-test('homepage pins the board-exam card above the latest articles', async ({ page }) => {
+test('homepage links the board exam from its own band, not from the article list', async ({ page }) => {
   await page.goto('/');
-  const first = page.locator('#hs-article-list > *').first();
-  await expect(first).toHaveClass(/hs-pin-card/);
-  await expect(first).toHaveAttribute('href', '/exam');
-  await expect(first.locator('h3')).toHaveText('眼科專科醫師考試重點整理與考題解析');
-  await expect(first.locator('.chip.pin')).toHaveText('置頂');
-  await expect(first).toBeVisible();
-  // Still five newest articles, sorted by date, after the pinned card.
+  const band = page.locator('.exam-band .hs-pin-card');
+  await expect(band).toHaveAttribute('href', '/exam');
+  await expect(band).toContainText('眼科專科醫師考試重點整理與考題解析');
+  await expect(page.locator('#hs-article-list .hs-pin-card')).toHaveCount(0);
   await expect(page.locator('#hs-article-list .article-list-item:visible')).toHaveCount(5);
   const dates = await page.locator('#hs-article-list .article-list-item:visible time').allTextContents();
   expect(dates).toEqual([...dates].sort().reverse());
-  await expect(page.locator('#hs-article-list > *').first()).toHaveClass(/hs-pin-card/);
 });
 
 test('the pinned card is visible on a phone, where the header link is hidden', async ({ browser }) => {
@@ -58,7 +54,7 @@ test('blog index pins the card; category filters and counts ignore it', async ({
 
 test('English mirrors show the pinned card in English', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.locator('.hs-pin-card h3')).toHaveText('Ophthalmology Board Exam: BCSC Notes and Question Explanations');
+  await expect(page.locator('.hs-pin-card .al-body strong')).toHaveText('Ophthalmology Board Exam: BCSC Notes and Question Explanations');
   await page.goto('/en/blog');
   await expect(page.locator('.hs-pin-card .chip.pin')).toHaveText('Pinned');
 });

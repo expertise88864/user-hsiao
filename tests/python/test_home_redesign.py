@@ -144,9 +144,9 @@ class HomepageHubTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen.render_home_hub(text.replace(gen.HOME_START, '', 1))
 
-    def test_order_hero_hub_articles_faq(self):
+    def test_order_hero_articles_hub_exam_faq(self):
         main = str(self.doc.select_one('main'))
-        marks = ['class="mag-hero"', 'id="hs-hub"', 'id="articles"', 'class="action-row"', 'class="home-faq', 'id="hs-support-section"']
+        marks = ['class="mag-hero"', 'id="articles"', 'class="action-row"', 'id="hs-hub"', 'class="exam-band"', 'class="home-faq', 'id="hs-support-section"']
         at = [main.index(m) for m in marks]
         self.assertEqual(at, sorted(at))
         heads = [h.name for h in self.doc.select('main h1, main h2, main h3')]
@@ -208,23 +208,18 @@ class HomepageHubTests(unittest.TestCase):
         self.assertEqual(len(other), 1)
         self.assertTrue(other[0].select_one('[data-hub-topic="新主題"]'))
 
-    def test_pinned_card_first_with_icon_then_articles(self):
+    def test_list_holds_only_articles_newest_first(self):
         items = self.doc.select_one('#hs-article-list').find_all(recursive=False)
-        self.assertIn('hs-pin-card', items[0]['class'])
-        icon = items[0].select_one('.al-icon svg')
-        self.assertIsNotNone(icon)
-        self.assertEqual(items[0].select_one('.al-icon')['aria-hidden'], 'true')
-        self.assertTrue(all('article-list-item' in i['class'] for i in items[1:]))
-        dates = [i.time.get_text() for i in items[1:]]
+        self.assertTrue(all('article-list-item' in i['class'] for i in items))
+        dates = [i.time.get_text() for i in items]
         self.assertEqual(dates, sorted(dates, reverse=True), 'static order = newest first (feature card without JS)')
         for item in items:
             self.assertEqual(item.select_one('.al-arrow')['aria-hidden'], 'true')
 
     def test_grid_css_caps_five_and_makes_the_newest_the_feature_card(self):
         css = self.source
-        self.assertIn('#hs-article-list:not(.is-filtered) > .article-list-item:nth-of-type(n+7)', css)
-        self.assertIn('#hs-article-list:not(.is-filtered) > .hs-pin-card + .article-list-item{ grid-row:span 2;', css)
-        self.assertIn('grid-template-columns:1.3fr 1fr', css)
+        self.assertIn('#hs-article-list > .article-list-item:nth-of-type(n+6)', css)
+        self.assertIn('#hs-article-list > .article-list-item:first-child{ grid-row:span 4;', css)
         js = read('blog/blog-shared.js')
         self.assertIn('DN.HOME_CAP = 5;', js)
         self.assertEqual(gen.HOME_CAP, 5)
@@ -233,7 +228,8 @@ class HomepageHubTests(unittest.TestCase):
 
     def test_pill_links_point_to_existing_pages_and_no_popular_section(self):
         pills = self.doc.select('#articles .action-row a')
-        self.assertEqual([a['href'] for a in pills], ['/blog', '/blog/topics', '/notes'])
+        self.assertEqual([a['href'] for a in pills], ['/blog/topics', '/notes'])
+        self.assertEqual(self.doc.select_one('#articles .section-head a')['href'], '/blog')
         for a in pills:
             self.assertTrue(a.get('data-en'))
         main = str(self.doc.select_one('main'))

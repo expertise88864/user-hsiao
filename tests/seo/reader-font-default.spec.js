@@ -17,8 +17,8 @@ for (const language of ['zh', 'en']) {
         const prose = page.locator('.prose:visible');
         await expect(prose).toHaveCount(1);
         await expect(prose).toBeVisible();
-        await expect(prose).toHaveCSS('font-size', '16.5px');
-        await expect(prose.locator('p').first()).toHaveCSS('font-size', '16.5px');
+        await expect(prose).toHaveCSS('font-size', '17px');
+        await expect(prose.locator('p').first()).toHaveCSS('font-size', '17px');
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }
     } finally { await context.close(); }
@@ -26,18 +26,18 @@ for (const language of ['zh', 'en']) {
 }
 
 for (const width of [390, 1440]) {
-  for (const size of ['S', 'M', 'L']) {
+  for (const size of ['S', 'M', 'L', 'XL']) {
     test(`saved ${size} and keyboard size changes at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.addInitScript(size => localStorage.setItem('hs-font-size', size), size);
       await page.goto('/blog/glaucoma-comprehensive-guide');
-      const expected = { S: '15px', M: '16.5px', L: '18.5px' };
+      const expected = { S: '15px', M: '17px', L: '19px', XL: '22px' };
       const paragraph = page.locator('#proseZh p').first();
       const chosen = page.locator('#hs-font-size-' + size);
       await expect(chosen).toHaveAttribute('aria-pressed', 'true');
       await expect(paragraph).toHaveCSS('font-size', expected[size]);
       await page.evaluate(() => scrollTo(0, 650));
-      for (const next of ['L', 'S', 'M']) {
+      for (const next of ['XL', 'L', 'S', 'M']) {
         const button = page.locator('#hs-font-size-' + next);
         // Visibility alone does not mean the scroll-triggered region is interactive.
         await expect(page.locator('#hs-font-sizer')).toHaveAttribute('aria-hidden', 'false');
@@ -66,7 +66,7 @@ test('static screen default does not change print typography', async ({ browser 
         if (!sheet.href || !new URL(sheet.href).pathname.endsWith('/article.css')) continue;
         for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
           const rule = sheet.cssRules[i];
-          if (rule.conditionText === 'screen' && rule.cssText.includes('16.5px')) sheet.deleteRule(i);
+          if (rule.conditionText === 'screen' && rule.cssText.includes('17px')) sheet.deleteRule(i);
         }
       }
     });

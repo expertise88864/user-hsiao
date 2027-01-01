@@ -30,10 +30,31 @@
   --line:#ebe4d8;
 }
 
-.hs-full-summary { margin:16px 0; border:1px solid var(--border); border-radius:12px; }
-.hs-full-summary > summary { min-height:44px; box-sizing:border-box; padding:12px 16px; color:var(--ink-2); cursor:pointer; }
+/* Layout ported from ChenDermatologist (D-36): rules and space separate the
+   parts of an article. No white cards, shadows or coloured left bars. */
+#main-content > section > .max-w-3xl, article.max-w-3xl { max-width:45rem; }
+#main-content > section > .max-w-3xl > h1 { font-size:clamp(28px,4.4vw,40px); line-height:1.3; }
+#main-content h1 > br { display:none; }
+#main-content h1 > span { display:block; }
+#main-content h1 > .blue-text { margin-top:8px; font-size:.56em; line-height:1.5; background:none; color:var(--ink-2); }
+#main-content > section .tldr { font-size:17px; line-height:1.8; margin-top:18px; }
+.hs-full-summary { margin:20px 0 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+.hs-full-summary > summary { min-height:44px; box-sizing:border-box; padding:12px 0; color:var(--blue-deep); font-size:14.5px; font-weight:600; cursor:pointer; }
 .hs-full-summary > summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-.hs-full-summary > .tldr { margin:0; padding:0 16px 16px; }
+.hs-full-summary > .tldr { margin:0 !important; padding:0 0 16px; }
+#hs-reading-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin:14px 0 8px; font-size:13px; color:var(--ink-2); }
+#hs-reading-meta > span { display:inline-flex; align-items:center; gap:5px; }
+#hs-reading-meta a { color:var(--blue-deep); text-underline-offset:3px; }
+#hs-inline-toc { margin:8px 0 28px; border-top:1px solid var(--ink); border-bottom:1px solid var(--border); }
+#hs-inline-toc summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:8px 0; color:var(--ink); font-weight:700; cursor:pointer; list-style:none; }
+#hs-inline-toc summary span { display:inline-flex; align-items:center; gap:8px; }
+#hs-inline-toc summary span span + span, #hs-inline-toc summary > span + span { font-size:12.5px; font-weight:400; color:var(--muted); }
+#hs-inline-toc ol { list-style:none; margin:0; padding:0 0 12px; }
+#hs-inline-toc li { display:flex; gap:10px; padding:5px 0; font-size:15px; line-height:1.6; }
+#hs-inline-toc li > span { flex:0 0 1.5em; color:var(--muted); font-variant-numeric:tabular-nums; }
+#hs-inline-toc a { color:var(--ink-2); text-decoration:none; }
+#hs-inline-toc a:hover { color:var(--blue-deep); text-decoration:underline; }
+@media (min-width:768px) { #hs-inline-toc ol { columns:2; column-gap:32px; } #hs-inline-toc li { break-inside:avoid; } }
 
 /* ── Body / chrome ── */
 .blue-text {
@@ -59,25 +80,26 @@
 }
 
 /* ── Article prose ── */
-.prose { line-height: 1.9; font-size: 16px; color: var(--ink-2); }
+.prose { line-height: 1.8; font-size: 17px; color: var(--ink-2); }
 /* Match the reader's default M size before deferred JavaScript runs. The
    later preference stylesheet still wins for S/L; print keeps its own rules. */
 @media screen {
   .prose, #proseZh, #proseEn, .prose p, #proseZh p, #proseEn p {
-    font-size: 16.5px !important;
+    font-size: 17px !important;
   }
 }
 .prose h2 {
   font-family: 'Noto Serif TC', Georgia, serif;
   font-weight: 700;
   font-size: 24px;
-  margin: 48px 0 14px;
+  line-height: 1.45;
+  margin: 52px 0 16px;
   color: var(--ink);
-  border-left: 3px solid var(--blue);
-  padding-left: 14px;
+  border-top: 1px solid var(--ink);
+  padding-top: 12px;
   scroll-margin-top: 80px;
 }
-.prose h3 { font-weight: 700; font-size: 17px; margin: 24px 0 8px; color: var(--ink); }
+.prose h3 { font-family: 'Noto Serif TC', Georgia, serif; font-weight: 700; font-size: 1.12em; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
 .prose p { margin: 14px 0; }
 .prose ul, .prose ol { margin: 14px 0 14px 22px; }
 .prose ul { list-style: disc; }
@@ -93,65 +115,29 @@
 
 /* ── Myth-card ── */
 .myth-card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin: 18px 0;
-  box-shadow: 0 8px 18px -10px rgba(58,90,124,.18);
-  transition: transform .15s, box-shadow .2s;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 20px 0;
 }
-.myth-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 26px -12px rgba(58,90,124,.25);
-}
-.myth-card .myth {
-  color: #991b1b;
-  font-weight: 700;
-  font-size: 15.5px;
-  padding-left: 28px;
-  position: relative;
-  line-height: 1.6;
-}
-.myth-card .myth::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 4px;
-  width: 3px; height: 18px;
-  background: #dc2626;
-  border-radius: 2px;
-}
-.myth-card .truth {
-  color: var(--ink);
-  font-weight: 500;
-  font-size: 15px;
-  padding-left: 28px;
-  position: relative;
-  line-height: 1.75;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-}
+.myth-card .myth,
+.myth-card .truth { position: relative; margin: 0; padding: 12px 0 12px 28px; font-size: 1em; line-height: 1.7; }
+.myth-card .myth { color: #991b1b; font-weight: 700; }
+.myth-card .truth { color: var(--ink); font-weight: 500; border-top: 1px dashed var(--border); }
 .myth-card .truth strong { color: #065f46; font-weight: 700; }
-.myth-card .truth::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 14px;
-  width: 3px; height: 18px;
-  background: #16a34a;
-  border-radius: 2px;
-}
+.myth-card .myth::before,
+.myth-card .truth::before { position: absolute; left: 2px; font-weight: 700; }
+.myth-card .myth::before { content: '\2715'; color: #dc2626; }
+.myth-card .truth::before { content: '\2713'; color: #15803d; }
 
 /* ── Tables ── */
 table.dn {
   width: 100%;
   border-collapse: collapse;
   margin: 18px 0;
-  font-size: 14px;
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 18px -10px rgba(58,90,124,.18);
+  font-size: .85em;
+  line-height: 1.7;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--border);
 }
 table.dn th, table.dn td {
   padding: 10px 12px;
@@ -159,19 +145,14 @@ table.dn th, table.dn td {
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
-table.dn th {
-  background: var(--blue-soft);
-  color: var(--blue-deep);
-  font-weight: 700;
-  font-size: 13px;
-}
+table.dn th { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
 table.dn tr:last-child td { border-bottom: 0; }
 
 /* A data table retains its column relationships at narrow widths. The
  * focusable authored wrapper also works without JavaScript. */
 .hs-table-reader{margin:18px 0}
 .hs-table-hint{display:none}
-.hs-table-scroll{max-width:100%;overflow-x:auto;border-radius:12px}
+.hs-table-scroll{max-width:100%;overflow-x:auto}
 .hs-table-scroll:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .hs-table-scroll>table{margin:0}
 .hs-table-cols-3>table{min-width:28rem}
@@ -182,39 +163,31 @@ table.dn tr:last-child td { border-bottom: 0; }
 }
 
 /* ── Article note (study limits, COI, red flags) / keypoint / selfcheck / references ── */
-.hs-article-note {
-  background: #f3f7fb;
-  border: 1px solid #d6e4f0;
-  border-radius: 14px;
-  padding: 14px 16px;
-  color: #334155;
-  font-size: 13px;
-  line-height: 1.7;
-  margin: 18px 0;
-}
+.hs-article-note,
 .keypoint {
-  background: linear-gradient(180deg,#f3f7fb,#e6eef6);
-  border: 1px solid #b8cfe3;
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin: 18px 0;
+  background: #eaf1f7;
+  border-radius: 4px;
+  padding: 14px 18px;
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 20px 0;
 }
+.keypoint > :first-child, .hs-article-note > :first-child { margin-top: 0; }
+.keypoint > :last-child { margin-bottom: 0; }
 .keypoint h4 {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--blue-deep);
-  letter-spacing: .08em;
   margin: 0 0 8px;
   font-weight: 700;
-  text-transform: uppercase;
 }
-.keypoint p, .keypoint ul { font-size: 14.5px; color: var(--ink); margin: 6px 0; }
+.keypoint p, .keypoint ul { font-size: 15.5px; color: var(--ink); margin: 6px 0; }
 .keypoint li { margin: 4px 0 4px 22px; }
 
 .selfcheck {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 22px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
   margin: 24px 0;
 }
 .selfcheck h4 {
@@ -228,8 +201,8 @@ table.dn tr:last-child td { border-bottom: 0; }
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 8px 4px;
-  font-size: 14px;
+  padding: 8px 0;
+  font-size: 15.5px;
   line-height: 1.7;
   color: var(--ink-2);
   cursor: pointer;
@@ -242,30 +215,14 @@ table.dn tr:last-child td { border-bottom: 0; }
 
 .references,
 .prose ol.references,
-ol.references {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 16px 12px 34px;
-  margin: 24px 0;
-  font-size: 11.5px;
-  line-height: 1.65;
-  color: var(--ink-2);
-}
-.references li,
-.prose ol.references li,
-ol.references li { margin: 3px 0; font-size: 11.5px; }
-.references strong,
-ol.references strong { color: var(--ink); font-weight: 700; font-size: 11.5px; }
-.references em,
-ol.references em { font-size: 11.5px; }
+ol.references { padding: 0 0 0 24px; margin: 20px 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.references li { margin: 6px 0; overflow-wrap: anywhere; }
+.references strong { color: var(--ink); font-weight: 700; }
 .references a { color: var(--blue-deep); word-break: break-all; }
 
 /* ── Mobile typography ── */
 @media (max-width: 640px) {
-  .prose { font-size: 15.5px; }
-  .prose h2 { font-size: 20px; }
-  table.dn { font-size: 13px; }
+  .prose h2 { font-size: 21px; }
   table.dn th, table.dn td { padding: 8px 10px; }
 }
 
@@ -288,9 +245,11 @@ article svg text[font-size] {
 figure svg tspan,
 article svg tspan { font-size: inherit; }
 
+article figure, .dn-figure { max-width: none !important; border: 0 !important; border-radius: 4px !important; box-shadow: none !important; }
+
 .dn-figure figcaption,
 article figure figcaption {
-  font-size: 13.5px !important;
+  font-size: 14px !important;
   line-height: 1.7;
   margin-top: 10px;
   color: var(--ink-2);
@@ -317,19 +276,10 @@ article figure figcaption {
  * ============================================================ */
 
 /* Red-flag warning box — clinical "must see doctor immediately" */
-.hs-redflag-box {
-  background: linear-gradient(135deg, #fef2f2, #fee2e2);
-  border: 2px solid #fca5a5;
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin: 28px auto;
-  max-width: 680px;
-  box-shadow: 0 8px 18px -10px rgba(220, 38, 38, .25);
-  contain: layout style;
-}
-.hs-redflag-title {
+.hs-redflag-box { max-width: none; border: 0; box-shadow: none; background: #fdecec; border-radius: 4px; padding: 16px 20px; margin: 24px 0; }
+.hs-redflag-box .hs-redflag-title {
   color: #991b1b;
-  font-family: 'Fraunces', 'Noto Serif TC', Georgia, serif;
+  font-family: 'Noto Serif TC', Georgia, serif;
   font-size: 18px;
   font-weight: 600;
   margin: 0 0 12px;
@@ -337,31 +287,21 @@ article figure figcaption {
   align-items: center;
   gap: 8px;
 }
+.hs-redflag-box p { color: #7f1d1d; font-size: 15.5px; line-height: 1.75; margin: 6px 0; }
 .hs-redflag-list {
   margin: 0;
   padding-left: 22px;
   color: #7f1d1d;
-  font-size: 14.5px;
-  line-height: 1.85;
+  font-size: 15.5px;
+  line-height: 1.75;
   list-style: disc;
 }
-.hs-redflag-list li { margin: 6px 0; }
-.hs-redflag-list strong { color: #7c2d12; font-weight: 700; }
 
 /* Warning box — yellow advisory variant */
-.hs-warn-box {
-  background: linear-gradient(135deg, #fffbeb, #fef3c7);
-  border: 2px solid #fcd34d;
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin: 28px auto;
-  max-width: 680px;
-  box-shadow: 0 8px 18px -10px rgba(217, 119, 6, .22);
-  contain: layout style;
-}
-.hs-warn-title {
+.hs-warn-box { background: #fdf3dc; border-radius: 4px; padding: 16px 20px; margin: 24px 0; }
+.hs-warn-box .hs-warn-title {
   color: #92400e;
-  font-family: 'Fraunces', 'Noto Serif TC', Georgia, serif;
+  font-family: 'Noto Serif TC', Georgia, serif;
   font-size: 17px;
   font-weight: 600;
   margin: 0 0 10px;
@@ -369,24 +309,15 @@ article figure figcaption {
   align-items: center;
   gap: 8px;
 }
-.hs-warn-box p { color: #7c2d12; font-size: 14.5px; line-height: 1.85; margin: 6px 0; }
-.hs-warn-box ul { margin: 6px 0; padding-left: 22px; color: #7c2d12; font-size: 14.5px; line-height: 1.85; }
+.hs-warn-box p { color: #7c2d12; font-size: 15.5px; line-height: 1.75; margin: 6px 0; }
+.hs-warn-box ul { margin: 6px 0; padding-left: 22px; color: #7c2d12; font-size: 15.5px; line-height: 1.75; }
 .hs-warn-box strong { color: #7c2d12; font-weight: 700; }
 
 /* Tip box — green positive variant */
-.hs-tip-box {
-  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-  border: 2px solid #86efac;
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin: 28px auto;
-  max-width: 680px;
-  box-shadow: 0 8px 18px -10px rgba(22, 163, 74, .22);
-  contain: layout style;
-}
-.hs-tip-title {
+.hs-tip-box { background: #eaf6ee; border-radius: 4px; padding: 16px 20px; margin: 24px 0; }
+.hs-tip-box .hs-tip-title {
   color: #14532d;
-  font-family: 'Fraunces', 'Noto Serif TC', Georgia, serif;
+  font-family: 'Noto Serif TC', Georgia, serif;
   font-size: 17px;
   font-weight: 600;
   margin: 0 0 10px;
@@ -394,46 +325,27 @@ article figure figcaption {
   align-items: center;
   gap: 8px;
 }
-.hs-tip-box p { color: #14532d; font-size: 14.5px; line-height: 1.85; margin: 6px 0; }
-.hs-tip-box ul { margin: 6px 0; padding-left: 22px; color: #14532d; font-size: 14.5px; line-height: 1.85; }
+.hs-tip-box p { color: #14532d; font-size: 15.5px; line-height: 1.75; margin: 6px 0; }
+.hs-tip-box ul { margin: 6px 0; padding-left: 22px; color: #14532d; font-size: 15.5px; line-height: 1.75; }
 .hs-tip-box strong { color: #065f46; font-weight: 700; }
 
 /* Related articles pill row — bottom of each article */
-.hs-related-box {
-  background: #fff;
-  border: 0.5px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin: 18px auto 28px;
-  max-width: 680px;
-}
+.hs-related-box { max-width: none; background: none; border: 0; border-top: 1px solid var(--ink); border-radius: 0; padding: 14px 0 0; margin: 40px 0 28px; }
+.hs-end-block { border-top: 1px solid var(--border); padding-top: 16px; }
+.hs-end-title, .hs-related-name { font-family: 'Noto Serif TC', Georgia, serif; font-weight: 700; color: var(--ink); }
+.hs-end-title { font-size: 18px; margin: 0 0 4px; }
+.hs-related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: 32px; }
+.hs-related-grid > a { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
+.hs-related-grid > a:hover .hs-related-name { text-decoration: underline; text-underline-offset: 4px; }
+.hs-related-name { font-size: 16px; line-height: 1.5; }
+.hs-related-date { font-size: 13px; color: var(--muted); }
+article #hs-related, article #hs-support, article #hs-feedback { max-width: none; padding-left: 0; padding-right: 0; }
 .hs-related-title {
-  font-family: 'Fraunces', 'Noto Serif TC', Georgia, serif;
+  font-family: 'Noto Serif TC', Georgia, serif;
   font-size: 18px;
   font-weight: 600;
   color: var(--ink);
   margin: 0 0 8px;
-}
-.hs-related-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
-.hs-related-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.hs-related-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 9999px;
-  background: var(--blue-soft);
-  color: var(--blue-deep);
-  border: 1px solid #b8cfe3;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all .15s ease;
-}
-.hs-related-pill:hover {
-  background: #b8cfe3;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px -4px rgba(58, 90, 124, .25);
 }
 
 /* Data tables — clinical comparison tables (ted-table from thyroid eye disease, reused) */
@@ -441,11 +353,9 @@ article figure figcaption {
   width: 100%;
   border-collapse: collapse;
   margin: 18px 0;
-  font-size: 14px;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, .12);
+  font-size: .85em;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--border);
 }
 .ted-table th,
 .ted-table td {
@@ -455,12 +365,7 @@ article figure figcaption {
   vertical-align: top;
   line-height: 1.7;
 }
-.ted-table th {
-  background: var(--blue-soft);
-  color: var(--blue-deep);
-  font-weight: 700;
-  font-size: 13px;
-}
+.ted-table th { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
 .ted-table tr:last-child td { border-bottom: none; }
 
 /* Paper badge — "📑 latest research digest" pill */
@@ -492,11 +397,7 @@ figure.article-fig svg {
 .hs-faq { margin: 36px 0 8px; }
 .hs-faq > h2 { font-size: clamp(20px, 3vw, 26px); margin: 0 0 14px; }
 .hs-faq details {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0 16px;
-  margin: 10px 0;
-  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 .hs-faq summary {
   cursor: pointer;
@@ -522,12 +423,7 @@ figure.article-fig svg {
 /* Dark reading: navigation and prose use a text token, rather than changing
    the blue token also used by authored backgrounds. Diagram/table palettes
    stay together so colored severity rows and SVG legends retain their hue. */
-:root[data-theme="dark"] #hs-inline-toc,
-:root[data-theme="dark"] #hs-toc-float,
-:root[data-theme="dark"] .hs-related-box,
-:root[data-theme="dark"] .hs-related-grid > a,
-:root[data-theme="dark"] #hs-author-bio > div,
-:root[data-theme="dark"] #hs-support > div { background:var(--surface) !important; }
+:root[data-theme="dark"] #hs-author-bio > div { background:var(--surface) !important; }
 :root[data-theme="dark"] #hs-inline-toc summary,
 :root[data-theme="dark"] #hs-toc-float > div,
 :root[data-theme="dark"] #hs-toc-float a[data-toc],
@@ -539,22 +435,23 @@ figure.article-fig svg {
 :root[data-theme="dark"] .prose a,
 :root[data-theme="dark"] .prose h4[style*="color:var(--blue-deep)"],
 :root[data-theme="dark"] .references a,
+:root[data-theme="dark"] .hs-full-summary > summary,
+:root[data-theme="dark"] #hs-reading-meta a,
 :root[data-theme="dark"] .hs-related-pill,
-:root[data-theme="dark"] #hs-related-title,
 :root[data-theme="dark"] #hs-copylink,
 :root[data-theme="dark"] .hs-calc-tools-link,
 :root[data-theme="dark"] #hs-reading-meta > span:first-child { color:var(--hs-link-ink) !important; }
 :root[data-theme="dark"] #hs-inline-toc summary span { opacity:1 !important; }
 :root[data-theme="dark"] .blue-text { background:none; color:var(--hs-link-ink); }
-:root[data-theme="dark"] .hs-related-grid > a { --blue-deep:var(--hs-link-ink); }
+:root[data-theme="dark"] .hs-redflag-box { background:#3a1f1f; }
+:root[data-theme="dark"] .hs-redflag-box * { color:#fcaaaa !important; }
 :root[data-theme="dark"] .hs-related-pill:hover { background:#34455c !important; }
 :root[data-theme="dark"] .myth-card .truth strong { color:inherit; }
 :root[data-theme="dark"] .alert-card,
 :root[data-theme="dark"] .alert-card p,
 :root[data-theme="dark"] .alert-card strong { color:#fcaaaa !important; }
 :root[data-theme="dark"] #hs-author-bio [style*="color:#334155"],
-:root[data-theme="dark"] #hs-author-bio [style*="color:#64748b"],
-:root[data-theme="dark"] #hs-support [style*="color:#334155"] { color:var(--ink-2) !important; }
+:root[data-theme="dark"] #hs-author-bio [style*="color:#64748b"] { color:var(--ink-2) !important; }
 :root[data-theme="dark"] article figure,
 :root[data-theme="dark"] table.dn,
 :root[data-theme="dark"] table.ted-table,

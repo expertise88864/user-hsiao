@@ -118,19 +118,16 @@ def prose_node(soup, language='zh'):
 
 
 def markup(minutes_zh, minutes_en, updated):
-    def pill(label_zh, label_en, style, svg):
-        return ('<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;'
-                + style + '">' + svg +
+    def item(label_zh, label_en, svg):
+        return ('<span>' + svg +
                 f'<span data-zh="{escape(label_zh, quote=True)}" data-en="{escape(label_en, quote=True)}">{escape(label_zh)}</span></span>')
     clock = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
     calendar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
-    bar = pill(f'閱讀約 {minutes_zh:g} 分鐘', f'{minutes_en:g} min read',
-               'background:var(--blue-soft);border:1px solid #b8cfe3;color:var(--blue-deep);font-weight:600', clock)
+    bar = item(f'閱讀約 {minutes_zh:g} 分鐘', f'{minutes_en:g} min read', clock)
     if updated:
-        bar += pill('最後更新 ' + updated, 'Last updated · ' + updated,
-                    'background:#dcfce7;border:1px solid #86efac;color:#14532d;font-weight:600', calendar)
-    bar += '<a href="/about" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;background:#fff;border:1px solid var(--border);color:var(--blue-deep);text-decoration:none;font-weight:600" data-zh="蕭閔謙 醫師 →" data-en="Dr. Hsiao →">蕭閔謙 醫師 →</a>'
-    return START + '<div id="hs-reading-meta" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 8px;font-size:12.5px;color:var(--ink-2);">' + bar + '</div>' + END
+        bar += item('最後更新 ' + updated, 'Last updated · ' + updated, calendar)
+    bar += '<a href="/about" data-zh="蕭閔謙 醫師 →" data-en="Dr. Hsiao →">蕭閔謙 醫師 →</a>'
+    return START + '<div id="hs-reading-meta">' + bar + '</div>' + END
 
 
 def render_reading_meta(source, metadata):

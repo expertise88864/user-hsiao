@@ -83,27 +83,20 @@ def toc_markup(headings):
         for index, item in enumerate((h[lang] for h in headings if h[lang]), 1):
             target, label = item
             rows.append(
-                '<li style="counter-increment:toc;position:relative;padding:5px 4px 5px 32px">'
-                '<span style="position:absolute;left:0;top:5px;width:24px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--blue-deep);background:#fff;border:1px solid #b8cfe3;border-radius:6px">'
-                f'{index}</span><a href="#{quote(target, safe="-._~")}" '
-                'style="display:block;color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.6;font-weight:500">'
-                f'{escape(label)}</a></li>')
+                f'<li><span>{index}</span><a href="#{quote(target, safe="-._~")}">{escape(label)}</a></li>')
         return ''.join(rows)
 
     zh, en = links('zh'), links('en')
     return (
-        START + '\n<details id="hs-inline-toc" open '
-        'style="margin:18px 0 24px;background:linear-gradient(135deg,#f3f7fb 0%,#e6eef6 100%);border:1px solid #b8cfe3;border-radius:14px;padding:0;overflow:hidden">'
-        '<summary style="cursor:pointer;list-style:none;padding:14px 18px;font-size:13px;font-weight:700;color:var(--blue-deep);display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">'
-        '<span style="display:inline-flex;align-items:center;gap:8px">'
+        START + '\n<details id="hs-inline-toc" open>'
+        '<summary><span>'
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>'
         '<line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>'
         '<span data-zh="本篇大綱" data-en="In this article">本篇大綱</span>'
-        f'<span style="font-size:11px;font-weight:600;color:var(--ink-2);opacity:.7" data-zh="· {len(headings)} 段" data-en="· {sum(bool(h["en"]) for h in headings)} sections">· {len(headings)} 段</span></span>'
-        '<span style="font-size:11px;color:var(--ink-2);opacity:.7" data-zh="點擊收合" data-en="Click to collapse">點擊收合</span></summary>'
-        '<ol style="list-style:none;counter-reset:toc;padding:4px 18px 14px;margin:0;display:flex;flex-direction:column;gap:2px" '
-        f'data-zh="{escape(zh, quote=True)}" data-en="{escape(en, quote=True)}">{zh}</ol>'
+        f'<span data-zh="· {len(headings)} 段" data-en="· {sum(bool(h["en"]) for h in headings)} sections">· {len(headings)} 段</span></span>'
+        '<span data-zh="點擊收合" data-en="Click to collapse">點擊收合</span></summary>'
+        f'<ol data-zh="{escape(zh, quote=True)}" data-en="{escape(en, quote=True)}">{zh}</ol>'
         '</details>\n' + END)
 
 

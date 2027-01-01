@@ -40,8 +40,16 @@ class PinnedExamCardTests(unittest.TestCase):
         self.assertFalse(first.select('[class*="cat-"]'), "a cat-* chip would make filters treat it as an article")
         return doc
 
-    def test_homepage_pins_the_exam_card_first(self):
-        self.check_list("index.html", "#hs-article-list")
+    def test_homepage_has_one_exam_band_outside_the_article_list(self):
+        doc = BeautifulSoup((ROOT / "index.html").read_text(encoding="utf-8"), "html.parser")
+        cards = doc.select(".hs-pin-card")
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0].get("href"), "/exam")
+        self.assertFalse(doc.select("#hs-article-list .hs-pin-card"))
+        self.assertIn("眼科專科醫師考試重點整理與考題解析", cards[0].get_text())
+        self.assertIn("需登入", cards[0].get_text())
+        for node in cards[0].select("[data-zh]"):
+            self.assertTrue(node.get("data-en"), node)
 
     def test_blog_index_pins_the_exam_card_first_and_filter_ignores_it(self):
         doc = self.check_list("blog/index.html", ".article-list")
@@ -53,7 +61,7 @@ class PinnedExamCardTests(unittest.TestCase):
     def test_english_mirrors_show_the_english_card_text(self):
         for rel in ("en/index.html", "en/blog/index.html"):
             card = BeautifulSoup((ROOT / rel).read_text(encoding="utf-8"), "html.parser").select_one(".hs-pin-card")
-            self.assertEqual(card.h3.get_text(strip=True), "Ophthalmology Board Exam: BCSC Notes and Question Explanations", rel)
+            self.assertEqual(card.select_one("h3, strong").get_text(strip=True), "Ophthalmology Board Exam: BCSC Notes and Question Explanations", rel)
             self.assertEqual(card["href"], "/exam")
 
 

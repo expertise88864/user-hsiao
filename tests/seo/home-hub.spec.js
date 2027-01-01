@@ -4,10 +4,11 @@ test.use({ serviceWorkers: 'block' });
 
 // Owner requests 2026-10-17: homepage like chendermatologist.com — one
 // 「快速查找眼科主題」 hub (search with live count, topic chips, topic cards)
-// and a 最新文章 bento grid (pinned exam card full width, newest article as the
-// large feature card). No 量表 header link, no 閱讀進度, no body disclaimer.
+// and 最新文章 with the newest article large. 2027-01-01 (D-36): rules instead of
+// cards, articles before the hub, the exam card in its own band. No 量表 header link, no 閱讀進度, no body disclaimer.
 
 const visibleArticles = page => page.locator('#hs-article-list .article-list-item:visible');
+const results = page => page.locator('#hs-hub-results .article-list-item:visible');
 
 test('hub chips and search filter the article grid with a live count', async ({ page }) => {
   await page.goto('/');
@@ -22,26 +23,31 @@ test('hub chips and search filter the article grid with a live count', async ({ 
   await expect(glaucoma).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-hub-all]')).toHaveAttribute('aria-pressed', 'false');
   await expect(status).toHaveText(`青光眼：${n} 篇文章`);
-  await expect(visibleArticles(page)).toHaveCount(n);
-  await expect(page.locator('.hs-pin-card')).toBeHidden();
-  const tags = await visibleArticles(page).evaluateAll(cards => cards.map(c => c.querySelector('.chip.tag').dataset.zh));
+  await expect(results(page)).toHaveCount(n);
+  // The matches open under the hub, where the reader is looking; 最新文章 stays.
+  await expect(visibleArticles(page)).toHaveCount(5);
+  const hubBottom = await page.locator('.hub-cards').evaluate(el => el.getBoundingClientRect().bottom + scrollY);
+  const first = results(page).first();
+  await expect(first).toHaveCSS('opacity', '1');
+  expect(await first.evaluate(el => el.getBoundingClientRect().top + scrollY)).toBeGreaterThan(hubBottom - 1);
+  const tags = await results(page).evaluateAll(cards => cards.map(c => c.querySelector('.chip.tag').dataset.zh));
   expect(tags).toEqual(Array(n).fill('青光眼'));
 
   await glaucoma.click();   // pressing the active chip again clears it
   await expect(page.locator('[data-hub-all]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hs-hub-results')).toBeHidden();
   await expect(visibleArticles(page)).toHaveCount(5);
-  await expect(page.locator('.hs-pin-card')).toBeVisible();
 
   const research = page.locator('[data-hub-cat="research"]');
   const r = Number(await research.locator('.hub-n').textContent());
   await research.click();
-  await expect(visibleArticles(page)).toHaveCount(r);
+  await expect(results(page)).toHaveCount(r);
   await page.locator('[data-hub-all]').click();
 
   const search = page.locator('#hs-search-input');
   await search.fill('乾眼');
   await expect(status).toHaveText(/^找到 \d+ 篇文章$/);
-  const hits = await visibleArticles(page).count();
+  const hits = await results(page).count();
   expect(hits).toBeGreaterThan(1);
   await expect(page.locator('#dn-search-empty')).toBeHidden();
   await search.fill('zzzz-no-such-article');
@@ -54,22 +60,18 @@ test('hub chips and search filter the article grid with a live count', async ({ 
   await expect(page).toHaveURL(/\/$/);
 });
 
-test('desktop: pinned card spans the grid, the newest article is the feature card', async ({ page }) => {
+test('desktop: the newest article is large, the next four are rows beside it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
-  const pin = await page.locator('.hs-pin-card').boundingBox();
   const cards = visibleArticles(page);
   const boxes = await Promise.all([0, 1, 2, 3, 4].map(i => cards.nth(i).boundingBox()));
-  const list = await page.locator('#hs-article-list').boundingBox();
-  expect(Math.abs(pin.width - list.width)).toBeLessThan(2);
   const [feature, second, third, fourth, fifth] = boxes;
-  expect(feature.y).toBeGreaterThan(pin.y + pin.height - 1);
-  expect(feature.width).toBeGreaterThan(second.width);       // 1.3fr vs 1fr
   expect(second.x).toBeGreaterThan(feature.x + feature.width - 1);
   expect(third.y).toBeGreaterThan(second.y);                  // stacked beside the feature
-  expect(feature.height).toBeGreaterThan(second.height + third.height);
-  expect(fourth.y).toBeGreaterThanOrEqual(feature.y + feature.height - 1);
-  expect(Math.abs(fourth.y - fifth.y)).toBeLessThan(2);
+  for (const row of [third, fourth, fifth]) expect(Math.abs(row.x - second.x)).toBeLessThan(2);
+  expect(Math.abs(feature.y + feature.height - fifth.y - fifth.height)).toBeLessThan(2);
+  const size = card => card.locator('h3').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(await size(cards.nth(0))).toBeGreaterThan(await size(cards.nth(1)));
   const dates = await cards.locator('time').allTextContents();
   expect(dates).toEqual([...dates].sort().reverse());
 });
@@ -115,7 +117,7 @@ for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto('/');
     await page.waitForFunction(() => window.DN && document.querySelector('[data-hub-all]') && !document.querySelector('[data-hub-all]').disabled);
-    const results = await new AxeBuilder({ page }).include('#hs-hub').include('#articles').include('#hs-support-section')
+    const results = await new AxeBuilder({ page }).include('#hs-hub').include('#articles').include('.exam-band').include('.home-faq').include('#hs-support-section')
       .withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
   });

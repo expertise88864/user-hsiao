@@ -429,7 +429,7 @@ main > section > .max-w-3xl > .tldr {
   }
   .prose { font-size: 11pt; line-height: 1.6; }
   .prose h1 { font-size: 22pt; margin: 0 0 8pt; page-break-after: avoid; }
-  .prose h2 { font-size: 16pt; margin: 14pt 0 6pt; border-left: 2pt solid #333; padding-left: 6pt; page-break-after: avoid; }
+  .prose h2 { font-size: 16pt; margin: 14pt 0 6pt; page-break-after: avoid; }
   .prose h3 { font-size: 13pt; margin: 10pt 0 4pt; page-break-after: avoid; }
   .prose p, .prose li { font-size: 11pt; orphans: 3; widows: 3; }
   .prose img, .prose svg { max-width: 100% !important; page-break-inside: avoid; }
@@ -752,16 +752,13 @@ p, li, .lede { text-wrap: pretty; }
   :scope { color-scheme: dark; }
   .myth-card,
   .info-card,
-  .article-list-item,
   .topic-card,
-  .home-faq details.hf,
   .quick-find a,
   .keypoint,
   .selfcheck,
   .references,
   table.dn,
   .placeholder-card,
-  .mag-card,
   .hs-search-input,
   .lang-select { background: var(--surface) !important; color: var(--ink); }
   header.sticky { background: rgba(37, 34, 32, .94); }
@@ -1112,7 +1109,7 @@ html, body { background:var(--bg, #faf7f2); }
 /* D-33: dark palette, applied before first paint (data-theme set by /assets/trusted-types.js). */
 :root[data-theme="dark"]{--bg:#1a1815;--surface:#252220;--ink:#f5f0e6;--ink-2:#c9c0b0;--muted:#b8b0a0;--border:#3a352d;--line:#2f2a23;--mint-soft:#2a2620;--blue-soft:#1f2e42;--teal-bright:#5e7c98;}
 :root[data-theme="dark"] body::before{opacity:.5}
-:root[data-theme="dark"] .myth-card,:root[data-theme="dark"] .info-card,:root[data-theme="dark"] .article-list-item,:root[data-theme="dark"] .topic-card,:root[data-theme="dark"] .home-faq details.hf,:root[data-theme="dark"] .keypoint,:root[data-theme="dark"] .selfcheck,:root[data-theme="dark"] .references,:root[data-theme="dark"] table.dn,:root[data-theme="dark"] .placeholder-card,:root[data-theme="dark"] .mag-card,:root[data-theme="dark"] .hs-search-input,:root[data-theme="dark"] header.sticky,:root[data-theme="dark"] .lang-select{background:var(--surface)!important;color:var(--ink)}
+:root[data-theme="dark"] .myth-card,:root[data-theme="dark"] .info-card,:root[data-theme="dark"] .topic-card,:root[data-theme="dark"] .keypoint,:root[data-theme="dark"] .selfcheck,:root[data-theme="dark"] .references,:root[data-theme="dark"] table.dn,:root[data-theme="dark"] .placeholder-card,:root[data-theme="dark"] .hs-search-input,:root[data-theme="dark"] header.sticky,:root[data-theme="dark"] .lang-select{background:var(--surface)!important;color:var(--ink)}
 :root[data-theme="dark"] .hs-article-note{background:#1f2e42;color:#d6e4f0;border-color:#3d5470}
 :root[data-theme="dark"] .alert-card{background:#3a1f1f;border-color:#7a3a3a}
 :root[data-theme="dark"] .alert-card h4,:root[data-theme="dark"] .alert-card li{color:#fcaaaa}
