@@ -35,6 +35,11 @@ def chrome_of(path):
     return headers, footers
 
 
+def english_pages():
+    # /en/reset-sw is a self-contained recovery page, like /reset-sw: no site header or footer.
+    return sorted(p for p in (ROOT / 'en').glob('**/*.html') if p.name != 'reset-sw.html')
+
+
 class HomepageChrome(unittest.TestCase):
     def setUp(self):
         self.header, self.footer = chrome.home_chrome(ROOT)
@@ -64,7 +69,7 @@ class HomepageChrome(unittest.TestCase):
         self.assertTrue((ROOT / 'tools.html').exists(), 'only the header link goes; the page stays')
 
     def test_no_page_header_links_to_tools(self):
-        for path in [*chrome.pages(ROOT), ROOT / 'index.html', *sorted((ROOT / 'en').glob('**/*.html'))]:
+        for path in [*chrome.pages(ROOT), ROOT / 'index.html', *english_pages()]:
             headers, _ = chrome_of(path)
             with self.subTest(page=path.relative_to(ROOT).as_posix()):
                 self.assertTrue(headers)
@@ -82,7 +87,7 @@ class HomepageChrome(unittest.TestCase):
 
     def test_english_pages_use_the_english_homepage_chrome(self):
         en_header, en_footer = (found[0] for found in chrome_of(ROOT / 'en' / 'index.html'))
-        pages = sorted((ROOT / 'en').glob('**/*.html'))
+        pages = english_pages()
         self.assertGreater(len(pages), 20)
         for path in pages:
             rel = path.relative_to(ROOT).as_posix()
