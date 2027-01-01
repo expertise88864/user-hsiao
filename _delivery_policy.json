@@ -76,8 +76,7 @@
         },
         "IndexNow ping (Bing / Yandex / Naver)": {
           "required": [
-            "Wait for Vercel deploy",
-            "Ping IndexNow with all published URLs"
+            "Ping IndexNow with the changed pages"
           ],
           "conditional": []
         },
