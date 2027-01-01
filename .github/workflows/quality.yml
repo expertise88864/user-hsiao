@@ -275,88 +275,23 @@ jobs:
     runs-on: ubuntu-24.04
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    # v37.44 — auto-notify IndexNow-subscribing engines on every push to
-    # main. Vercel deploy takes ~30-60 s; we wait then ping. Bing usually
-    # indexes within minutes after this. Google doesn't participate in
-    # IndexNow (use GSC URL Inspection separately).
+    # Only pages a reader would see as changed are sent, and only after
+    # production serves them (_submit_indexnow.py, D-35). Google does not take
+    # part in IndexNow (use GSC URL Inspection separately).
+    timeout-minutes: 45
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
-      - name: Wait for Vercel deploy
-        run: sleep 75
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Ping IndexNow with all published URLs
-        run: |
-          python <<'PY'
-          import json
-          import re
-          import urllib.request
-
-          HOST = 'hsiao.chendermatologist.com'
-          KEY  = 'bfc071112dd2988a75988a1249d0ce44'   # matches /<key>.txt at root
-
-          # Parse DN.ARTICLES minus DN.STUB_SLUGS for the published slug list.
-          with open('blog/blog-shared.js', encoding='utf-8') as f:
-              js = f.read()
-          m_arts = re.search(r'DN\.ARTICLES\s*=\s*\[(.*?)\];', js, re.DOTALL)
-          slugs = set(re.findall(r"slug:\s*'([^']+)'", m_arts.group(1))) if m_arts else set()
-          m_stubs = re.search(r'DN\.STUB_SLUGS\s*=\s*new\s+Set\(\s*\[([\s\S]*?)\]', js)
-          stubs = set(re.findall(r"'([^']+)'", m_stubs.group(1))) if m_stubs else set()
-          m_en_stubs = re.search(r'DN\.EN_STUB_SLUGS\s*=\s*new\s+Set\(\s*\[([\s\S]*?)\]', js)
-          en_stubs = set(re.findall(r"'([^']+)'", m_en_stubs.group(1))) if m_en_stubs else set()
-          published = sorted(slugs - stubs)
-
-          urls = [
-              f'https://{HOST}/',
-              f'https://{HOST}/blog',
-              f'https://{HOST}/blog/topics',
-              f'https://{HOST}/about',
-              f'https://{HOST}/tools',
-              f'https://{HOST}/notes',
-              f'https://{HOST}/privacy',
-              f'https://{HOST}/sitemap.xml',
-              f'https://{HOST}/llms.txt',
-              f'https://{HOST}/opensearch.xml',
-              f'https://{HOST}/blog/feed.xml',
-              f'https://{HOST}/blog/atom.xml',
-              f'https://{HOST}/blog/feed.json',
-              f'https://{HOST}/assets/search-index.json',
-              f'https://{HOST}/en',
-              f'https://{HOST}/en/blog',
-              f'https://{HOST}/en/blog/topics',
-              f'https://{HOST}/en/about',
-              f'https://{HOST}/en/tools',
-              f'https://{HOST}/en/notes',
-              f'https://{HOST}/en/privacy',
-          ]
-          for s in published:
-              urls.append(f'https://{HOST}/blog/{s}')
-              if s not in en_stubs:
-                  urls.append(f'https://{HOST}/en/blog/{s}')
-
-          payload = json.dumps({
-              'host': HOST,
-              'key': KEY,
-              'keyLocation': f'https://{HOST}/{KEY}.txt',
-              'urlList': urls,
-          }).encode('utf-8')
-          req = urllib.request.Request(
-              'https://api.indexnow.org/IndexNow',
-              data=payload,
-              headers={'Content-Type': 'application/json'},
-              method='POST',
-          )
-          try:
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  print(f'IndexNow HTTP {r.status} — {len(urls)} URLs sent')
-          except Exception as e:
-              print(f'::warning::IndexNow ping failed: {e}')
-          PY
+      - name: Ping IndexNow with the changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python _submit_indexnow.py --before "$BEFORE" --wait 2400
 
   live-indexability:
     name: Live indexability audit

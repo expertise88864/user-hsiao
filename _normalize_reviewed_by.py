@@ -1,7 +1,8 @@
 """
 Upgrade MedicalWebPage `reviewedBy` from a bare @id reference to a full
-Person/Physician object with inline credentials, and couple `lastReviewed`
-to the article's modified date.
+Person/Physician object with inline credentials, and set `lastReviewed` to the
+date declared in _review_dates.json. Only _record_review.py writes that file:
+an edit is not a medical review (D-35).
 
 Why: Google's YMYL / E-E-A-T evaluation rewards a clear "reviewed by a
 credentialed clinician" signal ON the article page itself. A bare
@@ -19,6 +20,7 @@ article pages only; _gen_en_pages.py mirrors the result into /en/.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -42,16 +44,15 @@ NEW_REVIEWED_BY = (
 )
 
 
-def modified_date(text: str) -> str | None:
-    """Article's modified date (YYYY-MM-DD) from the OG article:modified_time."""
-    m = re.search(
-        r'<meta\s+property="article:modified_time"\s+content="(\d{4}-\d{2}-\d{2})',
-        text,
-    )
+def review_date(slug: str, text: str, ledger: dict) -> str | None:
+    """The declared review date; an article not in the ledger yet keeps its published date."""
+    if slug in ledger:
+        return ledger[slug]["date"]
+    m = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', text)
     return m.group(1) if m else None
 
 
-def normalize(text: str) -> tuple[str, bool]:
+def normalize(text: str, reviewed: str | None) -> tuple[str, bool]:
     changed = False
 
     # 1) Upgrade reviewedBy (only the bare-@id form; skip already-upgraded).
@@ -59,13 +60,12 @@ def normalize(text: str) -> tuple[str, bool]:
         text = text.replace(OLD_REVIEWED_BY, NEW_REVIEWED_BY)
         changed = True
 
-    # 2) Couple lastReviewed to the article's modified date (freshness signal).
+    # 2) lastReviewed is the declared review date, never the modified date.
     #    lastReviewed appears only inside the MedicalWebPage block.
-    md = modified_date(text)
-    if md:
+    if reviewed:
         new_text, n = re.subn(
             r'"lastReviewed"\s*:\s*"\d{4}-\d{2}-\d{2}"',
-            f'"lastReviewed":"{md}"',
+            f'"lastReviewed":"{reviewed}"',
             text,
             count=1,
         )
@@ -77,6 +77,7 @@ def normalize(text: str) -> tuple[str, bool]:
 
 
 def main() -> int:
+    ledger = json.loads((ROOT / '_review_dates.json').read_text(encoding='utf-8'))
     n = 0
     for p in sorted((ROOT / 'blog').glob('*.html')):
         if p.name == 'index.html':
@@ -84,7 +85,7 @@ def main() -> int:
         c = p.read_text(encoding='utf-8')
         if 'MedicalWebPage' not in c:
             continue
-        new_c, changed = normalize(c)
+        new_c, changed = normalize(c, review_date(p.stem, c, ledger))
         if changed:
             p.write_text(new_c, encoding='utf-8')
             n += 1

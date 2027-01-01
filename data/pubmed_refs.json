@@ -1,0 +1,1555 @@
+{
+ "refs": {
+  "1333580": {
+   "author": "Shields",
+   "years": [
+    "1992"
+   ],
+   "title": "Lack of association among typical congenital hypertrophy of the retinal pigment epithelium, adenomatous polyposis, and Gardner syndrome."
+  },
+  "1386715": {
+   "author": "Gonzalez-Fernandez",
+   "years": [
+    "1992"
+   ],
+   "title": "Expression of developmentally defined retinal phenotypes in the histogenesis of retinoblastoma."
+  },
+  "1468222": {
+   "author": "Reed",
+   "years": [
+    "1992"
+   ],
+   "title": "Clinical and pathologic findings of aphakic peripheral corneal edema: Brown-McLean syndrome."
+  },
+  "3263851": {
+   "author": "Frank",
+   "years": [
+    "1988"
+   ],
+   "title": "Paradoxic pupillary phenomena. A review of patients with pupillary constriction to darkness."
+  },
+  "7987400": {
+   "author": "Reardon",
+   "years": [
+    "1994"
+   ],
+   "title": "Mutations in the fibroblast growth factor receptor 2 gene cause Crouzon syndrome."
+  },
+  "7997879": {
+   "author": "Chang",
+   "years": [
+    "1994"
+   ],
+   "title": "Identification of herpesvirus-like DNA sequences in AIDS-associated Kaposi's sarcoma."
+  },
+  "8257665": {
+   "author": "Dacey",
+   "years": [
+    "1993"
+   ],
+   "title": "Morphology of a small-field bistratified ganglion cell type in the macaque and human retina."
+  },
+  "8909221": {
+   "author": "Ciulla",
+   "years": [
+    "1996"
+   ],
+   "title": "Postvitrectomy positioning complicated by ulnar nerve palsy."
+  },
+  "11217922": {
+   "author": "Karavellas",
+   "years": [
+    "2001"
+   ],
+   "title": "Immune recovery vitritis and uveitis in AIDS: clinical predictors, sequelae, and treatment outcomes."
+  },
+  "11336942": {
+   "author": "Read",
+   "years": [
+    "2001"
+   ],
+   "title": "Revised diagnostic criteria for Vogt-Koyanagi-Harada disease: report of an international committee on nomenclature."
+  },
+  "11641636": {
+   "author": "Enyedi",
+   "years": [
+    "2001"
+   ],
+   "title": "Safety and efficacy of brimonidine in children with glaucoma."
+  },
+  "11772787": {
+   "author": "Weintraub",
+   "years": [
+    "2002"
+   ],
+   "title": "Smoking cessation and risk of cataract extraction among US women and men."
+  },
+  "11835433": {
+   "author": "Defazio",
+   "years": [
+    "2002"
+   ],
+   "title": "Epidemiology of primary blepharospasm."
+  },
+  "12476094": {
+   "author": "Demirci",
+   "years": [
+    "2002"
+   ],
+   "title": "Ring melanoma of the ciliary body: report on twenty-three patients."
+  },
+  "12556394": {
+   "author": "Artes",
+   "years": [
+    "2003"
+   ],
+   "title": "Effects of blur and repeated testing on sensitivity estimates with frequency doubling perimetry."
+  },
+  "12567110": {
+   "author": "Martin",
+   "years": [
+    "2003"
+   ],
+   "title": "Concordance of high-pass resolution perimetry and frequency-doubling technology perimetry results in glaucoma: no support for selective ganglion cell damage."
+  },
+  "12695246": {
+   "author": "Yuen",
+   "years": [
+    "2003"
+   ],
+   "title": "Idiopathic orbital inflammation: distribution, clinical features, and treatment outcome."
+  },
+  "12939339": {
+   "author": "Anderson",
+   "years": [
+    "2003"
+   ],
+   "title": "Frequency-doubling technology perimetry and optical defocus."
+  },
+  "14736779": {
+   "author": "Ben Simon",
+   "years": [
+    "2004"
+   ],
+   "title": "Pingelapese achromatopsia: correlation between paradoxical pupillary response and clinical features."
+  },
+  "15126151": {
+   "author": "Medeiros",
+   "years": [
+    "2004"
+   ],
+   "title": "Frequency doubling technology perimetry abnormalities as predictors of glaucomatous visual field loss."
+  },
+  "15571742": {
+   "author": "Dubbelman",
+   "years": [
+    "2005"
+   ],
+   "title": "Change in shape of the aging human crystalline lens with accommodation."
+  },
+  "15763201": {
+   "author": "Traboulsi",
+   "years": [
+    "2005"
+   ],
+   "title": "Ocular manifestations of familial adenomatous polyposis (Gardner syndrome)."
+  },
+  "16086964": {
+   "author": "Lam",
+   "years": [
+    "2005"
+   ],
+   "title": "Measurement of scleral thickness in uveal effusion syndrome."
+  },
+  "16329055": {
+   "author": "Obuchowska",
+   "years": [
+    "2005"
+   ],
+   "title": "Risk factors of massive suprachoroidal hemorrhage during extracapsular cataract extraction surgery."
+  },
+  "16516785": {
+   "author": "Stonecipher",
+   "years": [
+    "2006"
+   ],
+   "title": "Transient light sensitivity after femtosecond laser flap creation: clinical findings and management."
+  },
+  "16581429": {
+   "author": "Kempen",
+   "years": [
+    "2006"
+   ],
+   "title": "Risk of immune recovery uveitis in patients with AIDS and cytomegalovirus retinitis."
+  },
+  "17051752": {
+   "author": "Liu",
+   "years": [
+    "2006"
+   ],
+   "title": "Preseptal and orbital cellulitis: a 10-year review of hospitalized patients."
+  },
+  "17137986": {
+   "author": "Mu\u00f1oz",
+   "years": [
+    "2006"
+   ],
+   "title": "Transient light-sensitivity syndrome after laser in situ keratomileusis with the femtosecond laser Incidence and prevention."
+  },
+  "18078852": {
+   "author": "Bengtsson",
+   "years": [
+    "2008"
+   ],
+   "title": "A visual field index for calculation of glaucoma rate of progression."
+  },
+  "18255045": {
+   "author": "Chee",
+   "years": [
+    "2008"
+   ],
+   "title": "Clinical features of cytomegalovirus anterior uveitis in immunocompetent patients."
+  },
+  "18460537": {
+   "author": "Chang",
+   "years": [
+    "2008"
+   ],
+   "title": "Use of ocular hypotensive prostaglandin analogues in patients with uveitis: does their use increase anterior uveitis and cystoid macular oedema?"
+  },
+  "18547279": {
+   "author": "Wiemer",
+   "years": [
+    "2009",
+    "2008"
+   ],
+   "title": "Measuring the refractive properties of the diabetic eye during blurred vision and hyperglycaemia using aberrometry and Scheimpflug imaging."
+  },
+  "18676625": {
+   "author": "Hermans",
+   "years": [
+    "2009",
+    "2008"
+   ],
+   "title": "Constant volume of the human lens and decrease in surface area of the capsular bag during accommodation: an MRI and Scheimpflug study."
+  },
+  "19062739": {
+   "author": "You",
+   "years": [
+    "2008"
+   ],
+   "title": "[Protein expression of p53, bcl-2, and bax in adenoid cystic carcinoma of lacrimal gland]."
+  },
+  "19218995": {
+   "author": "Hsu",
+   "years": [
+    "2009"
+   ],
+   "title": "Accuracy of corneal flap thickness achieved by two different age MK-2000 microkeratomes."
+  },
+  "19969212": {
+   "author": "Coskunseven",
+   "years": [
+    "2009"
+   ],
+   "title": "Effect of treatment sequence in combined intrastromal corneal rings and corneal collagen crosslinking for keratoconus."
+  },
+  "20167359": {
+   "author": "Sattar",
+   "years": [
+    "2010"
+   ],
+   "title": "Statins and risk of incident diabetes: a collaborative meta-analysis of randomised statin trials."
+  },
+  "20301747": {
+   "author": "Adam",
+   "years": [
+    "1993"
+   ],
+   "title": "VCAN-Related Vitreoretinopathy."
+  },
+  "20457949": {
+   "author": "Infant Aphakia Treatment Study",
+   "years": [
+    "2010"
+   ],
+   "title": "A randomized clinical trial comparing contact lens with intraocular lens correction of monocular aphakia during infancy: grating acuity and adverse events at age 1 year."
+  },
+  "21323540": {
+   "author": "Mintz-Hittner",
+   "years": [
+    "2011"
+   ],
+   "title": "Efficacy of intravitreal bevacizumab for stage 3+ retinopathy of prematurity."
+  },
+  "21333872": {
+   "author": "Shemesh",
+   "years": [
+    "2011"
+   ],
+   "title": "Effect of brimonidine tartrate 0.10% ophthalmic solution on pupil diameter."
+  },
+  "21757964": {
+   "author": "Razeghinejad",
+   "years": [
+    "2012",
+    "2011"
+   ],
+   "title": "Steroid-induced iatrogenic glaucoma."
+  },
+  "21768192": {
+   "author": "Perry",
+   "years": [
+    "2011"
+   ],
+   "title": "Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage: prospective cohort study."
+  },
+  "21775731": {
+   "author": "Defazio",
+   "years": [
+    "2011"
+   ],
+   "title": "Environmental risk factors and clinical phenotype in familial and sporadic primary blepharospasm."
+  },
+  "22003887": {
+   "author": "Tham",
+   "years": [
+    "2012",
+    "2011"
+   ],
+   "title": "Clinical spectrum of microsporidial keratoconjunctivitis."
+  },
+  "22371414": {
+   "author": "Jain",
+   "years": [
+    "2012"
+   ],
+   "title": "Fingolimod-associated macular edema: incidence, detection, and management."
+  },
+  "22521086": {
+   "author": "Onken",
+   "years": [
+    "2012"
+   ],
+   "title": "Collaborative Ocular Oncology Group report number 1: prospective validation of a multi-gene prognostic assay in uveal melanoma."
+  },
+  "22591294": {
+   "author": "Ray",
+   "years": [
+    "2012"
+   ],
+   "title": "Azithromycin and the risk of cardiovascular death."
+  },
+  "22892151": {
+   "author": "Murakami",
+   "years": [
+    "2012"
+   ],
+   "title": "Prospective, randomized comparison of self-reported postoperative dry eye and visual fluctuation in LASIK and photorefractive keratectomy."
+  },
+  "23221883": {
+   "author": "Rabinowitz",
+   "years": [
+    "2013"
+   ],
+   "title": "INTACS for keratoconus and ectasia after LASIK."
+  },
+  "23611357": {
+   "author": "Mulay",
+   "years": [
+    "2013"
+   ],
+   "title": "Adenoid cystic carcinoma of the lacrimal gland: role of nuclear survivin (BIRC5) as a prognostic marker."
+  },
+  "23876870": {
+   "author": "Higueras-Esteban",
+   "years": [
+    "2013"
+   ],
+   "title": "Intraocular pressure after implantation of the Visian Implantable Collamer Lens With CentraFLOW without iridotomy."
+  },
+  "23949883": {
+   "author": "Wiese",
+   "years": [
+    "2014"
+   ],
+   "title": "[Trabeculectomy in uveitis associated with juvenile idiopathic arthritis: long-term results in pediatric secondary glaucoma]."
+  },
+  "23966248": {
+   "author": "Friedman",
+   "years": [
+    "2013"
+   ],
+   "title": "Revised diagnostic criteria for the pseudotumor cerebri syndrome in adults and children."
+  },
+  "23966994": {
+   "author": "Yadav",
+   "years": [
+    "2013"
+   ],
+   "title": "Peripherally induced tregs - role in immune homeostasis and autoimmunity."
+  },
+  "24140117": {
+   "author": "Pascual",
+   "years": [
+    "2014",
+    "2013"
+   ],
+   "title": "Risk factors for amblyopia in the vision in preschoolers study."
+  },
+  "24386246": {
+   "author": "Wang",
+   "years": [
+    "2013"
+   ],
+   "title": "Fornix-based versus limbus-based conjunctival flap in trabeculectomy: a quantitative evaluation of the evidence."
+  },
+  "24793439": {
+   "author": "Maki",
+   "years": [
+    "2014"
+   ],
+   "title": "An assessment by the Statin Diabetes Safety Task Force: 2014 update."
+  },
+  "24990792": {
+   "author": "Uechi",
+   "years": [
+    "2014"
+   ],
+   "title": "Proteomic View of Basement Membranes from Human Retinal Blood Vessels, Inner Limiting Membranes, and Lens Capsules."
+  },
+  "25185255": {
+   "author": "Khoramnia",
+   "years": [
+    "2015",
+    "2014"
+   ],
+   "title": "Intrastromal femtosecond laser surgical compensation of presbyopia with six intrastromal ring cuts: 3-year results."
+  },
+  "25275721": {
+   "author": "Melles",
+   "years": [
+    "2014"
+   ],
+   "title": "The risk of toxic retinopathy in patients on long-term hydroxychloroquine therapy."
+  },
+  "25424300": {
+   "author": "Mehta",
+   "years": [
+    "2015",
+    "2014"
+   ],
+   "title": "The effect of varying glucose levels on the ex vivo crystalline lens: implications for hyperglycaemia-induced refractive changes."
+  },
+  "25473265": {
+   "author": "Shimizu",
+   "years": [
+    "2014"
+   ],
+   "title": "Characteristics of uveitic glaucoma and evaluation of its surgical treatment."
+  },
+  "25741868": {
+   "author": "Richards",
+   "years": [
+    "2015"
+   ],
+   "title": "Standards and guidelines for the interpretation of sequence variants: a joint consensus recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology."
+  },
+  "25827538": {
+   "author": "Kaliki",
+   "years": [
+    "2015"
+   ],
+   "title": "Uveal melanoma: estimating prognosis."
+  },
+  "26021756": {
+   "author": "Schankin",
+   "years": [
+    "2015"
+   ],
+   "title": "Visual snow--persistent positive visual phenomenon distinct from migraine aura."
+  },
+  "26092914": {
+   "author": "Wingerchuk",
+   "years": [
+    "2015"
+   ],
+   "title": "International consensus diagnostic criteria for neuromyelitis optica spectrum disorders."
+  },
+  "26123091": {
+   "author": "Kim",
+   "years": [
+    "2015"
+   ],
+   "title": "Topical Nonsteroidal Anti-inflammatory Drugs and Cataract Surgery: A Report by the American Academy of Ophthalmology."
+  },
+  "26210866": {
+   "author": "Chan",
+   "years": [
+    "2015"
+   ],
+   "title": "Terrien Marginal Degeneration: Clinical Characteristics and Outcomes."
+  },
+  "26421707": {
+   "author": "Vianna",
+   "years": [
+    "2015"
+   ],
+   "title": "Importance of Normal Aging in Estimating the Rate of Glaucomatous Neuroretinal Rim and Retinal Nerve Fiber Layer Loss."
+  },
+  "26590800": {
+   "author": "Hale",
+   "years": [
+    "2016",
+    "2015"
+   ],
+   "title": "Atypical phenotypes associated with pathogenic CHD7 variants and a proposal for broadening CHARGE syndrome clinical diagnostic criteria."
+  },
+  "26867004": {
+   "author": "Clearfield",
+   "years": [
+    "2016"
+   ],
+   "title": "Conjunctival autograft for pterygium."
+  },
+  "26992838": {
+   "author": "Marmor",
+   "years": [
+    "2016"
+   ],
+   "title": "Recommendations on Screening for Chloroquine and Hydroxychloroquine Retinopathy (2016 Revision)."
+  },
+  "27028366": {
+   "author": "Fernandes",
+   "years": [
+    "2016"
+   ],
+   "title": "Apert and Crouzon syndromes-Cognitive development, brain abnormalities, and molecular aspects."
+  },
+  "27070233": {
+   "author": "Zhang",
+   "years": [
+    "2016"
+   ],
+   "title": "Clinical Outcomes of SMILE and FS-LASIK Used to Treat Myopia: A Meta-analysis."
+  },
+  "27346848": {
+   "author": "Weng",
+   "years": [
+    "2016"
+   ],
+   "title": "Risk of Band Keratopathy in Patients with End-Stage Renal Disease."
+  },
+  "27801522": {
+   "author": "Lim",
+   "years": [
+    "2016"
+   ],
+   "title": "Prophylactic non-steroidal anti-inflammatory drugs for the prevention of macular oedema after cataract surgery."
+  },
+  "27992482": {
+   "author": "Shen",
+   "years": [
+    "2016"
+   ],
+   "title": "Dry Eye after Small Incision Lenticule Extraction (SMILE) versus Femtosecond Laser-Assisted in Situ Keratomileusis (FS-LASIK) for Myopia: A Meta-Analysis."
+  },
+  "28165827": {
+   "author": "Jarr\u00edn",
+   "years": [
+    "2017"
+   ],
+   "title": "Clinical Characteristics, Treatment, and Outcome of Trochleitis."
+  },
+  "28320745": {
+   "author": "Yu",
+   "years": [
+    "2017"
+   ],
+   "title": "Statin Use and the Risk of Cataracts: A Systematic Review and Meta-Analysis."
+  },
+  "28424534": {
+   "author": "Karabela",
+   "years": [
+    "2017"
+   ],
+   "title": "Corneal flap thickness with the Moria M2 single-use head 90 microkeratome in 72 consecutive LASIK procedures."
+  },
+  "29133356": {
+   "author": "Whelton",
+   "years": [
+    "2018",
+    "2017"
+   ],
+   "title": "2017 ACC/AHA/AAPA/ABC/ACPM/AGS/APhA/ASH/ASPC/NMA/PCNA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults: A Report of the American College of Cardiology/American Heart Association Task Force on Clinical Practice Guidelines."
+  },
+  "29290016": {
+   "author": "Moramarco",
+   "years": [
+    "2018",
+    "2017"
+   ],
+   "title": "Near-infrared imaging: an in vivo, non-invasive diagnostic tool in neurofibromatosis type 1."
+  },
+  "29422794": {
+   "author": "Park",
+   "years": [
+    "2018"
+   ],
+   "title": "Asian Organization for Crohn's and Colitis and Asia Pacific Association of Gastroenterology consensus on tuberculosis infection in patients with inflammatory bowel disease receiving anti-tumor necrosis factor treatment. Part 2: management."
+  },
+  "29846947": {
+   "author": "Wolf",
+   "years": [
+    "2018"
+   ],
+   "title": "Colorectal cancer screening for average-risk adults: 2018 guideline update from the American Cancer Society."
+  },
+  "29903905": {
+   "author": "Mollan",
+   "years": [
+    "2018"
+   ],
+   "title": "Idiopathic intracranial hypertension: consensus guidelines on management."
+  },
+  "30000225": {
+   "author": "",
+   "years": [
+    "2006"
+   ],
+   "title": "Timolol."
+  },
+  "30000424": {
+   "author": "",
+   "years": [
+    "2006"
+   ],
+   "title": "Acetazolamide."
+  },
+  "30000735": {
+   "author": "",
+   "years": [
+    "2006"
+   ],
+   "title": "Latanoprost."
+  },
+  "30000738": {
+   "author": "",
+   "years": [
+    "2006"
+   ],
+   "title": "Brimonidine."
+  },
+  "30000960": {
+   "author": "",
+   "years": [
+    "2006"
+   ],
+   "title": "Dorzolamide."
+  },
+  "30269924": {
+   "author": "Thorne",
+   "years": [
+    "2019",
+    "2018"
+   ],
+   "title": "Periocular Triamcinolone vs. Intravitreal Triamcinolone vs. Intravitreal Dexamethasone Implant for the Treatment of Uveitic Macular Edema: The PeriOcular vs. INTravitreal corticosteroids for uveitic macular edema (POINT) Trial."
+  },
+  "30422500": {
+   "author": "Patel",
+   "years": [
+    "2025"
+   ],
+   "title": "Tamoxifen."
+  },
+  "30478242": {
+   "author": "Fierson",
+   "years": [
+    "2018"
+   ],
+   "title": "Screening Examination of Premature Infants for Retinopathy of Prematurity."
+  },
+  "30597753": {
+   "author": "Alves",
+   "years": [
+    "2019",
+    "2018"
+   ],
+   "title": "Statins and risk of cataracts: A systematic review and meta-analysis of observational studies."
+  },
+  "31021511": {
+   "author": "Angeles-Han",
+   "years": [
+    "2019"
+   ],
+   "title": "2019 American College of Rheumatology/Arthritis Foundation Guideline for the Screening, Monitoring, and Treatment of Juvenile Idiopathic Arthritis-Associated Uveitis."
+  },
+  "31021540": {
+   "author": "Angeles-Han",
+   "years": [
+    "2019"
+   ],
+   "title": "2019 American College of Rheumatology/Arthritis Foundation Guideline for the Screening, Monitoring, and Treatment of Juvenile Idiopathic Arthritis-Associated Uveitis."
+  },
+  "31050279": {
+   "author": "Pittock",
+   "years": [
+    "2019"
+   ],
+   "title": "Eculizumab in Aquaporin-4-Positive Neuromyelitis Optica Spectrum Disorder."
+  },
+  "31385915": {
+   "author": "Varikuti",
+   "years": [
+    "2019"
+   ],
+   "title": "Outcomes of Micropulse Transscleral Cyclophotocoagulation in Eyes With Good Central Vision."
+  },
+  "31429895": {
+   "author": "Duncan",
+   "years": [
+    "2019"
+   ],
+   "title": "Association of Smoking Cessation With Subsequent Risk of Cardiovascular Disease."
+  },
+  "31495497": {
+   "author": "Cree",
+   "years": [
+    "2019"
+   ],
+   "title": "Inebilizumab for the treatment of neuromyelitis optica spectrum disorder (N-MOmentum): a double-blind, randomised placebo-controlled phase 2/3 trial."
+  },
+  "31522845": {
+   "author": "Stahl",
+   "years": [
+    "2019"
+   ],
+   "title": "Ranibizumab versus laser therapy for the treatment of very low birthweight infants with retinopathy of prematurity (RAINBOW): an open-label randomised controlled trial."
+  },
+  "31605316": {
+   "author": "Sakellaris",
+   "years": [
+    "2019"
+   ],
+   "title": "Intracorneal Ring Segment Implantation in the Management of Keratoconus: An Evidence-Based Approach."
+  },
+  "31822960": {
+   "author": "Kapoor",
+   "years": [
+    "2020",
+    "2019"
+   ],
+   "title": "Vision Loss Associated with Hyaluronic Acid Fillers: A Systematic Review of Literature."
+  },
+  "31941797": {
+   "author": "Puledda",
+   "years": [
+    "2020"
+   ],
+   "title": "Visual snow syndrome: A clinical and phenotypical description of 1,100 cases."
+  },
+  "31971679": {
+   "author": "Douglas",
+   "years": [
+    "2020"
+   ],
+   "title": "Teprotumumab for the Treatment of Active Thyroid Eye Disease."
+  },
+  "31973595": {
+   "author": "Muto",
+   "years": [
+    "2021",
+    "2020"
+   ],
+   "title": "Chronological changes of the anterior chamber structure, axial length, and refraction in patients with Vogt-Koyanagi-Harada disease."
+  },
+  "32050225": {
+   "author": "Darcy",
+   "years": [
+    "2020"
+   ],
+   "title": "Assessment of the accuracy of new and updated intraocular lens power calculation formulas in 10\u2009930 eyes from the UK National Health Service."
+  },
+  "32053584": {
+   "author": "Sterling",
+   "years": [
+    "2020"
+   ],
+   "title": "Guidelines for the Treatment of Latent Tuberculosis Infection: Recommendations from the National Tuberculosis Controllers Association and CDC, 2020."
+  },
+  "32122162": {
+   "author": "Chronopoulos",
+   "years": [
+    "2021",
+    "2020"
+   ],
+   "title": "The significance of pigment epithelial detachment in central serous chorioretinopathy."
+  },
+  "32309178": {
+   "author": "Szkudlarek-Wodzi\u0144ska",
+   "years": [
+    "2020"
+   ],
+   "title": "Flicker defined form and RareBit measurements lack in specificity of visual pathways."
+  },
+  "32358156": {
+   "author": "Turk",
+   "years": [
+    "2021",
+    "2020"
+   ],
+   "title": "Ocular Manifestations in Rheumatoid Arthritis, Connective Tissue Disease, and Vasculitis: A Systematic Review and Metaanalysis."
+  },
+  "32518394": {
+   "author": "Tuncer",
+   "years": [
+    "2021",
+    "2020"
+   ],
+   "title": "Effect of brimonidine tartrate 0.15% on scotopic pupil size and upper eyelid position: controlled trial."
+  },
+  "32545329": {
+   "author": "Hong",
+   "years": [
+    "2020"
+   ],
+   "title": "Bilateral Fundus Excyclotorsion in Unilateral Superior Oblique Palsy Confirmed by MR Imaging."
+  },
+  "32672674": {
+   "author": "Thompson",
+   "years": [
+    "2019"
+   ],
+   "title": "Performance of the Rule of 5 for Detecting Glaucoma Progression between Visits with\u00a0OCT."
+  },
+  "32723699": {
+   "author": "Thompson",
+   "years": [
+    "2020"
+   ],
+   "title": "Comparing the Rule of 5 to Trend-based Analysis for Detecting Glaucoma Progression on OCT."
+  },
+  "32809664": {
+   "author": "Hashmi",
+   "years": [
+    "2026"
+   ],
+   "title": "Mucopolysaccharidosis Type II."
+  },
+  "32811185": {
+   "author": "Yuan",
+   "years": [
+    "2022",
+    "2020"
+   ],
+   "title": "Bilateral acute angle closure glaucoma as an initial presentation of Vogt-Koyanagi-Harada syndrome: A clinical case report."
+  },
+  "32930780": {
+   "author": "Patel",
+   "years": [
+    "2020"
+   ],
+   "title": "Comparison of Cardiac Events Associated With Azithromycin vs Amoxicillin."
+  },
+  "32950508": {
+   "author": "Nguyen",
+   "years": [
+    "2021",
+    "2020"
+   ],
+   "title": "Vitreous Structure and Visual Function in Myopic Vitreopathy Causing Vision-Degrading Myodesopsia."
+  },
+  "33144515": {
+   "author": "Narayanaswami",
+   "years": [
+    "2021",
+    "2020"
+   ],
+   "title": "International Consensus Guidance for Management of Myasthenia Gravis: 2020 Update."
+  },
+  "33394964": {
+   "author": "Sun",
+   "years": [
+    "2021"
+   ],
+   "title": "WITH OR WITHOUT INTERNAL LIMITING MEMBRANE PEELING FOR IDIOPATHIC EPIRETINAL MEMBRANE: A Meta-Analysis of Randomized Controlled Trials."
+  },
+  "33511086": {
+   "author": "Neumann",
+   "years": [
+    "2020"
+   ],
+   "title": "Targeting TSH and IGF-1 Receptors to Treat Thyroid Eye Disease."
+  },
+  "33520123": {
+   "author": "Karjou",
+   "years": [
+    "2021"
+   ],
+   "title": "Secondary Piggyback Intraocular Lens for Management of Residual Ametropia after Cataract Surgery."
+  },
+  "33764379": {
+   "author": "Chen",
+   "years": [
+    "2021"
+   ],
+   "title": "MOG-IgG Among Participants in the Pediatric Optic Neuritis Prospective Outcomes Study."
+  },
+  "33845011": {
+   "author": "Standardization of Uveitis Nomenclature (SUN) Working",
+   "years": [
+    "2021"
+   ],
+   "title": "Classification Criteria for Punctate Inner Choroiditis."
+  },
+  "33845018": {
+   "author": "Standardization of Uveitis Nomenclature (SUN) Working",
+   "years": [
+    "2021"
+   ],
+   "title": "Classification Criteria for Vogt-Koyanagi-Harada Disease."
+  },
+  "33845019": {
+   "author": "Standardization of Uveitis Nomenclature (SUN) Working",
+   "years": [
+    "2021"
+   ],
+   "title": "Classification Criteria for Cytomegalovirus Anterior Uveitis."
+  },
+  "33933437": {
+   "author": "Adaniya",
+   "years": [
+    "2022",
+    "2021"
+   ],
+   "title": "Serous retinal detachment as a sign of leukemic choroidopathy: A systematic review."
+  },
+  "33989597": {
+   "author": "Far",
+   "years": [
+    "2021"
+   ],
+   "title": "Effects of Internal Limiting Membrane Peel for Idiopathic Epiretinal Membrane Surgery: A Systematic Review of Randomized Controlled Trials."
+  },
+  "34012067": {
+   "author": "Legius",
+   "years": [
+    "2021"
+   ],
+   "title": "Revised diagnostic criteria for neurofibromatosis type 1 and Legius syndrome: an international consensus recommendation."
+  },
+  "34107053": {
+   "author": "Onghanseng",
+   "years": [
+    "2021"
+   ],
+   "title": "Oral antibiotics for chronic blepharitis."
+  },
+  "34146007": {
+   "author": "Sahay",
+   "years": [
+    "2021"
+   ],
+   "title": "Complications of laser-assisted in situ keratomileusis."
+  },
+  "34247850": {
+   "author": "Chiang",
+   "years": [
+    "2021"
+   ],
+   "title": "International Classification of Retinopathy of Prematurity, Third Edition."
+  },
+  "34263134": {
+   "author": "Kumari",
+   "years": [
+    "2021"
+   ],
+   "title": "Management of glaucoma in pregnancy - balancing safety with efficacy."
+  },
+  "34292926": {
+   "author": "Workowski",
+   "years": [
+    "2021"
+   ],
+   "title": "Sexually Transmitted Infections Treatment Guidelines, 2021."
+  },
+  "34297684": {
+   "author": "Bartalena",
+   "years": [
+    "2021"
+   ],
+   "title": "The 2021 European Group on Graves' orbitopathy (EUGOGO) clinical practice guidelines for the medical management of Graves' orbitopathy."
+  },
+  "34305927": {
+   "author": "Michailidou",
+   "years": [
+    "2021"
+   ],
+   "title": "Allergic Aspects of IgG4-Related Disease: Implications for Pathogenesis and Therapy."
+  },
+  "34529360": {
+   "author": "Wang",
+   "years": [
+    "2021"
+   ],
+   "title": "Epidemiological characteristics of diabetic kidney disease in Taiwan."
+  },
+  "34671609": {
+   "author": "Liu",
+   "years": [
+    "2021"
+   ],
+   "title": "Risk Factors for Non-arteritic Anterior Ischemic Optic Neuropathy: A Large Scale Meta-Analysis."
+  },
+  "34675001": {
+   "author": "",
+   "years": [
+    "2021"
+   ],
+   "title": "European Glaucoma Society Terminology and Guidelines for Glaucoma, 5th Edition."
+  },
+  "34711264": {
+   "author": "Mu\u00f1oz-Ortiz",
+   "years": [
+    "2021"
+   ],
+   "title": "Ocular adverse events from pharmacological treatment in patients with multiple sclerosis-A systematic review of the literature."
+  },
+  "34894946": {
+   "author": "Chen",
+   "years": [
+    "2022",
+    "2021"
+   ],
+   "title": "Long-term Comparison of Vault and Complications of Implantable Collamer Lens with and without a Central Hole for High Myopia Correction: 5 Years."
+  },
+  "34986892": {
+   "author": "Yu",
+   "years": [
+    "2022"
+   ],
+   "title": "The risk of malignancy in patients with IgG4-related disease: a systematic review and meta-analysis."
+  },
+  "35066152": {
+   "author": "Arnold",
+   "years": [
+    "2022"
+   ],
+   "title": "AAPOS uniform guidelines for instrument-based pediatric vision screen validation 2021."
+  },
+  "35364222": {
+   "author": "Pineles",
+   "years": [
+    "2022"
+   ],
+   "title": "The Pediatric Optic Neuritis Prospective Outcomes Study: Two-Year Results."
+  },
+  "35647958": {
+   "author": "Parchand",
+   "years": [
+    "2022"
+   ],
+   "title": "Sympathetic ophthalmia: A comprehensive update."
+  },
+  "35659618": {
+   "author": "Khan",
+   "years": [
+    "2022"
+   ],
+   "title": "Phenotypes and genotypes underlying paradoxical pupillary reaction in children."
+  },
+  "36047788": {
+   "author": "Clare",
+   "years": [
+    "2022"
+   ],
+   "title": "Amniotic membrane transplantation for acute ocular burns."
+  },
+  "36458735": {
+   "author": "Leinonen",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "A Nordic screening guideline for juvenile idiopathic arthritis-related uveitis."
+  },
+  "36469201": {
+   "author": "Bi",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "Dynamic nomogram for predicting generalized conversion in adult-onset ocular myasthenia gravis."
+  },
+  "36526450": {
+   "author": "Cruz",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "Amblyopia Preferred Practice Pattern."
+  },
+  "36534610": {
+   "author": "Williams",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "Novel DCN Mutation in Armenian Family With Congenital Stromal Corneal Dystrophy."
+  },
+  "36592780": {
+   "author": "Sripawadkul",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "Long term study of topical interferon \u03b1-2b eye drops as primary treatment of ocular surface squamous neoplasia."
+  },
+  "36726315": {
+   "author": "Tian",
+   "years": [
+    "2023"
+   ],
+   "title": "Clinical outcomes and higher order aberrations of wavefront-guided LASIK versus SMILE for correction of myopia: A systemic review and meta-analysis."
+  },
+  "36754986": {
+   "author": "Monroy",
+   "years": [
+    "2023"
+   ],
+   "title": "Medical treatment for ocular surface squamous neoplasia."
+  },
+  "36835965": {
+   "author": "Chiang",
+   "years": [
+    "2023"
+   ],
+   "title": "Electrophysiological Evaluation of Macular Dystrophies."
+  },
+  "37410098": {
+   "author": "Hamada",
+   "years": [
+    "2023"
+   ],
+   "title": "Noncancer Effects of Ionizing Radiation Exposure on the Eye, the Circulatory System and beyond: Developments made since the 2011 ICRP Statement on Tissue Reactions."
+  },
+  "37593770": {
+   "author": "Singh",
+   "years": [
+    "2023"
+   ],
+   "title": "Blue-light filtering spectacle lenses for visual performance, sleep, and macular health in adults."
+  },
+  "37671417": {
+   "author": "Kaufman",
+   "years": [
+    "2024",
+    "2023"
+   ],
+   "title": "Pregnancy outcomes in the medical management of glaucoma: An international multicenter descriptive survey."
+  },
+  "37696275": {
+   "author": "Khanani",
+   "years": [
+    "2023"
+   ],
+   "title": "Efficacy and safety of avacincaptad pegol in patients with geographic atrophy (GATHER2): 12-month results from a randomised, double-masked, phase 3 trial."
+  },
+  "37716436": {
+   "author": "Lambert",
+   "years": [
+    "2023"
+   ],
+   "title": "What we have learned from the Infant Aphakia Treatment Study: The 49th Annual Frank D. Costenbader Lecture."
+  },
+  "37865470": {
+   "author": "Heier",
+   "years": [
+    "2023"
+   ],
+   "title": "Pegcetacoplan for the treatment of geographic atrophy secondary to age-related macular degeneration (OAKS and DERBY): two multicentre, randomised, double-masked, sham-controlled, phase 3 trials."
+  },
+  "37899043": {
+   "author": "Mihalache",
+   "years": [
+    "2024",
+    "2023"
+   ],
+   "title": "Pars Plana Vitrectomy with or without Internal Limiting Membrane Peel for Epiretinal Membrane: A Systematic Review and Meta-Analysis."
+  },
+  "37909877": {
+   "author": "Wolf",
+   "years": [
+    "2024",
+    "2023"
+   ],
+   "title": "Screening for lung cancer: 2023 guideline update from the American Cancer Society."
+  },
+  "37987517": {
+   "author": "Cundy",
+   "years": [
+    "2023"
+   ],
+   "title": "Face-down positioning or posturing after macular hole surgery."
+  },
+  "38525385": {
+   "author": "Amaral",
+   "years": [
+    "2024"
+   ],
+   "title": "Corneal Collagen Crosslinking for Ectasia After Refractive Surgery: A Systematic Review and Meta-Analysis."
+  },
+  "38528633": {
+   "author": "Vega",
+   "years": [
+    "2024"
+   ],
+   "title": "Criteria for patient selection and indication for intracorneal ring segments in keratoconus."
+  },
+  "38749032": {
+   "author": "Connolly",
+   "years": [
+    "2024"
+   ],
+   "title": "Andexanet for Factor Xa Inhibitor-Associated Acute Intracerebral Hemorrhage."
+  },
+  "38782129": {
+   "author": "Cheng",
+   "years": [
+    "2024"
+   ],
+   "title": "Clinical features of ocular damage in systemic lupus erythematosus and risk factors for hydroxychloroquine-related complications."
+  },
+  "39046420": {
+   "author": "Dionson",
+   "years": [
+    "2024"
+   ],
+   "title": "Immune recovery uveitis: an ocular manifestation in HIV/AIDS receiving treatment."
+  },
+  "39313090": {
+   "author": "Altamirano",
+   "years": [
+    "2024"
+   ],
+   "title": "Characteristics, associations, and outcomes of children with posterior segment coloboma."
+  },
+  "39380047": {
+   "author": "Mao",
+   "years": [
+    "2024"
+   ],
+   "title": "The diagnosis and management of mucopolysaccharidosis type II."
+  },
+  "39542214": {
+   "author": "Chauhan",
+   "years": [
+    "2025",
+    "2024"
+   ],
+   "title": "Incidence of Uveitis Following Initiation of Prostaglandin Analogs versus Other Glaucoma Medications: A Study from the Sight Outcomes Research Collaborative Repository."
+  },
+  "39651981": {
+   "author": "American Diabetes Association Professional Practice",
+   "years": [
+    "2025"
+   ],
+   "title": "6. Glycemic Goals and Hypoglycemia: Standards of Care in Diabetes-2025."
+  },
+  "39819497": {
+   "author": "Gao",
+   "years": [
+    "2025"
+   ],
+   "title": "Intraocular lens calculation formula selection for short eyes: based on axial length and anterior chamber depth."
+  },
+  "40085312": {
+   "author": "K\u00fc\u00e7\u00fck",
+   "years": [
+    "2025"
+   ],
+   "title": "Comparison of choroidal thickness and vascularity in patients with subretinal drusenoid deposits and large drusen using swept-source optical coherence tomography."
+  },
+  "40615051": {
+   "author": "Vilares-Morgado",
+   "years": [
+    "2026",
+    "2025"
+   ],
+   "title": "Age-related changes in optical coherence tomography glaucoma-related parameters: A systematic review."
+  },
+  "40815242": {
+   "author": "Jones",
+   "years": [
+    "2025"
+   ],
+   "title": "2025 AHA/ACC/AANP/AAPA/ABC/ACCP/ACPM/AGS/AMA/ASPC/NMA/PCNA/SGIM Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults: A Report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines."
+  },
+  "40866108": {
+   "author": "Esmaeli",
+   "years": [
+    "2026"
+   ],
+   "title": "Disease-specific and overall survival for patients with lacrimal gland adenoid cystic carcinoma in recent decades."
+  },
+  "40871219": {
+   "author": "Shunmugam",
+   "years": [
+    "2025"
+   ],
+   "title": "An Update on Viral Conjunctivitis Treatment Strategies: A Narrative Literature Review."
+  },
+  "41002743": {
+   "author": "Kumari",
+   "years": [
+    "2025"
+   ],
+   "title": "A Comprehensive Review of the Epidemiology, Pathophysiology, Risk Factors, and Treatment Strategies for Retinoblastoma."
+  },
+  "41043633": {
+   "author": "Lai",
+   "years": [
+    "2026",
+    "2025"
+   ],
+   "title": "Management of Retinopathy of Prematurity in the Anti-VEGF Era: Consensus and Recommendations From the Taiwan Pediatric Retina (TPR) Group."
+  },
+  "41232611": {
+   "author": "Marmor",
+   "years": [
+    "2026",
+    "2025"
+   ],
+   "title": "Special AAO Report: Recommendations on Screening for Hydroxychloroquine Retinopathy (2025 Revision)."
+  },
+  "41403850": {
+   "author": "Karimi",
+   "years": [
+    "2025"
+   ],
+   "title": "Intraocular Lymphoma: A Review."
+  },
+  "41517464": {
+   "author": "Trojacka",
+   "years": [
+    "2025"
+   ],
+   "title": "Current Trends in Presbyopia Correction-A Comprehensive Review."
+  },
+  "41664030": {
+   "author": "Sacchi",
+   "years": [
+    "2026"
+   ],
+   "title": "Long-term outcomes after phacoemulsification and trabeculectomy in uncontrolled glaucoma and cataract in staged versus combined approaches: a single-center observational study."
+  },
+  "41664272": {
+   "author": "Soule",
+   "years": [
+    "2026"
+   ],
+   "title": "Comparison of postocclusion surge between venturi and peristaltic phacoemulsification pump type."
+  },
+  "42379135": {
+   "author": "Bernstein",
+   "years": [
+    "2026"
+   ],
+   "title": "Diversity and Feature Selectivity of Primate Retinal Ganglion Cells."
+  },
+  "10.1001/archopht.116.3.315": {
+   "author": "Meldrum",
+   "years": [
+    "1998"
+   ],
+   "title": "Neoadjuvant Intracarotid Chemotherapy for Treatment of Advanced Adenocystic Carcinoma of the Lacrimal Gland"
+  },
+  "10.1001/jamaophthalmol.2023.1548": {
+   "author": "Liu",
+   "years": [
+    "2023"
+   ],
+   "title": "Retinal Damage After Repeated Low-level Red-Light Laser Exposure"
+  },
+  "10.1002/14651858.CD004567.pub2": {
+   "author": "Mathew",
+   "years": [
+    "2012"
+   ],
+   "title": "Antioxidant vitamin supplementation for preventing and slowing the progression of age-related cataract"
+  },
+  "10.1002/14651858.CD009493.pub2": {
+   "author": "Dubois",
+   "years": [
+    "2017"
+   ],
+   "title": "N-acetylcarnosine (NAC) drops for age-related cataract"
+  },
+  "10.1007/s10384-019-00671-w": {
+   "author": "Hung",
+   "years": [
+    "2019"
+   ],
+   "title": "Survival outcomes of eye-sparing surgery for adenoid cystic carcinoma of lacrimal gland"
+  },
+  "10.1007/s12672-025-02468-5": {
+   "author": "Wang",
+   "years": [
+    "2025"
+   ],
+   "title": "Treatment strategies and prognostic insights for lacrimal gland adenoid cystic carcinoma: a review"
+  },
+  "10.1016/j.ajo.2022.03.027": {
+   "author": "Tse",
+   "years": [
+    "2022"
+   ],
+   "title": "Neoadjuvant Intra-Arterial Cytoreductive Chemotherapy for Lacrimal Gland Adenoid Cystic Carcinoma: A Long-Term Follow-up Study of a Trimodal Strategy"
+  },
+  "10.1016/j.heliyon.2024.e33889": {
+   "author": "Ma",
+   "years": [
+    "2024"
+   ],
+   "title": "Recurrent lacrimal gland adenoid cystic carcinoma: A case report and literature review"
+  },
+  "10.1016/j.jtos.2017.05.008": {
+   "author": "Craig",
+   "years": [
+    "2017"
+   ],
+   "title": "TFOS DEWS II Definition and Classification Report"
+  },
+  "10.1016/j.ophtha.2003.01.002": {
+   "author": "Shields",
+   "years": [
+    "2004"
+   ],
+   "title": "Survey of 1264 patients with orbital tumors and simulating lesions"
+  },
+  "10.1016/j.ophtha.2013.01.027": {
+   "author": "Tse",
+   "years": [
+    "2013"
+   ],
+   "title": "Long-Term Outcomes of Neoadjuvant Intra-arterial Cytoreductive Chemotherapy for Lacrimal Gland Adenoid Cystic Carcinoma"
+  },
+  "10.1016/j.ophtha.2013.05.006": {
+   "author": "Bradley",
+   "years": [
+    "2013"
+   ],
+   "title": "Adenoid Cystic Carcinoma of the Lacrimal Gland: Rare\u2009\u2026\u2009Lethal\u2009\u2026\u2009Cured?"
+  },
+  "10.1016/j.ophtha.2023.12.017": {
+   "author": "Golani",
+   "years": [
+    "2024"
+   ],
+   "title": "Lacrimal Gland Adenoid Cystic Carcinoma in a 7-year-old Boy"
+  },
+  "10.1016/s0161-6420(89)32873-9": {
+   "author": "Shields",
+   "years": [
+    "1989"
+   ],
+   "title": "Clinicopathologic Review of 142 Cases of Lacrimal Gland Lesions"
+  },
+  "10.1016/s0161-6420(97)30086-4": {
+   "author": "Tellado",
+   "years": [
+    "1997"
+   ],
+   "title": "Adenoid Cystic Carcinomas of the Lacrimal Gland in Childhood and Adolescence"
+  },
+  "10.1093/oncolo/oyad346": {
+   "author": "Costa",
+   "years": [
+    "2024"
+   ],
+   "title": "Neoadjuvant Intra-arterial Cytoreductive Chemotherapy Improves Outcomes in Lacrimal Gland Adenoid Cystic Carcinoma"
+  },
+  "10.1097/01.IOP.0000103003.87842.BB": {
+   "author": "Shields",
+   "years": [
+    "2004"
+   ],
+   "title": "Primary Epithelial Malignancies of the Lacrimal Gland: The 2003 Ramon L. Font Lecture"
+  },
+  "10.1097/IOP.0000000000002108": {
+   "author": "Manjandavida",
+   "years": [
+    "2022"
+   ],
+   "title": "Does Multimodal Treatment Improve Eye and Life Salvage in Adenoid Cystic Carcinoma of the Lacrimal Gland?"
+  },
+  "10.1111/j.1755-3768.2012.02403.x": {
+   "author": "von Holstein",
+   "years": [
+    "2013",
+    "2012"
+   ],
+   "title": "Lacrimal gland lesions in Denmark between 1974 and 2007"
+  },
+  "10.1136/bjo-2022-321889": {
+   "author": "Zhao",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "Visual outcome and ocular complications in patients with lacrimal gland carcinoma after eye-sparing surgery and adjuvant radiation therapy"
+  },
+  "10.1136/bjo.76.7.401": {
+   "author": "Wright",
+   "years": [
+    "1992"
+   ],
+   "title": "Primary malignant neoplasms of the lacrimal gland."
+  },
+  "10.1177/0194599814556624": {
+   "author": "Andreoli",
+   "years": [
+    "2015",
+    "2014"
+   ],
+   "title": "Epidemiological Trends in Malignant Lacrimal Gland Tumors"
+  },
+  "10.1177/03008916211070328": {
+   "author": "Liu",
+   "years": [
+    "2023",
+    "2022"
+   ],
+   "title": "Differences in clinical features and prognosis between orbit adenoid cystic carcinoma and adenocarcinoma: a study from the SEER 18 database"
+  },
+  "10.18240/ijo.2024.01.22": {
+   "author": "",
+   "years": [
+    "2024"
+   ],
+   "title": "Treatment of lacrimal gland adenoid cystic carcinoma: a systematic review and Meta-analysis"
+  },
+  "10.3390/cancers18050816": {
+   "author": "Gogineni",
+   "years": [
+    "2026"
+   ],
+   "title": "Impact of Treatment Package Time on Survival in Patients with Head and Neck Adenoid Cystic Carcinoma"
+  },
+  "10.3390/cancers18182911": {
+   "author": "Esmaeli",
+   "years": [
+    "2026"
+   ],
+   "title": "Clinical and Radiologic Features Correlated with Eye-Sparing Surgery vs. Orbital Exenteration for Lacrimal Gland Adenoid Cystic Carcinoma"
+  },
+  "10.4103/IJO.IJO_2560_24": {
+   "author": "Pal",
+   "years": [
+    "2025"
+   ],
+   "title": "Adenoid cystic carcinoma of the lacrimal gland \u2013 A major review"
+  }
+ },
+ "known_wrong": {}
+}

@@ -249,3 +249,14 @@ If any fail, fix and re-run. CI runs the same checks.
 - `blog/blog-shared.js` — runtime behaviour reference
 - `_gen_en_pages.py` — how EN mirror is built (content swap algorithm)
 - `_apply_a11y_vt.py` / `_apply_i_series.py` / `_apply_f10_image_priority.py` — post-write transforms
+
+## Before pushing a new or unpublished article
+
+```bash
+python _check_pubmed_refs.py --update   # fetch the record of every new DOI / PubMed link
+python _run_pagefind.py                 # add the page to the site search (or remove it)
+```
+
+`lastReviewed` stays at the published date until the physician re-reads the article and
+runs `python _record_review.py <slug>`.
+

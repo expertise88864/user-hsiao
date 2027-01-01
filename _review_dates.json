@@ -1,0 +1,99 @@
+{
+  "_README": "lastReviewed claims that the physician read the article on that date. It is declared here and never derived: no build step may move it. source='published' is the floor (the day the article went live); source='reviewed' is a recorded re-read. Record one with: python _record_review.py <slug> [YYYY-MM-DD]",
+  "cataract-comprehensive-guide": {
+    "date": "2026-05-09",
+    "source": "published"
+  },
+  "cataract-surgery-faq": {
+    "date": "2026-05-10",
+    "source": "published"
+  },
+  "cataract-surgery-selection": {
+    "date": "2026-05-11",
+    "source": "published"
+  },
+  "contact-lens-safety": {
+    "date": "2026-05-10",
+    "source": "published"
+  },
+  "diabetic-retinopathy-dementia-trinetx-cohort": {
+    "date": "2026-05-23",
+    "source": "published"
+  },
+  "dims-pediatric-myopia-control": {
+    "date": "2026-05-12",
+    "source": "published"
+  },
+  "dry-eye-myths": {
+    "date": "2026-05-04",
+    "source": "published"
+  },
+  "dry-eye-symptom-sign-discordance-dream": {
+    "date": "2026-05-16",
+    "source": "published"
+  },
+  "floaters-retinal-detachment": {
+    "date": "2026-05-04",
+    "source": "published"
+  },
+  "glaucoma-comprehensive-guide": {
+    "date": "2026-05-09",
+    "source": "published"
+  },
+  "glaucoma-treatment-selection": {
+    "date": "2026-05-10",
+    "source": "published"
+  },
+  "glaucoma-warnings": {
+    "date": "2026-05-10",
+    "source": "published"
+  },
+  "hzo-stromal-keratitis-zeds-lessons": {
+    "date": "2026-05-23",
+    "source": "published"
+  },
+  "lacrimal-gland-tumor": {
+    "date": "2026-05-06",
+    "source": "published"
+  },
+  "monitoring-myopia-ser-vs-axial-length": {
+    "date": "2026-05-13",
+    "source": "published"
+  },
+  "ophthalmic-trauma-overlooked-burden": {
+    "date": "2026-05-23",
+    "source": "published"
+  },
+  "osa-amd-systematic-review-2026": {
+    "date": "2026-05-26",
+    "source": "published"
+  },
+  "pediatric-high-myopia-maculopathy-progression": {
+    "date": "2026-06-05",
+    "source": "published"
+  },
+  "pediatric-myopia-control": {
+    "date": "2026-05-04",
+    "source": "published"
+  },
+  "pterygium-surgery-fixation-methods-2026-nma": {
+    "date": "2026-05-23",
+    "source": "published"
+  },
+  "red-eye-conjunctivitis": {
+    "date": "2026-05-10",
+    "source": "published"
+  },
+  "refractory-noninfectious-uveitis-biologics-rubi-trial": {
+    "date": "2026-06-02",
+    "source": "published"
+  },
+  "thyroid-eye-disease": {
+    "date": "2026-05-07",
+    "source": "published"
+  },
+  "toric-iol-astigmatism-cataract-review": {
+    "date": "2026-05-16",
+    "source": "published"
+  }
+}

@@ -151,7 +151,7 @@ python _check_third_party.py
 
 **判準**：
 - 實體圖：`WebSite ↔ Organization ↔ Person(/about#person) ↔ MedicalWebPage(每文) ↔ BreadcrumbList ↔ FAQPage`，@id 全部可解析互指。
-- 每篇文章：`MedicalWebPage`（含 `lastReviewed`、`reviewedBy` = **inline Person/Physician 物件**（D-07，`_normalize_reviewed_by.py` 維護）、`about`→MedicalCondition）。
+- 每篇文章：`MedicalWebPage`（含 `lastReviewed`（只讀 `_review_dates.json`，D-35）、`reviewedBy` = **inline Person/Physician 物件**（D-07，`_normalize_reviewed_by.py` 維護）、`about`→MedicalCondition）。
 - FAQPage 只能來自 `_gen_faqpage_jsonld.py`（D-09），`data-faq-auto` 標記。
 - 站主未提供前，Person **不得**有 sameAs（D-08：絕不編造外部檔案 URL）。
 

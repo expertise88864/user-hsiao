@@ -5,6 +5,16 @@
 > 2026-11-18 使用者定案：所有 PR 審查（首審與續審）改為 `gpt-6.2-astra`／medium／read-only，commit status 為 `codex-review/gpt-6.2-astra`；以下較早條目中的 gpt-6.1-sol／xhigh 為當時紀錄，現行規則以此為準。
 > 同日補充：npm 的 `codex.cmd` 批次檔會把多行 prompt 截成第一行，wrapper 一律改用原生 `codex.exe` 並拒用 `.cmd`／`.bat`；每一輪都比對審查者實際收到的 prompt，計入的裁決、續審與補登都必須附完整 prompt 證明。
 
+### D-35 從皮膚科站移植的內容工具（2027-01-01）
+
+- **審閱日期只由醫師申報**：`lastReviewed` 代表「醫師在這天讀過這篇」。原本建置時自動跟著修改日期走，每次改稿都等於宣稱重新審閱過。現在日期記在 `_review_dates.json`，建置只讀不寫；起始值是發布日；4 篇未發布草稿沒有發布日，沿用頁面原有日期（2026-05-10）。真的重讀後執行 `python _record_review.py <slug> [日期]`。
+- **移除自稱的臨床指引標記**：7 篇文章的 `MedicalGuideline`（證據等級 A／B、認可單位寫本站）刪除，產生它的 `_inject_medical_guideline.py` 一併刪除。衛教文章不是指引；引用的指引仍列在參考文獻。
+- **站內全文搜尋**：`python _run_pagefind.py` 重建 `/pagefind/`，只收錄可被索引的公開頁；`_check_pagefind_fresh.py` 比對頁面清單，少收或多收都不通過。舊索引（2026-05-16）漏了 7 篇文章，還公開了後台頁、4 篇未發布草稿與未核可英文翻譯的文字。文章內文修改後索引不會自動更新，標題與清單仍正確；有大改時再重建。
+- **IndexNow 只送真正改過的頁面**：`_submit_indexnow.py` 比對標題、描述與 `<main>`，等正式站已是新內容才送；原本每次推 main 都送全部網址。
+- **引用核對**：`_check_pubmed_refs.py` 離線比對每個 DOI／PubMed 連結與旁邊的引用（資料存 `data/pubmed_refs.json`，新增引用後加 `--update`）。2027-01-01 首次檢查 248 筆全部正確。
+- **絕對療效用語**：`_check_absolute_claims.py` 列出「保證根治」「完全治癒」「一勞永逸」等說法；否定句與問句不算。只提醒、不擋上線，詞表經醫師核可後才改成必過。
+- **失效連結**：`.github/workflows/link-rot.yml` 每週一檢查外部連結，有失效就開 GitHub issue，不影響上線。
+
 ### D-33 從皮膚科站移植的基礎功能：第一批（2027-01-01）
 
 - 使用者定案：「派出子代理查詢我的個人專案 皮膚科 有哪些功能 介面 UI/UX seo geo 等等基礎功能可以儘量移植到我這個我太太的專案中」「全部都作」。不移植中國醫便民工具；外觀改動另做預覽、經使用者同意與 Ubuntu 基準後才上線。
