@@ -206,7 +206,7 @@ test('local preview loads real assets, current text and reader controls without 
   const popup = await preview(page, frame);
   await expect(popup.locator('#proseZh > p').first()).toHaveText('Unpublished preview text');
   await expect.poll(() => popup.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"][href^="/assets/"]')].every(el => !!el.sheet))).toBe(true);
-  await expect.poll(() => popup.locator('img[src="/icon.svg"]').evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => popup.locator('img[src="/icon.svg?v=2"]').evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
   await expect.poll(() => popup.evaluate(() => window.DN?.currentSlug())).toBe(slug);
   await expect(popup.locator('#hs-related a[href]').first()).toBeAttached();
   expect(await popup.evaluate(() => opener === null && HsiaoTelemetry.allowed(window) === false)).toBe(true);

@@ -826,9 +826,9 @@ def head(*, title: str, description: str, path: str, robots: str, jsonld: list[d
         f'<meta name="robots" content="{robots}" />\n'
         f'<link rel="canonical" href="{url}" />\n'
         f"{hreflang}"
-        '<link rel="icon" type="image/svg+xml" href="/icon.svg" />\n'
-        '<link rel="icon" sizes="any" href="/favicon.ico" />\n'
-        '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />\n'
+        '<link rel="icon" type="image/svg+xml" href="/icon.svg?v=2" />\n'
+        '<link rel="icon" sizes="any" href="/favicon.ico?v=2" />\n'
+        '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />\n'
         '<link rel="manifest" href="/manifest.json" />\n'
         '<meta property="og:type" content="website" />\n'
         f'<meta property="og:url" content="{url}" />\n'
