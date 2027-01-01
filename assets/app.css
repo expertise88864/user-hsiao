@@ -1104,7 +1104,7 @@ html, body { background:var(--bg, #faf7f2); }
 
 /* Reading-information contrast. */
 [data-theme="dark"] .hs-reader-info { --teal-deep:var(--hs-link-ink); }
-.hs-reader-info .mag-footer { --ink:#2a2620; --bg:#faf7f2; --teal-bright:#a4c4dd; }
+.hs-footer-info .mag-footer, .hs-reader-info .mag-footer { --ink:#2a2620; --bg:#faf7f2; --teal-bright:#a4c4dd; }
 
 /* D-33: dark palette, applied before first paint (data-theme set by /assets/trusted-types.js). */
 :root[data-theme="dark"]{--bg:#1a1815;--surface:#252220;--ink:#f5f0e6;--ink-2:#c9c0b0;--muted:#b8b0a0;--border:#3a352d;--line:#2f2a23;--mint-soft:#2a2620;--blue-soft:#1f2e42;--teal-bright:#5e7c98;}
@@ -1116,3 +1116,7 @@ html, body { background:var(--bg, #faf7f2); }
 :root[data-theme="dark"] .myth-card .myth{color:#fca5a5}
 :root[data-theme="dark"] .myth-card .truth{color:#86efac}
 :root[data-theme="dark"] header.sticky{background:rgba(37,34,32,.94)}
+:root[data-theme="dark"] .text-ink-900{color:var(--ink)}
+:root[data-theme="dark"] .hs-calc{color:#2a2620}
+:root[data-theme="dark"] .timeline-item .yr,:root[data-theme="dark"] .tool-section .ref,:root[data-theme="dark"] main .pop{color:#a4c4dd}
+:root[data-theme="dark"] .tool-nav a,:root[data-theme="dark"] main .btn-ghost,:root[data-theme="dark"] .popular a{background:var(--surface)}

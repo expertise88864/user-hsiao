@@ -1277,7 +1277,7 @@
     // the bottom-right corner. Scroll-to-top now sits above it at bottom:130px.
     wrap.style.cssText =
       'position:fixed;right:18px;bottom:24px;z-index:49;display:flex;flex-direction:column;' +
-      'background:#fff;border:1px solid var(--border);border-radius:22px;' +
+      'background:#fff;color:#3a5a7c;border:1px solid var(--border);border-radius:22px;' +
       'box-shadow:0 6px 18px -8px rgba(58,90,124,.45);overflow:hidden;opacity:0;' +
       'pointer-events:none;transition:opacity .25s;';
 
