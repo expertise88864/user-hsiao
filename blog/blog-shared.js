@@ -2298,43 +2298,12 @@
     const root = document.documentElement;
     let stored = null;
     try { stored = localStorage.getItem('hs_theme'); } catch (e) {}
+    if (stored !== 'dark' && stored !== 'light') stored = null;
     const initial = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     root.dataset.theme = initial;
 
-    // Inject dark-mode CSS once
-    if (!document.getElementById('hs-theme-style')) {
-      const st = document.createElement('style');
-      st.id = 'hs-theme-style';
-      st.textContent =
-        ':root[data-theme="dark"]{' +
-          '--bg:#1a1815;--surface:#252220;--ink:#f5f0e6;--ink-2:#c9c0b0;--muted:#b8b0a0;' +
-          '--border:#3a352d;--line:#2f2a23;--mint-soft:#2a2620;' +
-          '--blue-soft:#1f2e42;--teal-bright:#5e7c98;' +
-        '}' +
-        ':root[data-theme="dark"] body::before{opacity:.5}' +
-        ':root[data-theme="dark"] .myth-card,' +
-        ':root[data-theme="dark"] .info-card,' +
-        ':root[data-theme="dark"] .article-list-item,' +
-        ':root[data-theme="dark"] .topic-card,' +
-        ':root[data-theme="dark"] .home-faq details.hf,' +
-        ':root[data-theme="dark"] .keypoint,' +
-        ':root[data-theme="dark"] .selfcheck,' +
-        ':root[data-theme="dark"] .references,' +
-        ':root[data-theme="dark"] table.dn,' +
-        ':root[data-theme="dark"] .placeholder-card,' +
-        ':root[data-theme="dark"] .mag-card,' +
-        ':root[data-theme="dark"] .hs-search-input,' +
-        ':root[data-theme="dark"] header.sticky,' +
-        ':root[data-theme="dark"] .lang-select{background:var(--surface)!important;color:var(--ink)}' +
-        ':root[data-theme="dark"] .hs-article-note{background:#1f2e42;color:#d6e4f0;border-color:#3d5470}' +
-        ':root[data-theme="dark"] .alert-card{background:#3a1f1f;border-color:#7a3a3a}' +
-        ':root[data-theme="dark"] .alert-card h4,' +
-        ':root[data-theme="dark"] .alert-card li{color:#fcaaaa}' +
-        ':root[data-theme="dark"] .myth-card .myth{color:#fca5a5}' +
-        ':root[data-theme="dark"] .myth-card .truth{color:#86efac}' +
-        ':root[data-theme="dark"] header.sticky{background:rgba(37,34,32,.94)}';
-      document.head.appendChild(st);
-    }
+    // Dark palette lives in /assets/app.css and the initial data-theme is
+    // set before first paint by /assets/trusted-types.js (D-33).
 
     const langToggle = document.getElementById('langToggle');
     if (!langToggle || !langToggle.parentNode) return;
@@ -3287,7 +3256,7 @@
     if (DN._vitalsBound) return;
     DN._vitalsBound = true;
     var vitalsScript = document.createElement('script');
-    vitalsScript.src = '/assets/vitals.min.js?v=20260749';
+    vitalsScript.src = '/assets/vitals.min.js?v=20260750';
     vitalsScript.addEventListener('load', function () {
       if (window.HsiaoVitals) window.HsiaoVitals.observeVitals(send);
     });
@@ -3934,7 +3903,7 @@
     DN._adminLoaded = true;
     var s = document.createElement('script');
     s.id = 'hs-admin-runtime';
-    s.src = '/blog/blog-admin.js?v=20260749';
+    s.src = '/blog/blog-admin.js?v=20260750';
     s.defer = true;
     s.onerror = function () {
       console.warn('[hs-admin] failed to load /blog/blog-admin.js');

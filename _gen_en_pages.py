@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DOMAIN = 'https://hsiao.chendermatologist.com'
 PERSON_ID = f'{DOMAIN}/about#person'
 
-SKIP = {'404.html', 'offline.html', 'admin.html', 'dashboard.html'}
+SKIP = {'404.html', 'offline.html', 'admin.html', 'dashboard.html', 'reset-sw.html'}
 
 # v37.37 — keys MUST match the EN canonical Vercel serves at 200 OK
 # (no trailing slash for /en, /en/blog — vercel.json `trailingSlash:false`

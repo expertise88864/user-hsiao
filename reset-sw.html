@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<script src="/assets/trusted-types.js?v=20260750"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>清除網站離線快取 | HsiaoEye</title>
+<link rel="stylesheet" href="/assets/reset-sw.css?v=20260750">
+<!-- i-series-applied --><!-- a11y-vt-applied --><meta name="view-transition" content="same-origin"></head>
+<body><a href="#main-content" class="skip-to-main" data-zh="跳至主要內容" data-en="Skip to main content">跳至主要內容</a><style>.dn-skiplinks{position:absolute;left:-9999px;top:auto;z-index:9999}.dn-skiplinks:focus-within{position:fixed;top:8px;left:8px;display:flex;gap:6px}.dn-skiplinks a{background:#0c5159;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.2)}.dn-skiplinks a:focus{outline:2px solid #fff;outline-offset:2px}</style><nav class="dn-skiplinks" aria-label="Skip navigation"><a href="#main-content" data-zh="跳至主要內容" data-en="Skip to main content">跳至主要內容</a></nav><main id="main-content"><h1>清除網站離線快取</h1>
+<p>若網頁一直顯示舊版，可以在這裡清除本站的 Service Worker 與離線快取，再回到首頁。</p>
+<p>編輯草稿、離線待送資料與閱讀設定都會保留；清除後，離線存下的頁面需要連網重新載入。</p>
+<button id="resetStart" type="button">清除網站快取</button>
+<noscript><p>這個工具需要 JavaScript，請啟用後再清除快取。</p></noscript>
+<div class="step"><strong>1. 取消註冊本站 Service Worker</strong><div id="r1" class="pending">尚未開始</div></div>
+<div class="step"><strong>2. 清除本站快取</strong><div id="r2" class="pending">尚未開始</div></div>
+<div class="step"><strong>3. 保留草稿與閱讀設定</strong><div id="r3" class="ok">保留，不會清除</div></div>
+<div class="step"><strong>4. 結果</strong><div id="r4" role="status" aria-live="polite" class="pending">尚未開始</div></div>
+<p class="links"><a href="/">回首頁</a><a href="/blog">眼科文章</a></p>
+<details><summary>詳細執行記錄</summary><pre id="log"></pre></details>
+</main>
+<script src="/assets/reset-sw.js?v=20260750"></script>
+</body>
+</html>

@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = 'index.html'
-EXCLUDED = {'index.html', 'admin.html', '404.html', 'offline.html'}
+EXCLUDED = {'index.html', 'admin.html', '404.html', 'offline.html', 'reset-sw.html'}
 PAGE_GLOBS = ('*.html', 'blog/*.html', 'tools/**/*.html', 'exam/**/*.html')
 # New-article scaffolds embed the same chrome so a fresh draft needs no rewrite.
 # Characters that would break each template's string syntax are refused.

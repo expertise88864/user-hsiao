@@ -159,7 +159,7 @@ const INLINE_SCRIPT_HASHES_BY_ROUTE = Object.freeze({route_json});
         )
 
     if new_src != src:
-        with open(mw_path, 'w', encoding='utf-8') as f:
+        with open(mw_path, 'w', encoding='utf-8', newline='\n') as f:
             f.write(new_src)
         return True
     return False

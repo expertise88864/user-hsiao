@@ -463,6 +463,40 @@ def build_json_feed():
     return json.dumps(feed, ensure_ascii=False, indent=2) + '\n'
 
 
+# 404.html: keep a short "latest articles" card current (ported from
+# ChenDermatologist's _inject_404.py). Only the bounded marker block is
+# rewritten; the curated popular list above it stays hand-picked.
+LATEST_404_START = '<!-- hs-404-latest:start -->'
+LATEST_404_END = '<!-- hs-404-latest:end -->'
+
+
+def build_404_latest(n=3):
+    newest = sorted(articles, key=lambda a: (a['date'], a['slug']), reverse=True)[:n]
+    items = []
+    for a in newest:
+        zh = a['title']
+        en = a['title_en'] or zh
+        items.append(
+            f'        <li><a href="/blog/{a["slug"]}"><span class="dot"></span>'
+            f'<span data-zh="{html.escape(zh, quote=True)}" data-en="{html.escape(en, quote=True)}">'
+            f'{html.escape(zh)}</span></a></li>')
+    return LATEST_404_START + '\n' + '\n'.join(items) + '\n        ' + LATEST_404_END
+
+
+def update_404(path='404.html'):
+    with open(path, 'r', encoding='utf-8', newline='') as f:
+        src = f.read()
+    start = src.find(LATEST_404_START)
+    end = src.find(LATEST_404_END)
+    if start < 0 or end < start or src.count(LATEST_404_START) != 1 or src.count(LATEST_404_END) != 1:
+        raise SystemExit('404.html: expected exactly one hs-404-latest marker block')
+    new = src[:start] + build_404_latest() + src[end + len(LATEST_404_END):]
+    if new != src:
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(new)
+    return new != src
+
+
 def main():
     with open('sitemap.xml', 'w', encoding='utf-8') as f: f.write(build_sitemap())
     print(f'Wrote sitemap.xml ({len(articles)} articles + {len(STATIC_PAGES)} static + {len(LANDING_STUBS)} stubs)')
@@ -473,6 +507,7 @@ def main():
     print(f'Wrote blog/atom.xml ({min(30, len(articles))} items)')
     with open('blog/feed.json', 'w', encoding='utf-8') as f: f.write(build_json_feed())
     print(f'Wrote blog/feed.json ({min(30, len(articles))} items)')
+    print('404.html latest articles ' + ('updated' if update_404() else 'unchanged'))
 
 if __name__ == '__main__':
     main()

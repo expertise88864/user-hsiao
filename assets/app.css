@@ -252,19 +252,8 @@ main > section > .max-w-3xl > .tldr {
   .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ============================================================
-   Magazine footer (mag-footer) — SITE-WIDE component
-   ------------------------------------------------------------
-   The mag-footer markup appears on EVERY page (home, about, privacy,
-   notes, blog index/topics, articles …). These styles must live in
-   app.css (loaded everywhere). They previously lived only in
-   article.css, which non-article pages don't load — so the home page
-   and other non-article pages rendered an unstyled, broken footer.
-   Colors are written as literals (not var(--ink)/var(--bg)/
-   var(--teal-bright)) because those variables are defined only in
-   article.css's :root; on non-article pages they'd be undefined.
-   Literal values: --ink #2a2620 · --bg #faf7f2 · --teal-bright #a4c4dd.
-   ============================================================ */
+/* Magazine footer (mag-footer): site-wide, so it lives in app.css (loaded on
+   every page), not article.css. Colors are literals on purpose. */
 .mag-footer {
   background: #2a2620;
   color: #faf7f2;
@@ -628,15 +617,8 @@ hr.sep-tight { margin: 4px auto; opacity: 0.5; }
   contain: layout style paint;
 }
 
-/* ============================================================
-   PERFORMANCE — content-visibility:auto for off-screen sections
-   ------------------------------------------------------------
-   Skips layout/paint for sections that are still scrolled out of
-   view. Halves Lighthouse mobile FCP/LCP on long pages without
-   any markup change. Falls back to normal render in old browsers.
-   `contain-intrinsic-size` reserves vertical space so the
-   scrollbar doesn't shrink-grow as the user scrolls.
-   ============================================================ */
+/* content-visibility:auto skips layout/paint for off-screen sections;
+   contain-intrinsic-size reserves their height. */
 .cv-auto       { content-visibility: auto; contain-intrinsic-size: 1px 800px; }
 .cv-auto-short { content-visibility: auto; contain-intrinsic-size: 1px 400px; }
 .cv-auto-tall  { content-visibility: auto; contain-intrinsic-size: 1px 1200px; }
@@ -1126,3 +1108,14 @@ html, body { background:var(--bg, #faf7f2); }
 /* Reading-information contrast. */
 [data-theme="dark"] .hs-reader-info { --teal-deep:var(--hs-link-ink); }
 .hs-reader-info .mag-footer { --ink:#2a2620; --bg:#faf7f2; --teal-bright:#a4c4dd; }
+
+/* D-33: dark palette, applied before first paint (data-theme set by /assets/trusted-types.js). */
+:root[data-theme="dark"]{--bg:#1a1815;--surface:#252220;--ink:#f5f0e6;--ink-2:#c9c0b0;--muted:#b8b0a0;--border:#3a352d;--line:#2f2a23;--mint-soft:#2a2620;--blue-soft:#1f2e42;--teal-bright:#5e7c98;}
+:root[data-theme="dark"] body::before{opacity:.5}
+:root[data-theme="dark"] .myth-card,:root[data-theme="dark"] .info-card,:root[data-theme="dark"] .article-list-item,:root[data-theme="dark"] .topic-card,:root[data-theme="dark"] .home-faq details.hf,:root[data-theme="dark"] .keypoint,:root[data-theme="dark"] .selfcheck,:root[data-theme="dark"] .references,:root[data-theme="dark"] table.dn,:root[data-theme="dark"] .placeholder-card,:root[data-theme="dark"] .mag-card,:root[data-theme="dark"] .hs-search-input,:root[data-theme="dark"] header.sticky,:root[data-theme="dark"] .lang-select{background:var(--surface)!important;color:var(--ink)}
+:root[data-theme="dark"] .hs-article-note{background:#1f2e42;color:#d6e4f0;border-color:#3d5470}
+:root[data-theme="dark"] .alert-card{background:#3a1f1f;border-color:#7a3a3a}
+:root[data-theme="dark"] .alert-card h4,:root[data-theme="dark"] .alert-card li{color:#fcaaaa}
+:root[data-theme="dark"] .myth-card .myth{color:#fca5a5}
+:root[data-theme="dark"] .myth-card .truth{color:#86efac}
+:root[data-theme="dark"] header.sticky{background:rgba(37,34,32,.94)}

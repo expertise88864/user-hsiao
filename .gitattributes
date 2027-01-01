@@ -5,3 +5,5 @@ scripts/*.sh text eol=lf
 # Delivered asset bytes must match Linux CI freshness and size-budget checks.
 *.min.js text eol=lf
 *.css text eol=lf
+# _check_size_budget.py measures this file; CRLF would add 1 KB on Windows only.
+middleware.js text eol=lf

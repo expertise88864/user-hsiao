@@ -1,5 +1,6 @@
-/* HsiaoEye Trusted Types bootstrap.
- * Loaded synchronously before inline analytics and page runtime scripts.
+/* HsiaoEye Trusted Types bootstrap + early theme (D-33).
+ * Loaded synchronously before inline analytics and page runtime scripts,
+ * so it is also the one place that can set data-theme before first paint.
  */
 (function () {
   'use strict';
@@ -45,4 +46,19 @@
   try { window.trustedTypes.createPolicy('hs-policy', policy); } catch (error) {}
   try { window.trustedTypes.createPolicy('default', policy); } catch (error) {}
   window.__hsTrustedTypesReady = true;
+})();
+
+// D-33: apply the reader's saved or system colour scheme before first paint.
+// blog-shared.js keeps the toggle and the live OS listener; it reads the same
+// `hs_theme` key, so both agree. Only the two known values are trusted.
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  if (root.dataset.theme) return;
+  var theme = null;
+  try { theme = localStorage.getItem('hs_theme'); } catch (error) {}
+  if (theme !== 'dark' && theme !== 'light') {
+    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  root.dataset.theme = theme;
 })();

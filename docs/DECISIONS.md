@@ -5,6 +5,15 @@
 > 2026-11-18 使用者定案：所有 PR 審查（首審與續審）改為 `gpt-6.2-astra`／medium／read-only，commit status 為 `codex-review/gpt-6.2-astra`；以下較早條目中的 gpt-6.1-sol／xhigh 為當時紀錄，現行規則以此為準。
 > 同日補充：npm 的 `codex.cmd` 批次檔會把多行 prompt 截成第一行，wrapper 一律改用原生 `codex.exe` 並拒用 `.cmd`／`.bat`；每一輪都比對審查者實際收到的 prompt，計入的裁決、續審與補登都必須附完整 prompt 證明。
 
+### D-33 從皮膚科站移植的基礎功能：第一批（2027-01-01）
+
+- 使用者定案：「派出子代理查詢我的個人專案 皮膚科 有哪些功能 介面 UI/UX seo geo 等等基礎功能可以儘量移植到我這個我太太的專案中」「全部都作」。不移植中國醫便民工具；外觀改動另做預覽、經使用者同意與 Ubuntu 基準後才上線。
+- 暗色模式在第一次繪製前套用：`/assets/trusted-types.js`（每頁最先同步載入）依 `hs_theme`（只認 `dark`／`light`）或系統設定設好 `data-theme`；暗色色票從 `blog-shared.js` 的執行期注入搬到 `app.css` 結尾，規則與優先順序不變。切換按鈕與系統即時跟隨仍在 `blog-shared.js`。
+- `/reset-sw`、`/en/reset-sw`：取消註冊本站 `/sw.js`，只刪 `hs-vNN`／`hs-runtime-vNN` 快取；不碰 LocalStorage、SessionStorage、IndexedDB（編輯草稿、離線待送資料、閱讀設定）。noindex,nofollow，robots 與 service worker 早已排除這兩個網址；樣式與程式都外部載入，不新增 CSP hash。
+- 404 頁多一張「最新文章」卡片，由 `_gen_feeds.py` 依發布日期取最新 3 篇、只改寫標記區塊；原本手選的熱門清單不變。
+- 舊文章的麵包屑補上 `aria-label="Breadcrumb"`（新文章原本就有）；新增 `/.well-known/security.txt`（聯絡信箱與網站公開信箱相同）。
+- 沒有移植：閱讀時間 twitter label／`timeRequired`（要改 CMS 兩端剝除規則，效益小）、`zh-Hant` 額外 hreflang（已有 `zh-Hant-TW`）。
+
 ### D-32 考試區整區需要登入（2026-12-13）
 
 - 使用者定案：「把考試區整個鎖起來 需要輸入密碼（同題目密碼）才能登入進入看重點及題目及答案」。取代先前「課本重點公開、可被索引」「模擬考免登入」的安排。
