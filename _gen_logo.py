@@ -7,12 +7,17 @@ almond-shaped eye in the fourth (a round one next to the C read as "HMCO"). It
 shares its geometry with the ChenDermatologist mark. Small sizes use a heavier stroke, or the letters break
 up, and drop the catchlight, which would be less than a pixel.
 
-    python _gen_logo.py     # writes icon.svg, the PNGs and favicon.ico
+    python _gen_logo.py           # writes icon.svg, the PNGs and favicon.ico
+    python _gen_logo.py --pages   # puts the mark without a ground into every page header
+
+The header mark is inline, so its letters can follow the theme (app.css, .hs-logo).
 
 Local authoring work, like the share cards: needs Pillow, never runs in CI.
 Browsers keep /icon.svg for 30 days, so pages ask for /icon.svg?v=2: when the
 drawing changes, raise that number everywhere (git grep "icon.svg?v=").
 """
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -29,7 +34,7 @@ def m_arms(w: float) -> list[tuple[float, float]]:
     return [(0, 0), (side, 0), (half, drop - side * drop / half), (CELL - side, 0), (CELL, 0), (half, drop)]
 
 
-def svg_mark(w: float) -> str:
+def svg_mark(w: float, letters: str = INK) -> str:
     r, m, far = CELL / 2, w / 2, CELL - w / 2
     a = r - m
     arms = "L".join(f"{x + STEP:.2f} {y:.2f}" for x, y in m_arms(w))
@@ -38,11 +43,36 @@ def svg_mark(w: float) -> str:
             f"M{CELL} {STEP + m:g}H{r:g}A{a:g} {a:g} 0 0 0 {r:g} {STEP + far:g}H{CELL}")
     centre = f"{STEP + r:g}"
     glint = f"{STEP + r + GLINT_AT:g}"
-    return (f'<path d="{line}" fill="none" stroke="{INK}" stroke-width="{w}"/><path d="M{arms}Z" fill="{INK}"/>'
+    return (f'<path d="{line}" fill="none" stroke="{letters}" stroke-width="{w}"/><path d="M{arms}Z" fill="{letters}"/>'
             f'<path d="M{STEP + r - EYE_HALF:g} {centre}Q{centre} {STEP + r - EYE_CURVE:g} {STEP + r + EYE_HALF:g} {centre}'
             f'Q{centre} {STEP + r + EYE_CURVE:g} {STEP + r - EYE_HALF:g} {centre}Z" fill="{IRIS}"/>'
             f'<circle cx="{centre}" cy="{centre}" r="{PUPIL}" fill="{INK}"/>'
             f'<circle cx="{glint}" cy="{glint}" r="{GLINT}" fill="{PAPER}"/>')
+
+
+def header_mark() -> str:
+    """The mark for the page header: no ground, and letters in the colour of the element."""
+    return (f'<svg class="hs-logo w-9 h-9 flex-shrink-0" width="36" height="36" viewBox="-8 -8 216 216" '
+            f'color="{INK}" aria-hidden="true">{svg_mark(14, "currentColor")}</svg>')
+
+
+HEADER_MARK = re.compile(r'<svg\b[^>]*\bclass="hs-logo[^>]*>.*?</svg>|<img\b(?=[^>]*\bsrc="/icon\.svg\?v=\d+")(?=[^>]*\balt="HsiaoEye")[^>]*>', re.S)
+
+
+def put_in_pages(root: Path = ROOT) -> int:
+    """Chinese pages and the two page templates; the English mirror is generated from them."""
+    import subprocess
+
+    names = subprocess.run(["git", "ls-files", "-z", "*.html", "api/admin/_new.js", "new-article.py"], cwd=root,
+                           capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    done = 0
+    for name in filter(None, names):
+        old = (root / name).read_bytes().decode("utf-8")
+        new = HEADER_MARK.sub(lambda _: header_mark(), old)
+        if new != old:
+            (root / name).write_bytes(new.encode("utf-8"))
+            done += 1
+    return done
 
 
 def draw_mark(im, x: float, y: float, size: float, w: float, glint: bool) -> None:
@@ -103,4 +133,7 @@ def main(out: Path = ROOT) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--pages" in sys.argv[1:]:
+        print(f"{put_in_pages()} pages changed")
+    else:
+        main()

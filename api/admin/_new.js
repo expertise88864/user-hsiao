@@ -82,12 +82,12 @@ const TEMPLATE = (vars) => `<!doctype html>
 
 <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
 <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-<link rel="preload" as="style" href="/assets/app.css?v=20260754" />
+<link rel="preload" as="style" href="/assets/app.css?v=20260755" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@600&family=JetBrains+Mono:wght@500&family=Noto+Serif+TC:wght@700&display=swap" id="hs-fonts" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@600&family=JetBrains+Mono:wght@500&family=Noto+Serif+TC:wght@700&display=swap" /></noscript><script>(function(){var l=document.getElementById('hs-fonts');if(!l)return;function apply(){l.rel='stylesheet';}l.addEventListener('load',apply,{once:true});if(window.performance&&performance.getEntriesByName&&performance.getEntriesByName(l.href).length)apply();})();</script>
-<link rel="stylesheet" href="/assets/app.css?v=20260754" />
-<link rel="preload" as="style" href="/assets/article.css?v=20260754" />
-<link rel="stylesheet" href="/assets/article.css?v=20260754" />
+<link rel="stylesheet" href="/assets/app.css?v=20260755" />
+<link rel="preload" as="style" href="/assets/article.css?v=20260755" />
+<link rel="stylesheet" href="/assets/article.css?v=20260755" />
 <style>
   :root{
     --bg:#faf7f2; --surface:#ffffff; --ink:#2a2620; --ink-2:#5e574e; --muted:#8b8378;
@@ -105,7 +105,7 @@ const TEMPLATE = (vars) => `<!doctype html>
 ${vars.jsonLd}
 </script>
 
-<script defer src="/assets/telemetry.js?v=20260754"></script>
+<script defer src="/assets/telemetry.js?v=20260755"></script>
 </head>
 <body class="font-sans antialiased text-ink-900">
 <style>.dn-skiplinks{position:absolute;left:-9999px;top:auto;z-index:9999}.dn-skiplinks:focus-within{position:fixed;top:8px;left:8px;display:flex;gap:6px}.dn-skiplinks a{background:#0c5159;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.2)}.dn-skiplinks a:focus{outline:2px solid #fff;outline-offset:2px}</style><nav class="dn-skiplinks" aria-label="Skip navigation"><a href="#main-content" data-zh="跳至主要內容" data-en="Skip to main content">跳至主要內容</a></nav>
@@ -114,7 +114,7 @@ ${vars.jsonLd}
   <div class="max-w-6xl mx-auto px-5 sm:px-8">
     <div class="h-16 flex items-center justify-between gap-4">
       <a href="/" class="flex items-center gap-3 min-w-0">
-        <img src="/icon.svg?v=2" alt="HsiaoEye" class="w-9 h-9 rounded-lg flex-shrink-0" width="36" height="36" fetchpriority="high" loading="eager" decoding="async">
+        <svg class="hs-logo w-9 h-9 flex-shrink-0" width="36" height="36" viewBox="-8 -8 216 216" color="#2f4a66" aria-hidden="true"><path d="M7 0V92M85 0V92M7 46H85M115 0V92M193 0V92M92 115H46A39 39 0 0 0 46 193H92" fill="none" stroke="currentColor" stroke-width="14"/><path d="M108.00 0.00L126.39 0.00L154.00 32.41L181.61 0.00L200.00 0.00L154.00 54.00Z" fill="currentColor"/><path d="M106 154Q154 76 202 154Q154 232 106 154Z" fill="#8fb3d4"/><circle cx="154" cy="154" r="20" fill="#2f4a66"/><circle cx="147" cy="147" r="6" fill="#fdfcfa"/></svg>
         <div class="min-w-0 leading-tight">
           <div class="font-display font-semibold text-[16px] sm:text-[18px] blue-text">HsiaoEye</div>
           <div class="text-[10.5px] sm:text-[11.5px] text-ink-500 mt-0.5 truncate" data-zh="蕭閔謙醫師 · 眼科衛教筆記" data-en="Dr. Min-Chien Hsiao · Ophthalmology Notes">蕭閔謙醫師 · 眼科衛教筆記</div>
@@ -212,7 +212,7 @@ ${vars.jsonLd}
   </div>
 </footer>
 
-<script src="/blog/blog-shared.min.js?v=20260754" defer></script>
+<script src="/blog/blog-shared.min.js?v=20260755" defer></script>
 <script>document.addEventListener('DOMContentLoaded', function () { if (window.DN) DN.initBlog({}); });</script>
 </body>
 </html>

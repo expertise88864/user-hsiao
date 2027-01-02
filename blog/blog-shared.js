@@ -1360,7 +1360,7 @@
 
   // ---------- parts downloaded when they are needed (D-38, D-39) ----------
   // 'search' | 'calc' | 'reading' -> blog/blog-<name>.min.js. A failed download can be tried again.
-  const PART_VERSION = '?v=20260754';
+  const PART_VERSION = '?v=20260755';
   const parts = {};
   DN.loadPart = function (name) {
     if (!parts[name]) {
@@ -3075,7 +3075,7 @@
     if (DN._vitalsBound) return;
     DN._vitalsBound = true;
     var vitalsScript = document.createElement('script');
-    vitalsScript.src = '/assets/vitals.min.js?v=20260754';
+    vitalsScript.src = '/assets/vitals.min.js?v=20260755';
     vitalsScript.addEventListener('load', function () {
       if (window.HsiaoVitals) window.HsiaoVitals.observeVitals(send);
     });
@@ -3403,7 +3403,7 @@
     DN._adminLoaded = true;
     var s = document.createElement('script');
     s.id = 'hs-admin-runtime';
-    s.src = '/blog/blog-admin.js?v=20260754';
+    s.src = '/blog/blog-admin.js?v=20260755';
     s.defer = true;
     s.onerror = function () {
       console.warn('[hs-admin] failed to load /blog/blog-admin.js');

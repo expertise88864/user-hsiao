@@ -230,3 +230,22 @@ test('dark mode: the warning box, share buttons and header buttons are dark', as
   expect(light.bright).toEqual([]);
   expect(light.dim).toBe(0);
 });
+
+test('the header logo has no ground, and its letters follow the theme', async ({ page }) => {
+  for (const path of ['/', '/en/about', '/blog/glaucoma-comprehensive-guide', '/exam/login']) {
+    await page.goto(path);
+    const logo = page.locator('header svg.hs-logo');
+    await expect(logo).toHaveCount(1);
+    await expect(logo.locator('rect')).toHaveCount(0);
+    await expect(page.locator('header img')).toHaveCount(0);
+    const inks = [];
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+      inks.push(await logo.locator('path').first().evaluate(el => getComputedStyle(el).stroke));
+    }
+    expect(inks).toEqual(['rgb(47, 74, 102)', 'rgb(183, 216, 245)']);
+    // The gradient of the site name reaches below the line, where the tail of the y is.
+    const name = page.locator('header .blue-text').first();
+    expect(await name.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom))).toBeGreaterThan(2);
+  }
+});

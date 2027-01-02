@@ -1088,8 +1088,11 @@ html, body { background:var(--bg, #faf7f2); }
 :root[data-theme="dark"] .alert-card h4,:root[data-theme="dark"] .alert-card li{color:#fcaaaa}
 :root[data-theme="dark"] .myth-card .myth{color:#fca5a5}
 :root[data-theme="dark"] .myth-card .truth{color:#86efac}
+:root[data-theme="dark"] .hs-logo{color:#b7d8f5}
 :root[data-theme="dark"] header.sticky{background:rgba(37,34,32,.94)}
 :root[data-theme="dark"] .text-ink-900{color:var(--ink)}
 :root[data-theme="dark"] .hs-calc{color:#2a2620}
 :root[data-theme="dark"] .timeline-item .yr,:root[data-theme="dark"] .tool-section .ref,:root[data-theme="dark"] main .pop{color:#a4c4dd}
 :root[data-theme="dark"] .tool-nav a,:root[data-theme="dark"] main .btn-ghost,:root[data-theme="dark"] .popular a{background:var(--surface)}
+/* The gradient is clipped to the line box, which is shorter than the tail of the y. */
+header .blue-text{padding-bottom:.2em;margin-bottom:-.2em}
