@@ -132,6 +132,17 @@ test.describe('search', () => {
     await page.locator('#hs-search-input').fill('白內幛');
     await expect(page.locator('#hs-hub-status')).toHaveText(/^找不到「白內幛」，改找「白內障」：\d+ 篇文章$/);
     await expect(page.locator('#hs-hub-results .article-list-item').first()).toBeVisible();
+    // What the reader typed stays text when the language changes.
+    await page.locator('#hs-search-input').fill('glacoma <b>x</b>');
+    await expect(page.locator('#hs-hub-status')).toHaveAttribute('data-hs-text', '');
+    expect(await page.evaluate(() => {
+      const status = document.querySelector('#hs-hub-status');
+      status.setAttribute('data-en', 'Nothing found for “<b>x</b>”.');
+      DN.applyTextOnly('en');
+      const shown = [status.childElementCount, status.textContent];
+      DN.applyTextOnly('zh');
+      return shown;
+    })).toEqual([0, 'Nothing found for “<b>x</b>”.']);
     await page.locator('#hs-search-input').fill('白內障');
     await expect(page.locator('#hs-hub-status')).toHaveText(/^找到 \d+ 篇文章$/);
 
@@ -251,6 +262,21 @@ test.describe('language suggestion', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
     await expect(page.locator('#langToggle')).toHaveValue('zh');
     await context.close();
+  });
+
+  test('the language menu answers the suggestion, whether it is showing or not', async ({ browser, baseURL }) => {
+    for (const scroll of [0, 400]) {
+      const { context, page, bar } = await visit(browser, baseURL, 'en-US', '/blog/glaucoma-comprehensive-guide');
+      if (scroll) { await page.mouse.wheel(0, scroll); await expect(bar).toBeVisible(); }
+      await page.locator('#langToggle').dispatchEvent('pointerdown');
+      await expect(bar).toHaveCount(scroll ? 1 : 0);
+      await page.locator('#langToggle').selectOption('en');
+      await page.waitForTimeout(300);
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(300);
+      await expect(bar).toHaveCount(0);
+      await context.close();
+    }
   });
 
   test('no suggestion without a published English page, in the matching language, or after a choice', async ({ browser, baseURL }) => {

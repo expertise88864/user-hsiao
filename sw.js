@@ -604,7 +604,10 @@ async function saveArticles(items) {
       const held = await cache.match(item.url);
       if (held && held.headers.get('x-hs-rev') === item.rev &&
           Date.now() - Number(held.headers.get('x-hs-saved')) < SAVED_AGE) continue;
-      const resp = await fetch(item.url, { credentials: 'omit' });
+      // Scripts are served immutable for a year: ask for the version named by rev, or the
+      // browser's own cache answers with the one saved last time. Pages are revalidated.
+      const script = item.url.endsWith('.js');
+      const resp = await fetch(script ? item.url + '?v=' + item.rev : item.url, script ? { credentials: 'omit' } : { credentials: 'omit', cache: 'no-cache' });
       if (!resp.ok || resp.redirected || resp.type !== 'basic') continue;
       const headers = new Headers(resp.headers);
       headers.delete('content-encoding');   // the stored body is already decoded

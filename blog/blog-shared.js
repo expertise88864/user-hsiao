@@ -450,7 +450,7 @@
         const lang = toggle.value;
         if (!DN.LANG_KEY[lang]) return;
         DN.setLang(lang);
-        try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
+        DN.languageChosen();
         if (typeof onChange === 'function') onChange(lang);
       });
       return;
@@ -464,7 +464,7 @@
         const lang = btn.dataset.lang;
         if (!DN.LANG_KEY[lang]) return;
         DN.setLang(lang);
-        try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
+        DN.languageChosen();
         syncActive(lang);
         if (typeof onChange === 'function') onChange(lang);
       });
@@ -2537,6 +2537,7 @@
     }
     function say(zh, en) {
       if (!status) return;
+      status.setAttribute('data-hs-text', '');   // may quote what the reader typed
       status.setAttribute('data-zh', zh);
       status.setAttribute('data-en', en);
       status.textContent = DN.detectLang() === 'en' ? en : zh;
@@ -4609,6 +4610,11 @@
   // language and this page exists in it, offer the switch: never a redirect, only after the
   // reader has touched the page, and once. English pages store hs_lang=en by themselves, so
   // only hs_lang=zh, the language menu and this bar count as the reader's own answer.
+  DN.languageChosen = function () {
+    try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
+    const bar = document.getElementById('hs-lang-suggest');
+    if (bar) bar.remove();
+  };
   DN.suggestLanguage = function () {
     if (DN.editorPreview || DN.isAdminMode() || /^\/(?:exam|admin|offline|404)/.test(location.pathname)) return;
     try {
@@ -4624,8 +4630,11 @@
     const to = prefers === 'zh' ? location.pathname.replace(/^\/en(?=\/|$)/, '') || '/' : declared && new URL(declared.href).pathname;
     if (!to || document.querySelector('meta[name="robots"][content*="noindex"]') && prefers === 'en') return;
     const TOUCH = ['pointerdown', 'keydown', 'scroll'];
-    function show() {
+    function show(e) {
+      // Reaching for the language menu is an answer of its own.
+      if (e.target && e.target.closest && e.target.closest('#langToggle')) return;
       TOUCH.forEach(function (type) { window.removeEventListener(type, show, true); });
+      if (DN.detectLang() !== here) return;
       const zh = prefers === 'zh';
       const bar = document.createElement('div');
       bar.id = 'hs-lang-suggest';
@@ -4645,8 +4654,7 @@
         b.style.cssText = 'font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;cursor:pointer;border:1px solid ' +
           (primary ? '#3a5a7c;background:#3a5a7c;color:#fff' : 'var(--border,#dcd5c8);background:transparent;color:inherit');
         b.addEventListener('click', function () {
-          try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
-          bar.remove();
+          DN.languageChosen();
           act();
         });
         bar.appendChild(b);

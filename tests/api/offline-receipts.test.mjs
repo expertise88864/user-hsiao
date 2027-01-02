@@ -86,3 +86,24 @@ for(const reply of ['accepted','rejected','timeout','post-failed']) test('client
   if(reply==='accepted'||reply==='rejected')port.postMessage({queued:reply==='accepted'});
   assert.equal(await result,reply==='accepted');await Promise.resolve();assert.equal(registrations,reply==='accepted'?1:0);
 });
+
+test('saved articles: a new release is fetched by its own script address, pages are revalidated',async()=>{
+  const store=new Map(),asked=[];
+  const cache={keys:async()=>[...store.keys()].map(path=>({url:'https://hsiao.chendermatologist.com'+path})),
+    match:async path=>store.get(path),put:async(path,resp)=>{store.set(path,resp);},delete:async req=>store.delete(new URL(req.url).pathname)};
+  // The browser answers an address it already holds as immutable without asking the server.
+  const held=new Map();let release='1';
+  const {context}=worker({Headers,Response,caches:{open:async()=>cache},fetch:async(url,options)=>{
+    asked.push([url,options.cache||'']);
+    if(!held.has(url)||options.cache==='no-cache')held.set(url,'release '+release);
+    const resp=new Response(held.get(url));Object.defineProperty(resp,'type',{value:'basic'});return resp;}});
+  const script='/blog/blog-search.min.js',page='/blog/dry-eye-myths';
+  for(release of ['1','2']){
+    await context.saveArticles([{url:script,rev:release},{url:page,rev:release}]);
+    for(const path of [script,page]){
+      assert.equal(await store.get(path).clone().text(),'release '+release,path);
+      assert.equal(store.get(path).headers.get('x-hs-rev'),release);
+    }
+  }
+  assert.deepEqual(asked,[[script+'?v=1',''],[page,'no-cache'],[script+'?v=2',''],[page,'no-cache']]);
+});
