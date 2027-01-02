@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-<script src="/assets/trusted-types.js?v=20260752"></script>
+<script src="/assets/trusted-types.js?v=20260753"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>離線中 · HsiaoEye</title>
@@ -43,7 +43,7 @@
 <!-- ===== Google Analytics 4 + Consent Mode v2 + bot/prerender gate (id: G-0ZKDQP9DNH) ===== -->
 
 <!-- a11y-vt-applied --><meta name="view-transition" content="same-origin"><!-- i-series-applied -->
-<script defer src="/assets/telemetry.js?v=20260752"></script>
+<script defer src="/assets/telemetry.js?v=20260753"></script>
 </head>
 <body><style>.hs-skiplinks{position:absolute;left:-9999px;top:auto;z-index:9999}.hs-skiplinks:focus-within{position:fixed;top:8px;left:8px;display:flex;gap:6px}.hs-skiplinks a{background:#0c5159;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.2)}.hs-skiplinks a:focus{outline:2px solid #fff;outline-offset:2px}</style><nav class="hs-skiplinks" aria-label="Skip navigation"><a href="#main-content" data-zh="跳至主要內容" data-en="Skip to main content">跳至主要內容</a></nav><a href="#main-content" class="skip-to-main" data-zh="跳至主要內容" data-en="Skip to main content">跳至主要內容</a>
 <main id="main-content" role="main">
@@ -100,7 +100,7 @@
     // here so this page can render offline without loading blog-shared.js.
     var NAMES = {
       '/': { zh: '首頁', en: 'Home' },
-      '/blog/': { zh: '衛教文章索引', en: 'Article index' },
+      '/blog': { zh: '衛教文章索引', en: 'Article index' },
       '/about': { zh: '關於我', en: 'About' },
       '/tools': { zh: '眼科自我評估工具', en: 'Self-assessment tools' },
       '/blog/dry-eye-myths': { zh: '乾眼症 8 大迷思', en: '8 Dry-Eye Myths' },
@@ -125,16 +125,29 @@
           } catch (e) { /* ignore malformed */ }
         });
       });
-      var paths = Object.keys(seen)
-        .filter(function (p) { return NAMES[p]; })
-        .sort(function (a, b) { return a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b); });
-      if (!paths.length) return;
+      // The name of a saved article is the title of its saved copy.
+      var ARTICLE = /^\/(?:en\/)?blog\/[a-z0-9-]+$/;
+      var named = Object.keys(seen).filter(function (p) { return NAMES[p] || ARTICLE.test(p); }).map(function (p) {
+        if (NAMES[p]) return { path: p, name: NAMES[p][lang] || NAMES[p].zh };
+        return caches.match(p).then(function (r) { return r && r.ok ? r.text() : ''; }).then(function (html) {
+          var title = (html.match(/<title>([^<]+)<\/title>/) || [])[1];
+          if (!title) return null;
+          return { path: p, name: title.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').split(/\s*[|｜]\s*(?=[^|｜]*$)/)[0] };
+        });
+      });
+      return Promise.all(named);
+    }).then(function (items) {
+      items = (items || []).filter(Boolean).sort(function (a, b) {
+        var fixedA = NAMES[a.path] ? 0 : 1, fixedB = NAMES[b.path] ? 0 : 1;
+        return fixedA - fixedB || a.path.localeCompare(b.path);
+      });
+      if (!items.length) return;
       var frag = document.createDocumentFragment();
-      paths.forEach(function (p) {
+      items.forEach(function (item) {
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.href = p;
-        a.textContent = NAMES[p][lang] || NAMES[p].zh;
+        a.href = item.path;
+        a.textContent = item.name;
         li.appendChild(a);
         frag.appendChild(li);
       });

@@ -64,7 +64,8 @@ def main() -> int:
         if "immutable" in cache_control or "no-store" in cache_control:
             errors.append(f"{source}: generated JSON must not be immutable or no-store")
 
-    shared = SHARED.read_text(encoding="utf-8")
+    # The search-index fetch lives in the on-demand search bundle (D-39).
+    shared = SHARED.read_text(encoding="utf-8") + (ROOT / "blog" / "blog-search.js").read_text(encoding="utf-8")
     if re.search(r"fetch\('/assets/search-index\.json',\s*\{[^}]*cache:\s*['\"]no-store['\"]", shared):
         errors.append("Cmd+K search-index fetch should not use cache: 'no-store'")
 

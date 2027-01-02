@@ -450,6 +450,7 @@
         const lang = toggle.value;
         if (!DN.LANG_KEY[lang]) return;
         DN.setLang(lang);
+        try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
         if (typeof onChange === 'function') onChange(lang);
       });
       return;
@@ -463,6 +464,7 @@
         const lang = btn.dataset.lang;
         if (!DN.LANG_KEY[lang]) return;
         DN.setLang(lang);
+        try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
         syncActive(lang);
         if (typeof onChange === 'function') onChange(lang);
       });
@@ -1347,17 +1349,29 @@
     });
   };
 
+  // ---------- parts downloaded when they are needed (D-38, D-39) ----------
+  // 'search' | 'calc' | 'reading' -> blog/blog-<name>.min.js. A failed download can be tried again.
+  const PART_VERSION = '?v=20260753';
+  const parts = {};
+  DN.loadPart = function (name) {
+    if (!parts[name]) {
+      parts[name] = new Promise(function (resolve, reject) {
+        const s = document.createElement('script');
+        s.src = '/blog/blog-' + name + '.min.js' + PART_VERSION;
+        s.async = true;
+        s.onload = function () { s.remove(); resolve(); };
+        s.onerror = function () { s.remove(); delete parts[name]; reject(new Error('blog-' + name)); };
+        document.head.appendChild(s);
+      });
+    }
+    return parts[name];
+  };
+
   // ---------- reading tools for articles and exam chapters (D-38) ----------
   // Contents and text-size sheet, folded references, whole-screen drawings and
   // row blocks for wide tables; the other pages never download them.
   DN.loadReading = function () {
-    if (DN._readingLoading || DN.isAdminMode()) return;
-    DN._readingLoading = true;
-    const s = document.createElement('script');
-    s.src = '/blog/blog-reading.min.js?v=20260752';
-    s.async = true;
-    s.onerror = function () { s.remove(); DN._readingLoading = false; };
-    document.head.appendChild(s);
+    if (!DN.isAdminMode()) DN.loadPart('reading').catch(function () {});
   };
 
   // ---------- #hs-author-bio mount (now empty) ----------
@@ -2490,6 +2504,17 @@
   // (CSS cap). A search or chip lists every match under the hub, where the
   // reader is looking; 最新文章 above it stays as it is, so nothing jumps.
   DN.HOME_CAP = 5;
+  // Once the typing stops: the query with a mistyped name put right, if there is one (blog-search.js).
+  DN.correctLater = function (input, use) {
+    const typed = input.value;
+    setTimeout(function () {
+      if (input.value !== typed) return;
+      DN.loadPart('search').then(function () {
+        const fixed = input.value === typed && DN.correctQuery(typed);
+        if (fixed) use(fixed);
+      }, function () {});
+    }, 300);
+  };
   DN.bindHomeHub = function () {
     var hub = document.getElementById('hs-hub');
     var list = document.getElementById('hs-article-list');
@@ -2516,8 +2541,10 @@
       status.setAttribute('data-en', en);
       status.textContent = DN.detectLang() === 'en' ? en : zh;
     }
-    function apply() {
-      var q = input.value.trim().toLowerCase();
+    // `fixed`: the query with a mistyped name put right, tried when the typed one finds nothing.
+    function apply(fixed) {
+      var typed = input.value.trim();
+      var q = (typeof fixed === 'string' ? fixed : typed).toLowerCase();
       var cards = Array.prototype.slice.call(list.querySelectorAll('.article-list-item'));
       var filtering = !!(q || active);
       var shown = 0;
@@ -2548,8 +2575,11 @@
         var name = active.querySelector('[data-zh]');
         say((name ? name.getAttribute('data-zh') : '') + '：' + shown + ' 篇文章',
           (name ? name.getAttribute('data-en') : '') + ': ' + shown + ' article' + (shown === 1 ? '' : 's'));
+      } else if (typeof fixed === 'string') {
+        say('找不到「' + typed + '」，改找「' + fixed + '」：' + shown + ' 篇文章', 'Nothing found for “' + typed + '”. Showing “' + fixed + '”: ' + shown + ' article' + (shown === 1 ? '' : 's'));
       } else {
         say('找到 ' + shown + ' 篇文章', shown + ' article' + (shown === 1 ? '' : 's') + ' found');
+        if (!shown) DN.correctLater(input, apply);
       }
     }
     function press(chip) {
@@ -2572,7 +2602,7 @@
         }
       });
     });
-    input.addEventListener('input', apply);
+    input.addEventListener('input', function () { apply(); });
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { input.value = ''; apply(); }
     });
@@ -2599,211 +2629,70 @@
       '#hs-cmdk-results .row{display:flex;flex-direction:column;gap:2px;padding:10px 20px;cursor:pointer;border-left:3px solid transparent;text-decoration:none;color:var(--ink,#0f172a)}' +
       '#hs-cmdk-results .row.active{background:var(--blue-soft,#e3edf6);border-left-color:var(--blue-deep,#243b56)}' +
       '#hs-cmdk-results .row .t{font-family:"Noto Serif TC",Georgia,serif;font-size:14.5px;font-weight:600;line-height:1.4}' +
-      '#hs-cmdk-results .row .m{font-size:11.5px;color:var(--muted,#8b8378);font-family:"Noto Sans TC",sans-serif;letter-spacing:.06em}' +
-      '#hs-cmdk-results .row .s{font-size:12px;color:var(--muted,#6e6759);line-height:1.5;letter-spacing:0;font-family:"Noto Sans TC",system-ui,sans-serif}' +
+      '#hs-cmdk-results .row .m{font-size:12px;color:var(--ink-2,#4a443c);font-family:"Noto Sans TC",sans-serif;letter-spacing:.06em}' +
+      '#hs-cmdk-results .row .s{font-size:12.5px;color:var(--ink-2,#4a443c);line-height:1.5;letter-spacing:0;font-family:"Noto Sans TC",system-ui,sans-serif}' +
+      '#hs-cmdk-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
+      '#hs-cmdk-results .hs-cmdk-note{padding:10px 20px;font-size:13px;line-height:1.6;color:var(--ink-2,#4a443c)}' +
+      '#hs-cmdk-results mark{background:#fde9a8;color:inherit;border-radius:2px;padding:0 1px}' +
+      ':root[data-theme="dark"] #hs-cmdk-results mark{background:rgba(234,179,8,.32)}' +
       '#hs-cmdk-empty{padding:24px;text-align:center;font-size:13px;color:var(--muted,#8b8378)}' +
       '#hs-cmdk-results .hs-cmdk-group{padding:8px 20px 4px;font-size:11px;color:var(--muted,#6e6759);border-top:1px solid var(--line,#ebe4d8);margin-top:6px;letter-spacing:.08em}' +
       '#hs-cmdk-results .row.sub{padding-left:36px}' +
       '#hs-cmdk-results .row.sub .t{font-size:13.5px;font-weight:500}' +
-      '#hs-cmdk-foot{padding:10px 20px;border-top:1px solid var(--border,#dcd5c8);font-size:11px;color:var(--muted,#8b8378);font-family:"Noto Sans TC",sans-serif;letter-spacing:.04em;display:flex;gap:14px;flex-wrap:wrap;background:var(--mint-soft,#dde7e2)}' +
-      '#hs-cmdk-foot kbd{padding:1px 6px;border:1px solid var(--border,#dcd5c8);border-radius:3px;background:#fff;font-family:inherit;font-size:10.5px}';
+      '#hs-cmdk-foot{padding:10px 20px;border-top:1px solid var(--border,#dcd5c8);font-size:11px;color:var(--ink-2,#4a443c);font-family:"Noto Sans TC",sans-serif;letter-spacing:.04em;display:flex;gap:14px;flex-wrap:wrap;background:var(--mint-soft,#dde7e2)}' +
+      '#hs-cmdk-foot kbd{padding:1px 6px;border:1px solid var(--border,#dcd5c8);border-radius:3px;background:#fff;color:#4a443c;font-family:inherit;font-size:10.5px}';
     document.head.appendChild(st);
 
     var overlay = document.createElement('div');
     overlay.id = 'hs-cmdk-overlay';
     overlay.innerHTML =
-      // A-03: was a hard-coded Chinese aria-label, announced verbatim on /en/.
-      '<div id="hs-cmdk-modal" role="dialog" aria-label="' + (DN.detectLang && DN.detectLang() === 'en' ? 'Search' : '搜尋') + '">' +
-        '<input id="hs-cmdk-input" type="text" placeholder="搜尋文章 / 主題⋯ (按 Esc 關閉)" autocomplete="off" spellcheck="false" />' +
+      '<div id="hs-cmdk-modal" role="dialog">' +   // labels in the page's language: setLabels()
+        '<input id="hs-cmdk-input" type="text" autocomplete="off" spellcheck="false" />' +
+        '<div id="hs-cmdk-status" role="status"></div>' +
         '<div id="hs-cmdk-results"></div>' +
-        '<div id="hs-cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 移動</span><span><kbd>Enter</kbd> 開啟</span><span><kbd>Esc</kbd> 關閉</span></div>' +
+        '<div id="hs-cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> <span data-k="move"></span></span><span><kbd>Enter</kbd> <span data-k="open"></span></span><span><kbd>Esc</kbd> <span data-k="close"></span></span></div>' +
       '</div>';
     document.body.appendChild(overlay);
 
     var input = overlay.querySelector('#hs-cmdk-input');
     var results = overlay.querySelector('#hs-cmdk-results');
-    var activeIdx = 0;
-    var currentMatches = [];
-
-    function cmdkLang() {
-      return ((DN.detectLang && DN.detectLang()) || (location.pathname.indexOf('/en/') === 0 ? 'en' : 'zh')) === 'en' ? 'en' : 'zh';
+    // The dialog opens at once (the phone keyboard only comes up inside the tap); the
+    // index, the matching and the exam notes are in blog/blog-search.js (D-39).
+    var engine = null;
+    function en() { return DN.detectLang() === 'en'; }
+    function rows() { return Array.prototype.slice.call(results.querySelectorAll('a.row')); }
+    function setLabels() {
+      var e = en();
+      overlay.querySelector('#hs-cmdk-modal').setAttribute('aria-label', e ? 'Search' : '搜尋');
+      input.placeholder = e ? 'Search articles and topics (Esc to close)' : '搜尋文章 / 主題⋯ (按 Esc 關閉)';
+      input.setAttribute('aria-label', e ? 'Search articles and topics' : '搜尋文章與主題');
+      [['move', '移動', 'Move'], ['open', '開啟', 'Open'], ['close', '關閉', 'Close']].forEach(function (k) {
+        overlay.querySelector('[data-k="' + k[0] + '"]').textContent = e ? k[2] : k[1];
+      });
     }
-    function cmdkStaticPages() {
-      var en = cmdkLang() === 'en';
-      var p = en ? '/en' : '';
-      return en ? [
-        { title: 'Eye Tools', meta: 'Tools · Dry-eye symptoms / DEQ-5 / SE', url: p + '/tools', search: 'tools calculator osdi deq snellen logmar spherical equivalent floaters' },
-        { title: 'Topic Map', meta: 'Topics', url: p + '/blog/topics', search: 'topics topic map glaucoma cataract myopia dry eye floaters' },
-        { title: 'About the Author', meta: 'About', url: p + '/about', search: 'about author Min-Chien Hsiao ophthalmology' },
-        { title: 'Article Index', meta: 'Articles', url: p + '/blog/', search: 'blog articles index education ophthalmology' },
-        { title: 'Privacy Policy', meta: 'Privacy', url: p + '/privacy', search: 'privacy policy' }
-      ] : [
-        { title: '眼科衛教工具', meta: 'Tools · 症狀檢視與計算', url: '/tools', search: 'tools 量表 計算 osdi deq snellen logmar se 球面 飛蚊' },
-        { title: '主題地圖', meta: 'Topic Map', url: '/blog/topics', search: 'topics 主題 地圖 青光眼 白內障 近視 乾眼 飛蚊' },
-        { title: '關於作者', meta: 'About', url: '/about', search: 'about 作者 蕭閔謙 眼科' },
-        { title: '衛教文章索引', meta: 'Articles', url: '/blog/', search: 'blog articles 文章 索引 衛教' },
-        { title: '眼科專科醫師考試重點及考題', meta: 'Exam · 專科考試筆記', url: '/exam', search: 'exam bcsc 專科 考試 考題 重點 筆記 讀書' },
-        { title: '隱私權政策', meta: 'Privacy', url: '/privacy', search: 'privacy 隱私' }
-      ];
+    function note(text, links) {
+      results.textContent = '';
+      var box = document.createElement('div');
+      box.className = 'hs-cmdk-note';
+      box.textContent = text;
+      results.appendChild(box);
+      if (!links) return;
+      var a = document.createElement('a');
+      a.className = 'row';
+      a.href = (en() ? '/en' : '') + '/blog';
+      a.textContent = en() ? 'Article index' : '衛教文章索引';
+      results.appendChild(a);
     }
-    function indexRowsFromGenerated(rows) {
-      var want = cmdkLang() === 'en' ? 'en' : 'zh-Hant-TW';
-      return (rows || []).filter(function (item) {
-        return item && item.lang === want && item.url && item.title;
-      }).map(function (item) {
-        var headings = Array.isArray(item.h) ? item.h.join(' ') : '';
-        return {
-          title: item.title || item.slug,
-          meta: ((item.tag || '') + (item.updated || item.date ? ' · ' + (item.updated || item.date) : '')).replace(/^ · /, ''),
-          snippet: item.snippet || '',
-          url: item.url,
-          search: [
-            item.title, item.tag, item.slug, item.snippet, headings
-          ].join(' ').toLowerCase()
-        };
-      }).concat(cmdkStaticPages());
-    }
-    function buildIndex() {
-      var en = cmdkLang() === 'en';
-      var _searchUrlPrefix = en ? '/en' : '';
-      var idx = [];
-      (DN.ARTICLES || []).forEach(function (a) {
-        if (DN.isStub && DN.isStub(a.slug)) return;
-        idx.push({
-          title: (en && a.title_en ? a.title_en : a.title) || a.slug,
-          meta: ((en ? (a.tag_en || a.tag) : (a.tag || a.tag_en)) || '') + ' · ' + (a.updated || a.date || ''),
-          url: en && DN.hasEnglishMirror && !DN.hasEnglishMirror(a.slug) ? '/blog/' + a.slug : _searchUrlPrefix + '/blog/' + a.slug,
-          search: ((a.title || '') + ' ' + (a.title_en || '') + ' ' + (a.tag || '') + ' ' + (a.tag_en || '') + ' ' + a.slug).toLowerCase()
+    function start() {
+      if (engine) { engine.opened(); return; }
+      note(en() ? 'Loading search…' : '搜尋載入中…');
+      DN.loadPart('search').then(function () {
+        if (!engine) engine = DN.createSearch({
+          overlay: overlay, input: input, results: results, status: overlay.querySelector('[role="status"]'), rows: rows
         });
-      });
-      return idx.concat(cmdkStaticPages());
-    }
-    var INDEX = null;
-    var _cmdkIndexPromise = null;
-    function loadGeneratedSearchIndex() {
-      if (_cmdkIndexPromise) return _cmdkIndexPromise;
-      _cmdkIndexPromise = fetch('/assets/search-index.json')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (rows) {
-          if (!Array.isArray(rows)) return false;
-          INDEX = indexRowsFromGenerated(rows);
-          return true;
-        })
-        .catch(function () { return false; });
-      return _cmdkIndexPromise;
-    }
-
-    // Exam notes (2026-11-03, ported from the dermatology site): /exam/nav-search.json,
-    // generated by _gen_exam.py, lists the chapters with notes and their section headings.
-    // Matches are listed after the article results, never instead of them. Since
-    // 2026-12-13 the exam area is for signed-in readers only: the index comes with the
-    // session cookie, and a signed-out reader (401) gets no exam matches and no retries.
-    var EXAM = null;
-    var _cmdkExamPromise = null;
-    var _cmdkExamDenied = false;
-    // Exam rows show only once the server has confirmed the session for the current opening
-    // of the search (the reader may have logged out in another tab since the index was
-    // fetched, or while it was being fetched); an answer that belongs to an earlier opening
-    // does not count.
-    var _cmdkExamOk = false;
-    var _cmdkOpening = 0;
-    var MAX_EXAM = 5;
-    function examNorm(text) {
-      var s = String(text || '');
-      if (s.normalize) s = s.normalize('NFKC');
-      return s.toLowerCase().replace(/[\-‐-―_\/]/g, ' ').replace(/\s+/g, ' ').trim();
-    }
-    function examHas(text, word) {
-      // A short Latin query (RP, VKH) matches whole words only, as in the exam hub search.
-      if (/^[a-z0-9]{1,6}$/.test(word)) return new RegExp('(^|[^a-z0-9])' + word + 's?(?![a-z0-9])').test(text);
-      return text.indexOf(word) >= 0;
-    }
-    function loadExamIndex() {
-      if (cmdkLang() === 'en' || _cmdkExamDenied) return Promise.resolve(false);
-      if (_cmdkExamPromise) return _cmdkExamPromise;
-      var script = document.querySelector('script[src^="/blog/blog-shared"]');
-      var v = script ? (script.getAttribute('src').split('?v=')[1] || '') : '';
-      _cmdkExamPromise = fetch('/exam/nav-search.json' + (v ? '?v=' + encodeURIComponent(v) : ''), { credentials: 'same-origin' })
-        .then(function (r) {
-          if (r.status === 401) _cmdkExamDenied = true;
-          return r.ok ? r.json() : null;
-        })
-        .then(function (rows) {
-          if (!Array.isArray(rows)) throw new Error('exam index');
-          EXAM = [];
-          rows.forEach(function (row) {
-            if (!Array.isArray(row) || !/^\d+-\d+$/.test(String(row[0]))) return;
-            var label = String(row[1] || '');
-            var title = String(row[2] || '');
-            var names = Array.isArray(row[4]) ? row[4].map(String) : [];
-            EXAM.push({
-              url: '/exam/bcsc' + row[0], label: label, title: title,
-              norm: examNorm(label + ' ' + title + ' ' + names.join(' ')),
-              exact: [title].concat(names).map(examNorm),
-              heads: (Array.isArray(row[3]) ? row[3] : []).filter(function (h) {
-                return Array.isArray(h) && /^[A-Za-z0-9_-]+$/.test(String(h[0]));
-              }).map(function (h) { return { id: String(h[0]), text: String(h[1] || ''), norm: examNorm(h[1]) }; })
-            });
-          });
-          return true;
-        })
-        .catch(function () { _cmdkExamPromise = null; return false; });
-      return _cmdkExamPromise;
-    }
-    function recheckExam(opening) {
-      return fetch('/api/exam/data?check=1', { credentials: 'same-origin', cache: 'no-store' })
-        .then(function (r) {
-          if (opening !== _cmdkOpening) return false;
-          if (r.status === 204) { _cmdkExamOk = true; return true; }
-          EXAM = null;
-          _cmdkExamPromise = null;
-          _cmdkExamDenied = true;
-          return false;
-        })
-        .catch(function () { return false; });
-    }
-    function examMatches(q) {
-      q = examNorm(q);
-      if (!EXAM || !_cmdkExamOk || !q) return [];
-      var words = q.split(' ');
-      var hits = [];
-      EXAM.forEach(function (ch) {
-        var heads = ch.heads.filter(function (h) { return words.every(function (w) { return examHas(h.norm, w); }); });
-        var inTitle = words.every(function (w) { return examHas(ch.norm, w); });
-        if (!inTitle && !heads.length) return;
-        var exact = ch.exact.indexOf(q) >= 0;
-        hits.push({ ch: ch, heads: heads, score: exact ? 99 : inTitle ? 95 : 70 + Math.min(heads.length, 9) });
-      });
-      hits.sort(function (a, b) { return b.score - a.score; });
-      var rows = [];
-      hits.slice(0, MAX_EXAM).forEach(function (hit) {
-        rows.push({ title: hit.ch.label + ' ' + hit.ch.title, meta: '專科考試筆記', url: hit.ch.url });
-        hit.heads.slice(0, 2).forEach(function (h) {
-          rows.push({ sub: true, title: '› ' + h.text, meta: hit.ch.label, url: hit.ch.url + '#' + h.id });
-        });
-      });
-      return rows;
-    }
-    function appendExamRows(rows, offset) {
-      if (!rows.length) return;
-      var header = document.createElement('div');
-      header.className = 'hs-cmdk-group';
-      header.textContent = '專科考試筆記';
-      results.appendChild(header);
-      rows.forEach(function (m, i) {
-        var a = document.createElement('a');
-        a.className = 'row' + (m.sub ? ' sub' : '') + (offset + i === 0 ? ' active' : '');
-        a.href = m.url;
-        a.setAttribute('data-idx', String(offset + i));
-        var t = document.createElement('span');
-        t.className = 't';
-        t.textContent = m.title;
-        var meta = document.createElement('span');
-        meta.className = 'm';
-        meta.textContent = m.meta;
-        a.appendChild(t);
-        a.appendChild(meta);
-        results.appendChild(a);
+        if (overlay.classList.contains('open')) engine.opened();
+      }, function () {
+        if (overlay.classList.contains('open')) note(en() ? 'Search is not available right now.' : '搜尋暫時無法使用，可以先看文章索引：', true);
       });
     }
 
@@ -2812,18 +2701,6 @@
     // escape to the page behind it (WCAG 2.4.3 Focus Order violation).
     var _cmdkPrevFocus = null;
     function open() {
-      if (!INDEX) INDEX = buildIndex();
-      loadGeneratedSearchIndex().then(function (changed) {
-        if (changed && overlay.classList.contains('open')) render(input.value);
-      });
-      var opening = ++_cmdkOpening;
-      _cmdkExamOk = false;
-      if (cmdkLang() !== 'en' && !_cmdkExamDenied) {
-        Promise.all([loadExamIndex(), recheckExam(opening)]).then(function (done) {
-          if (done[0] !== false && done[1] && opening === _cmdkOpening && EXAM
-              && overlay.classList.contains('open') && input.value.trim()) render(input.value);
-        });
-      }
       _cmdkPrevFocus = document.activeElement;
       var modal = overlay.querySelector('#hs-cmdk-modal');
       if (modal) {
@@ -2832,14 +2709,14 @@
       }
       overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
+      setLabels();
       input.value = '';
       input.focus();
-      render('');
+      start();
     }
     function close() {
       overlay.classList.remove('open');
-      _cmdkOpening += 1;   // answers still on their way belong to a closed search
-      _cmdkExamOk = false;
+      if (engine) engine.closed();
       document.body.style.overflow = '';
       // Restore focus to whichever element opened the modal (typically the
       // header search button) so keyboard users don't lose their place.
@@ -2863,139 +2740,26 @@
         e.preventDefault(); first.focus();
       }
     });
-    // Keep the audited command-search boundary while sharing the complete
-    // plaintext/attribute escaping implementation with other catalog sinks.
-    function cmdkEscape(value) { return attrEsc(value); }
-    function render(q) {
-      q = (q || '').toLowerCase().trim();
-      var matches = require('./reader-search.js').rankSearch(INDEX, q);
-      var exam = examMatches(q);
-      currentMatches = matches.concat(exam);
-      activeIdx = 0;
-      if (!matches.length && exam.length) {
-        results.textContent = '';
-        appendExamRows(exam, 0);
-        return;
-      }
-      if (!matches.length) {
-        var en = cmdkLang() === 'en';
-        var prefix = en ? '/en' : '';
-        results.innerHTML = '<div id="hs-cmdk-empty">' + (en ? 'No matching articles. Try a shorter topic, or browse:' : '找不到符合的文章。可試試較短的疾病名稱，或瀏覽：') +
-          '<p><a href="' + prefix + '/blog/topics">' + (en ? 'Topic map' : '主題地圖') + '</a> · <a href="' + prefix + '/tools">' + (en ? 'Tools and scales' : '工具與量表') + '</a></p></div>';
-        return;
-      }
-      results.innerHTML = matches.map(function (m, i) {
-        return '<a class="row' + (i === 0 ? ' active' : '') + '" href="' + cmdkEscape(m.url) + '" data-idx="' + i + '">' +
-          '<span class="t">' + cmdkEscape(m.title) + '</span>' +
-          '<span class="m">' + cmdkEscape(m.meta || '') + '</span>' +
-          (m.snippet ? '<span class="s">' + cmdkEscape(String(m.snippet).slice(0, 96)) + '</span>' : '') +
-        '</a>';
-      }).join('');
-      appendExamRows(exam, matches.length);
+    function setActive(step) {
+      var list = rows();
+      if (!list.length) return;
+      var at = list.findIndex(function (r) { return r.classList.contains('active'); });
+      at = Math.max(0, Math.min(list.length - 1, at + step));
+      list.forEach(function (r, j) { r.classList.toggle('active', j === at); });
+      list[at].scrollIntoView({ block: 'nearest' });
     }
-    function setActive(i) {
-      activeIdx = Math.max(0, Math.min(currentMatches.length - 1, i));
-      var rows = results.querySelectorAll('.row');
-      rows.forEach(function (r, j) { r.classList.toggle('active', j === activeIdx); });
-      var act = rows[activeIdx];
-      if (act) act.scrollIntoView({ block: 'nearest' });
-    }
-    function go() { var m = currentMatches[activeIdx]; if (m) location.href = m.url; }
 
-    // PageFind full-text augmentation: after the fast static title search,
-    // asynchronously fetch full-text hits from /pagefind/ and append them
-    // below the title results. Loads lazily on first query.
-    var _pfMod = null;
-    var _pfPending = null;
-    async function augmentWithPagefind(q) {
-      if (!q || q.length < 2) return;
-      try {
-        if (!_pfMod) {
-          if (!_pfPending) _pfPending = import('/pagefind/pagefind.js').catch(function(e){
-            // v37.24 — surface fetch failure to the user instead of silent dead state
-            var fb = document.getElementById('hs-cmdk-pf-fallback');
-            if (!fb) {
-              fb = document.createElement('div');
-              fb.id = 'hs-cmdk-pf-fallback';
-              fb.style.cssText = 'padding:10px 20px;font-size:11.5px;color:var(--muted,#6e6759);border-top:1px solid var(--line,#ebe4d8)';
-              fb.textContent = '⚠ 全文搜尋暫時無法使用，標題搜尋仍可用';
-              if (results) results.appendChild(fb);
-            }
-            return null;
-          });
-          _pfMod = await _pfPending;
-          if (!_pfMod) return;  // pagefind index not built — fallback msg shown
-          // v37.18 — restrict the search index to the active site language.
-          // PageFind builds one index per language; without this filter,
-          // searching on /en/ returned ZH hits (the default index union).
-          try {
-            var curLang = (DN.detectLang && DN.detectLang()) || 'zh';
-            var pfLang = curLang === 'en' ? 'en' : 'zh-hant-tw';
-            if (_pfMod.options) {
-              await _pfMod.options({ language: pfLang });
-            } else if (_pfMod.init) {
-              await _pfMod.init();
-              if (_pfMod.options) await _pfMod.options({ language: pfLang });
-            }
-          } catch (e) { /* older pagefind version — ignore */ }
-        }
-        // v37.18 — language filter: pagefind.search accepts a `filters`
-        // object; pass the current site language as a soft preference.
-        var curLang2 = (DN.detectLang && DN.detectLang()) || 'zh';
-        var pfLang2 = curLang2 === 'en' ? 'en' : 'zh-hant-tw';
-        var search = await _pfMod.search(q, { language: pfLang2 });
-        if (!search || !search.results || !search.results.length) {
-          // Retry without language filter as a fallback
-          search = await _pfMod.search(q);
-        }
-        if (!search || !search.results || !search.results.length) return;
-        // Only run if the current query is still the same (debounce)
-        if (input.value.trim().toLowerCase() !== q.toLowerCase()) return;
-        var hits = await Promise.all(search.results.slice(0, 5).map(function(r){ return r.data(); }));
-        // Dedup: skip URLs already in static results
-        var staticUrls = Array.prototype.map.call(results.querySelectorAll('.row'), function(a){ return a.getAttribute('href'); });
-        hits = hits.filter(function(h){
-          var url = h && h.url ? String(h.url) : '';
-          var activeEn = cmdkLang() === 'en';
-          var slug = (url.match(/\/blog\/([^/#?]+)/) || [])[1];
-          if (!url || staticUrls.indexOf(url) >= 0) return false;
-          if (slug && DN.isStub && DN.isStub(slug)) return false;
-          if (activeEn) return url.indexOf('/en/') === 0;
-          return url.indexOf('/en/') !== 0;
-        });
-        if (!hits.length) return;
-        // Append section header + hit rows
-        var header = document.createElement('div');
-        header.style.cssText = 'padding:8px 20px 4px;font-size:10.5px;color:var(--muted,#8b8378);border-top:1px solid var(--line,#ebe4d8);margin-top:6px;letter-spacing:.08em;text-transform:uppercase';
-        header.textContent = '🔎 文章內文相關';
-        results.appendChild(header);
-        hits.forEach(function(h) {
-          var a = document.createElement('a');
-          a.className = 'row';
-          a.href = h.url;
-          var t = document.createElement('span'); t.className = 't';
-          t.textContent = (h.meta && h.meta.title) || h.url;
-          var m = document.createElement('span'); m.className = 'm';
-          // textContent on excerpt to strip <mark> tags safely (Trusted Types friendly)
-          var tmp = document.createElement('div'); tmp.innerHTML = h.excerpt || '';
-          m.textContent = (tmp.textContent || '').slice(0, 90);
-          a.appendChild(t); a.appendChild(m);
-          results.appendChild(a);
-        });
-      } catch (e) { /* silent — fallback to static results */ }
-    }
     // v37.29 — GA4: track when user actually types a query (debounced
     // so 一字一個 event 不會 over-report; fire after 500ms of stable input)
     var _searchEvtTimer = null;
     input.addEventListener('input', function () {
-      render(input.value);
-      augmentWithPagefind(input.value.trim());
+      if (engine) engine.search();
       clearTimeout(_searchEvtTimer);
       _searchEvtTimer = setTimeout(function () {
         var q = input.value.trim();
         if (q.length < 2) return;
         // GA4: just length (privacy-preserving).
-        if (DN.gaEvent) DN.gaEvent('search_query', { query_len: q.length, result_count: currentMatches.length });
+        if (DN.gaEvent) DN.gaEvent('search_query', { query_len: q.length, result_count: rows().length });
         // v37.40 — POST to /api/search-log. The endpoint is rate-limited and
         // logs ONLY when env SEARCH_LOG_ENABLED=1; otherwise 204 no-op. The
         // author uses /api/admin/search-log to spot content gaps. We do not
@@ -3013,9 +2777,9 @@
       }, 500);
     });
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1); }
-      else if (e.key === 'Enter') { e.preventDefault(); go(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); var act = results.querySelector('a.row.active'); if (act) location.href = act.href; }
       else if (e.key === 'Escape') { close(); }
     });
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
@@ -3288,7 +3052,7 @@
     if (DN._vitalsBound) return;
     DN._vitalsBound = true;
     var vitalsScript = document.createElement('script');
-    vitalsScript.src = '/assets/vitals.min.js?v=20260752';
+    vitalsScript.src = '/assets/vitals.min.js?v=20260753';
     vitalsScript.addEventListener('load', function () {
       if (window.HsiaoVitals) window.HsiaoVitals.observeVitals(send);
     });
@@ -3333,325 +3097,13 @@
     } catch (e) {}
   };
 
-  // =====================================================================
-  // CALCULATOR FRAMEWORK (DermNotes-parity)
-  // ---------------------------------------------------------------------
-  // Generic config-driven calculator builder used by all ophth calculators.
-  // Each calculator declares: id, title, sub-text, rows (number/select/buttons),
-  // calc(values) → { score, band, bg, fg, interp }, and disclaimer.
-  // Calculators auto-mount inside <article.max-w-3xl> (article context) or
-  // inside any <div data-calc="<name>"> placeholder (e.g. on /tools).
-  // =====================================================================
-  DN.calcStyles = function () {
-    if (document.getElementById('hs-calc-css')) return;
-    var st = document.createElement('style');
-    st.id = 'hs-calc-css';
-    st.textContent =
-      '.hs-calc{background:#fff;border:1px solid var(--border,#dcd5c8);border-radius:14px;padding:18px 22px;margin:24px 0;box-shadow:0 8px 24px -14px rgba(58,90,124,.2)}' +
-      '.hs-calc h3.hs-calc-title{font-family:\'Noto Serif TC\',Georgia,serif;font-size:18px;font-weight:700;color:#0f172a;margin:0 0 4px}' +
-      '.hs-calc .hs-calc-sub{font-size:12.5px;color:#5e574e;margin-bottom:14px;line-height:1.6}' +
-      '.hs-calc-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ebe4d8}' +
-      '.hs-calc-row:first-of-type{border-top:0}' +
-      '.hs-calc-row label{font-size:13.5px;color:#2a2620;font-weight:600}' +
-      '.hs-calc-row .hs-calc-hint{display:block;font-size:11.5px;color:#6e6759;font-weight:400;margin-top:2px;line-height:1.4}' +
-      '.hs-calc-input{width:90px;padding:6px 10px;border:1px solid var(--border,#dcd5c8);border-radius:8px;font-size:14px;text-align:center;color:#0f172a;font-weight:700;background:#fff}' +
-      '.hs-calc-input:focus{outline:none;border-color:rgba(58,90,124,.6);box-shadow:0 0 0 3px rgba(143,179,212,.20)}' +
-      '.hs-calc-result{margin-top:14px;padding:14px 16px;background:linear-gradient(135deg,#e3edf6,#f0f6f4);border:1px solid #b8cfe3;border-radius:12px}' +
-      '.hs-calc-score{font-family:\'Noto Serif TC\',Georgia,serif;font-size:32px;font-weight:800;color:#243b56;line-height:1;margin:0}' +
-      '.hs-calc-band{display:inline-block;margin-left:10px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;letter-spacing:.04em;vertical-align:middle}' +
-      '.hs-calc-interp{font-size:13px;color:#0f172a;line-height:1.7;margin-top:6px}' +
-      '.hs-calc-disclaimer{font-size:11px;color:#6e6759;margin-top:10px;line-height:1.6;font-style:italic}' +
-      '.hs-calc-tools-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:6px 12px;border-radius:9999px;background:var(--mint-soft,#dde7e2);color:#243b56;font-size:12px;font-weight:700;text-decoration:none;border:1px solid #b8cfe3}' +
-      '.hs-calc-tools-link:hover{background:#b8cfe3}' +
-      '.hs-radio-group{display:flex;gap:6px;flex-wrap:wrap}' +
-      '.hs-radio-group button{padding:5px 10px;border-radius:8px;border:1px solid var(--border,#dcd5c8);background:#fff;font-size:12.5px;font-weight:600;color:#5e574e;cursor:pointer;min-width:34px}' +
-      '.hs-radio-group button.active{background:linear-gradient(180deg,#8fb3d4,#243b56);color:#fff;border-color:transparent}';
-    document.head.appendChild(st);
+  // ---------- calculators (blog/blog-calc.js, D-39) ----------
+  // Downloaded only on /tools, in exam notes with a calculator, and in the articles that end with one.
+  DN.CALC_ARTICLES = ['dry-eye-myths', 'pediatric-myopia-control', 'floaters-retinal-detachment'];
+  DN.loadCalculators = function (onReady) {
+    if (!document.querySelector('[data-calc]') && DN.CALC_ARTICLES.indexOf(DN.currentSlug && DN.currentSlug()) < 0) return;
+    DN.loadPart('calc').then(function () { DN.mountCalculators(); onReady(); }, function () {});
   };
-
-  // Generic builder. cfg: { id, tool, title, sub, rows[], calc(v)->result, disclaimer, toolsAnchor?, mountSel? }
-  DN._buildCalc = function (cfg) {
-    DN.calcStyles();
-    // mountSel can be a CSS selector for a specific placeholder; otherwise mount after article
-    var mountAfter = null, mountInto = null;
-    if (cfg.mountSel) {
-      mountInto = document.querySelector(cfg.mountSel);
-      if (!mountInto) return null;
-    } else {
-      mountAfter = document.querySelector('article.max-w-3xl');
-      if (!mountAfter) return null;
-    }
-    if (document.getElementById(cfg.id)) return null;
-
-    var rowsHTML = (cfg.rows || []).map(function (r, index) {
-      var inputId = attrEsc(cfg.id + '-field-' + index);
-      var hint = r.hint ? '<span class="hs-calc-hint">' + r.hint + '</span>' : '';
-      if (r.type === 'number') {
-        return '<div class="hs-calc-row"><label for="' + inputId + '">' + r.label + hint + '</label>' +
-          '<input id="' + inputId + '" type="number" min="' + (r.min != null ? r.min : 0) + '" max="' + (r.max != null ? r.max : 100) + '" step="' + (r.step || 1) + '" value="' + (r.def != null ? r.def : 0) + '" class="hs-calc-input" data-key="' + r.key + '" /></div>';
-      } else if (r.type === 'select') {
-        var opts = r.options.map(function (o) { return '<option value="' + o.v + '"' + (o.def ? ' selected' : '') + '>' + o.label + '</option>'; }).join('');
-        return '<div class="hs-calc-row"><label for="' + inputId + '">' + r.label + hint + '</label>' +
-          '<select id="' + inputId + '" class="hs-calc-input" data-key="' + r.key + '" style="width:auto;min-width:140px">' + opts + '</select></div>';
-      }
-      return '';
-    }).join('');
-
-    var inner =
-      '<div class="hs-calc" id="' + cfg.id + '">' +
-        '<h3 class="hs-calc-title">' + cfg.title + '</h3>' +
-        '<div class="hs-calc-sub">' + cfg.sub + '</div>' +
-        rowsHTML +
-        '<div class="hs-calc-result">' +
-          '<div><span class="hs-calc-score" data-result="score">—</span><span class="hs-calc-band" data-result="band"></span></div>' +
-          '<div class="hs-calc-interp" data-result="interp"></div>' +
-        '</div>' +
-        (cfg.toolsAnchor ? '<a href="/tools#' + cfg.toolsAnchor + '" class="hs-calc-tools-link" data-zh="查看完整 ' + (cfg.guideLabelZh || cfg.tool) + ' 使用指南 →" data-en="View full ' + (cfg.guideLabelEn || cfg.tool) + ' guide →">查看完整 ' + (cfg.guideLabelZh || cfg.tool) + ' 使用指南 →</a>' : '') +
-        '<div class="hs-calc-disclaimer">' + cfg.disclaimer + '</div>' +
-      '</div>';
-
-    var box;
-    if (mountInto) {
-      mountInto.innerHTML = inner;
-      box = mountInto.querySelector('.hs-calc');
-    } else {
-      box = document.createElement('section');
-      // M-07: the fallback wrapper carries its own id so the admin sanitizer
-      // can strip the WHOLE section. Stripping only the inner #hs-<calc> would
-      // leave an empty <section> baked into the source, and the next save would
-      // add another one. Both ids are in the strip lists (see blog-admin.js /
-      // api/admin/_save.js); D-24 keeps the two lists in sync.
-      box.id = cfg.id + '-wrap';
-      box.className = 'max-w-3xl mx-auto px-5 sm:px-8 my-6';
-      box.innerHTML = inner;
-      mountAfter.parentNode.insertBefore(box, mountAfter.nextSibling);
-    }
-
-    function readVals() {
-      var v = {};
-      box.querySelectorAll('[data-key]').forEach(function (el) {
-        v[el.dataset.key] = el.tagName === 'SELECT' ? el.value :
-          (cfg.allowUnanswered && el.value.trim() === '' ? null : (parseFloat(el.value) || 0));
-      });
-      return v;
-    }
-    function update() {
-      var r = cfg.calc(readVals());
-      box.querySelector('[data-result="score"]').textContent = r.score;
-      var bEl = box.querySelector('[data-result="band"]');
-      bEl.textContent = r.band; bEl.style.background = r.bg; bEl.style.color = r.fg;
-      var iEl = box.querySelector('[data-result="interp"]');
-      iEl.innerHTML = r.interp;
-      if (cfg.resultBilingual) {
-        bEl.setAttribute('data-zh', r.band);
-        bEl.setAttribute('data-en', r.bandEn);
-        iEl.setAttribute('data-zh', r.interp);
-        iEl.setAttribute('data-en', r.interpEn);
-        DN.applyTextOnly(DN.detectLang());
-      }
-    }
-    box.querySelectorAll('[data-key]').forEach(function (el) {
-      el.addEventListener('input', update);
-      el.addEventListener('change', update);
-    });
-    update();
-    if (typeof gtag === 'function') {
-      try {
-        var view = { tool: cfg.tool, page_path: location.pathname };
-        if (cfg.definitionVersion) view.definition_version = cfg.definitionVersion;
-        gtag('event', 'calculator_view', view);
-      } catch (e) {}
-    }
-    return box;
-  };
-
-  // ---------------------------------------------------------------------
-  // CALCULATOR 1 — custom six-item dry-eye symptom check (乾眼症狀檢視).
-  // Keep the legacy function/DOM/anchor names for saved links and CMS stripping.
-  // Version the event identity: historical OSDI views are not comparable scores.
-  // ---------------------------------------------------------------------
-  DN.injectOSDI = function (mountSel) {
-    DN._buildCalc({
-      id: 'hs-osdi', tool: 'DryEyeSymptoms6', toolsAnchor: 'osdi',
-      definitionVersion: 'custom-six-v1',
-      guideLabelZh: '乾眼症狀檢視', guideLabelEn: 'dry-eye symptom check',
-      mountSel: mountSel, allowUnanswered: true, resultBilingual: true,
-      title: '<span data-zh="乾眼症狀檢視（6題）" data-en="Dry-eye symptom check (6 questions)">乾眼症狀檢視（6題）</span>',
-      sub: '<span data-zh="回想最近一週，0=從未、4=一直；可略過不適用的題目。" data-en="Recall the past week: 0=never, 4=all the time; skip items that do not apply.">回想最近一週，0=從未、4=一直；可略過不適用的題目。</span>',
-      rows: [
-        { type:'number', key:'q1', min:0, max:4, def:'', label:'<span data-zh="眼睛畏光" data-en="Eyes sensitive to light">眼睛畏光</span>', hint:'0–4' },
-        { type:'number', key:'q2', min:0, max:4, def:'', label:'<span data-zh="眼睛有沙礫感 / 異物感" data-en="Gritty / foreign-body sensation">眼睛有沙礫感 / 異物感</span>', hint:'0–4' },
-        { type:'number', key:'q3', min:0, max:4, def:'', label:'<span data-zh="眼睛痠痛 / 灼熱" data-en="Painful or sore">眼睛痠痛 / 灼熱</span>', hint:'0–4' },
-        { type:'number', key:'q4', min:0, max:4, def:'', label:'<span data-zh="視力模糊" data-en="Blurred vision">視力模糊</span>', hint:'0–4' },
-        { type:'number', key:'q5', min:0, max:4, def:'', label:'<span data-zh="使用 3C 螢幕時症狀加重" data-en="Worse with screens">使用 3C 螢幕時症狀加重</span>', hint:'0–4' },
-        { type:'number', key:'q6', min:0, max:4, def:'', label:'<span data-zh="冷氣 / 風 / 乾燥環境加重" data-en="Worse in AC / wind">冷氣 / 風 / 乾燥環境加重</span>', hint:'0–4' }
-      ],
-      calc: function (v) {
-        var answers = ['q1','q2','q3','q4','q5','q6'].map(function (k) { return v[k]; })
-          .filter(function (n) { return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 4; });
-        var average = answers.length ? (answers.reduce(function (sum, n) { return sum + n; }, 0) / answers.length).toFixed(1) : '—';
-        return { score: answers.length + ' / 6', band: '已完成題數', bandEn: 'Answered items', bg: '#e3edf6', fg: '#243b56',
-          interp: '平均頻率：' + average + ' / 4。無論頻率高低，都不能確認或排除乾眼；持續或影響生活請就醫，突然視力變化或劇痛請儘速就醫。',
-          interpEn: 'Mean frequency: ' + average + ' / 4. Frequency alone does not confirm or exclude dry eye. Seek assessment for persistent or troublesome symptoms; sudden vision changes or severe pain need urgent care.' };
-      },
-      disclaimer: '<span data-zh="結果可協助向眼科醫師描述症狀。" data-en="Use the result to describe your symptoms to your ophthalmologist.">結果可協助向眼科醫師描述症狀。</span>'
-    });
-  };
-
-  // ---------------------------------------------------------------------
-  // CALCULATOR 2 — DEQ-5 (Dry Eye Questionnaire, 5 items, 0-22)
-  // Validated: Chalmers RL et al, Cont Lens Anterior Eye 2010.
-  // ≥6 = likely dry eye; ≥12 = consider Sjögren screening.
-  // ---------------------------------------------------------------------
-  DN.injectDEQ5 = function (mountSel) {
-    DN._buildCalc({
-      id: 'hs-deq5', tool: 'DEQ-5', toolsAnchor: 'deq5',
-      mountSel: mountSel,
-      title: '<span data-zh="DEQ-5 — 5 題快速乾眼篩檢" data-en="DEQ-5 — 5-item dry-eye screen">DEQ-5 — 5 題快速乾眼篩檢</span>',
-      sub: '<span data-zh="5 題版本,1 分鐘填完。≥ 6 分高度懷疑乾眼;≥ 12 分建議篩檢修格蘭氏症 (anti-SSA/Ro)。" data-en="5 items, ~1 min. ≥6 suggestive of DED; ≥12 prompts Sjögren screening.">5 題版本，1 分鐘填完。≥ 6 分高度懷疑乾眼；≥ 12 分建議篩檢修格蘭氏症 (anti-SSA/Ro)。</span>',
-      rows: [
-        { type:'number', key:'d1', min:0, max:4, def:0, label:'<span data-zh="眼睛不適頻率" data-en="Discomfort frequency">眼睛不適頻率 (0–4)</span>', hint:'0=從未  ·  4=一直' },
-        { type:'number', key:'d2', min:0, max:5, def:0, label:'<span data-zh="眼睛不適在一天結束時的嚴重度" data-en="End-of-day intensity">不適嚴重度 (0–5)</span>', hint:'0=無  ·  5=非常嚴重' },
-        { type:'number', key:'d3', min:0, max:4, def:0, label:'<span data-zh="眼睛乾燥頻率" data-en="Dryness frequency">乾燥頻率 (0–4)</span>', hint:'0–4' },
-        { type:'number', key:'d4', min:0, max:5, def:0, label:'<span data-zh="一天結束時乾燥嚴重度" data-en="End-of-day dryness intensity">乾燥嚴重度 (0–5)</span>', hint:'0–5' },
-        { type:'number', key:'d5', min:0, max:4, def:0, label:'<span data-zh="眼睛紅 / 含淚的頻率" data-en="Watery eyes frequency">眼睛紅 / 含淚 (0–4)</span>', hint:'0–4' }
-      ],
-      calc: function (v) {
-        var s = v.d1 + v.d2 + v.d3 + v.d4 + v.d5;
-        var band, bg, fg, interp;
-        if (s < 6)       { band = '正常';     bg = '#dcfce7'; fg = '#14532d'; interp = '正常 (DEQ-5 &lt; 6) — 乾眼症可能性低。維持每 20–20–20 螢幕休息與環境保濕即可。'; }
-        else if (s < 12) { band = '可能乾眼'; bg = '#fef9c3'; fg = '#854d0e'; interp = '可能乾眼 (DEQ-5 6–11) — 建議眼科門診做 <strong>TBUT + Schirmer 試驗</strong> 確認嚴重度。'; }
-        else             { band = '高度懷疑'; bg = '#fee2e2'; fg = '#991b1b'; interp = '高度懷疑 (DEQ-5 ≥ 12) — 除乾眼外，應抽血篩檢 <strong>修格蘭氏症 (anti-SSA/Ro, anti-SSB/La, ANA)</strong> 與紅斑性狼瘡。'; }
-        return { score: s + ' / 22', band: band, bg: bg, fg: fg, interp: interp };
-      },
-      disclaimer: '* DEQ-5: Chalmers RL et al, <em>Cont Lens Anterior Eye</em> 2010. 修格蘭氏症初篩切點：DEQ-5 ≥ 12（Bunya VY 2018）。'
-    });
-  };
-
-  // ---------------------------------------------------------------------
-  // CALCULATOR 3 — Snellen ↔ LogMAR converter (utility, lookup table)
-  // ---------------------------------------------------------------------
-  DN.injectSnellenLogMAR = function (mountSel) {
-    DN._buildCalc({
-      id: 'hs-snellen', tool: 'Snellen↔LogMAR', toolsAnchor: 'snellen',
-      mountSel: mountSel,
-      title: '<span data-zh="Snellen ↔ LogMAR 視力換算" data-en="Snellen ↔ LogMAR converter">Snellen ↔ LogMAR 視力換算</span>',
-      sub: '<span data-zh="LogMAR = log₁₀(1 ÷ Snellen 小數)。臨床研究多用 LogMAR(線性可加減)。" data-en="LogMAR = log10(1 ÷ Snellen decimal). Used in clinical trials for additive properties.">LogMAR = log₁₀(1 ÷ Snellen 小數)。臨床研究多用 LogMAR（線性可加減）。</span>',
-      rows: [
-        { type:'select', key:'snellen', label:'<span data-zh="Snellen 小數" data-en="Snellen decimal">Snellen 視力</span>', hint:'',
-          options: [
-            { v:'2.0',  label:'2.0  (20/10)' },
-            { v:'1.5',  label:'1.5  (20/13)' },
-            { v:'1.2',  label:'1.2  (20/17)' },
-            { v:'1.0',  label:'1.0  (20/20)', def:true },
-            { v:'0.8',  label:'0.8  (20/25)' },
-            { v:'0.63', label:'0.63 (20/32)' },
-            { v:'0.5',  label:'0.5  (20/40)' },
-            { v:'0.4',  label:'0.4  (20/50)' },
-            { v:'0.32', label:'0.32 (20/63)' },
-            { v:'0.25', label:'0.25 (20/80)' },
-            { v:'0.2',  label:'0.2  (20/100)' },
-            { v:'0.16', label:'0.16 (20/125)' },
-            { v:'0.125',label:'0.125 (20/160)' },
-            { v:'0.1',  label:'0.1  (20/200) · 法定低視力' },
-            { v:'0.05', label:'0.05 (20/400) · 法定盲' },
-            { v:'0.025',label:'0.025 (20/800)' }
-          ]
-        }
-      ],
-      calc: function (v) {
-        var dec = parseFloat(v.snellen) || 1.0;
-        var logmar = Math.log10(1 / dec);
-        var ft = (20 / dec).toFixed(0);
-        var band = '視力換算', bg = '#e3edf6', fg = '#243b56';
-        var legal = '';
-        if (dec <= 0.05) legal = '<br/>⚠ <strong>WHO 法定盲</strong> (best-corrected ≤ 20/400 / 0.05 / LogMAR ≥ 1.30)';
-        else if (dec <= 0.1) legal = '<br/>⚠ <strong>低視力</strong> (best-corrected 20/70 ~ 20/200 / 0.1 ~ 0.3)';
-        var interp = 'Snellen <strong>20/' + ft + '</strong> = 小數 <strong>' + dec.toFixed(3) + '</strong> = LogMAR <strong>' + logmar.toFixed(2) + '</strong>。' +
-          '<br/>每改善 1 行（5 字母）= LogMAR 減少 0.10。' + legal;
-        return { score: 'logMAR ' + logmar.toFixed(2), band: band, bg: bg, fg: fg, interp: interp };
-      },
-      disclaimer: '* 換算公式：LogMAR = -log₁₀(decimal Snellen)。臨床/研究用 ETDRS 視力表，每行 5 字母線性間距。'
-    });
-  };
-
-  // ---------------------------------------------------------------------
-  // CALCULATOR 4 — Spherical Equivalent (SE = sphere + cylinder/2)
-  // Used to track myopia progression independently of astigmatism axis.
-  // ---------------------------------------------------------------------
-  DN.injectSphericalEquivalent = function (mountSel) {
-    DN._buildCalc({
-      id: 'hs-se', tool: 'SE', toolsAnchor: 'se',
-      mountSel: mountSel,
-      title: '<span data-zh="球面等價度數 SE 計算器" data-en="Spherical Equivalent (SE) calculator">球面等價度數 SE 計算器</span>',
-      sub: '<span data-zh="SE = sphere + cylinder ÷ 2。追蹤近視進展時最常用,可比較不同散光軸的兩次驗光。" data-en="SE = sphere + cyl/2. Used for tracking myopia progression across visits.">SE = sphere + cylinder ÷ 2。追蹤近視進展時最常用，可比較不同散光軸的兩次驗光。</span>',
-      rows: [
-        { type:'number', key:'sph', min:-30, max:30, step:0.25, def:-3.00, label:'<span data-zh="球面度數 Sphere (D)" data-en="Sphere (D)">Sphere · 球面 (D)</span>', hint:'近視為負；遠視為正' },
-        { type:'number', key:'cyl', min:-10, max:10, step:0.25, def:-0.50, label:'<span data-zh="散光度數 Cylinder (D)" data-en="Cylinder (D)">Cylinder · 散光 (D)</span>', hint:'散光通常為負（minus-cyl form）' }
-      ],
-      calc: function (v) {
-        var se = v.sph + v.cyl / 2;
-        var band, bg, fg, interp;
-        if (se >= 0)              { band = '遠視 / 正視';   bg = '#dcfce7'; fg = '#14532d'; interp = 'SE = ' + se.toFixed(2) + ' D — 遠視或正視範圍。'; }
-        else if (se > -3)         { band = '輕度近視';     bg = '#fef9c3'; fg = '#854d0e'; interp = 'SE = ' + se.toFixed(2) + ' D — <strong>輕度近視 (&lt; -3.00 D)</strong>。每年進展 &gt; -0.50 D 應介入近視控制（兒童）。'; }
-        else if (se > -6)         { band = '中度近視';     bg = '#fed7aa'; fg = '#9a3412'; interp = 'SE = ' + se.toFixed(2) + ' D — <strong>中度近視 (-3.00 ~ -6.00 D)</strong>。視網膜剝離風險增加，建議每年散瞳眼底檢查。'; }
-        else if (se > -10)        { band = '高度近視';     bg = '#fee2e2'; fg = '#991b1b'; interp = 'SE = ' + se.toFixed(2) + ' D — <strong>高度近視 (-6.00 ~ -10.00 D)</strong>。視網膜剝離、近視性黃斑病變、青光眼風險升高，建議每 6–12 個月眼底 + OCT 追蹤。'; }
-        else                      { band = '極度近視';     bg = '#fee2e2'; fg = '#991b1b'; interp = 'SE = ' + se.toFixed(2) + ' D — <strong>病理性近視 (≤ -10.00 D)</strong>。眼軸 ≥ 26.5 mm，黃斑部出血/萎縮、青光眼風險顯著升高，需每 6 個月專科追蹤。'; }
-        return { score: se.toFixed(2) + ' D', band: band, bg: bg, fg: fg, interp: interp };
-      },
-      disclaimer: '* 兒童近視控制目標：減緩進展速率 50%（IMI 2023 共識）。低濃度阿托品 0.05% 為目前實證最強。'
-    });
-  };
-
-  // ---------------------------------------------------------------------
-  // CALCULATOR 5 — Floater Red-Flag self-check (decision support, NOT diagnosis)
-  // Acute symptoms require same-day assessment; history alone is not an acute symptom.
-  // ---------------------------------------------------------------------
-  DN.injectFloaterRedFlag = function (mountSel) {
-    DN._buildCalc({
-      id: 'hs-floater-rf', tool: 'FloaterRedFlag', toolsAnchor: 'floater',
-      definitionVersion: 'acute-symptoms-v2', resultBilingual: true,
-      guideLabelZh: '飛蚊警訊', guideLabelEn: 'floater red-flag', mountSel: mountSel,
-      title: '<span data-zh="飛蚊症 6 大警訊 自我檢核" data-en="Floater Red-Flag self-check">飛蚊症 6 大警訊 自我檢核</span>',
-      sub: '<span data-zh="突然增加大量飛蚊、閃光、黑幕／視野缺損或視力下降，請當天就醫做眼科評估。本工具不能排除視網膜裂孔或剝離；病史風險與急性症狀分開判讀。" data-en="A sudden shower of floaters, flashes, a curtain/field defect or reduced vision requires same-day ophthalmic assessment. This tool cannot rule out a retinal tear or detachment; history risk is separate from acute symptoms.">突然增加大量飛蚊、閃光、黑幕／視野缺損或視力下降，請當天就醫做眼科評估。本工具不能排除視網膜裂孔或剝離；病史風險與急性症狀分開判讀。</span>',
-      rows: [
-        { type:'select', key:'r1', label:'<span data-zh="1. 飛蚊突然爆增 (數十個以上、像下雪)" data-en="1. Sudden shower of new floaters">1. 飛蚊突然爆增（像下雪）</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
-        { type:'select', key:'r2', label:'<span data-zh="2. 突然看到閃光 (像閃電/煙火)" data-en="2. New flashes of light">2. 突然看到閃光（像閃電）</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
-        { type:'select', key:'r3', label:'<span data-zh="3. 視野有黑影/黑幕從周邊往中間侵入" data-en="3. Curtain / shadow encroaching">3. 視野有黑幕侵入</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
-        { type:'select', key:'r4', label:'<span data-zh="4. 中央視力突然下降" data-en="4. Sudden central VA drop">4. 中央視力突然下降</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
-        { type:'select', key:'r5', label:'<span data-zh="5. 高度近視 (≤ -6.00 D) 或眼睛外傷史" data-en="5. High myopia / trauma">5. 高度近視或外傷史</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
-        { type:'select', key:'r6', label:'<span data-zh="6. 對側眼曾有視網膜裂孔/剝離" data-en="6. Fellow eye RD history">6. 對側眼曾有視網膜剝離</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] }
-      ],
-      calc: function (v) {
-        var n = ['r1','r2','r3','r4','r5','r6'].reduce(function (s, k) { return s + (parseInt(v[k]) || 0); }, 0);
-        var acute = ['r1','r2','r3','r4'].some(function (k) { return v[k] === '1'; });
-        var history = v.r5 === '1' || v.r6 === '1';
-        var band = acute ? '急性警訊' : history ? '病史風險' : '未勾選急性警訊';
-        var bandEn = acute ? 'Acute red flag' : history ? 'History risk' : 'No acute symptoms selected';
-        return { score: n + ' / 6', band: band, bandEn: bandEn,
-          bg: acute ? '#fee2e2' : '#e3edf6', fg: acute ? '#991b1b' : '#243b56',
-          interp: acute ? '已勾選急性警訊，請<strong>當天就醫</strong>做眼科評估，必要時急診。本工具不能排除視網膜裂孔或剝離。' : '請與眼科醫師安排檢查；長期穩定且沒有新警訊的飛蚊可依醫師建議追蹤。若出現突發大量飛蚊、閃光、黑幕或視力下降，請當天就醫；本工具不能排除裂孔或剝離。',
-          interpEn: acute ? 'An acute red flag is selected: seek <strong>same-day</strong> ophthalmic assessment, with emergency care when needed. This tool cannot rule out a retinal tear or detachment.' : 'Arrange assessment with your ophthalmologist; long-standing stable floaters without new red flags can be followed according to medical advice. A sudden shower of floaters, flashes, a curtain or reduced vision requires same-day care; this tool cannot exclude a tear or detachment.' };
-      },
-      disclaimer: '<span data-zh="本工具只協助整理警訊，不能診斷或排除視網膜裂孔／剝離。急性警訊請當天就醫；參考AAO PPP及NEI視網膜剝離衛教。" data-en="This tool organizes red flags and cannot diagnose or exclude a retinal tear/detachment. Acute red flags require same-day care; see AAO PPP and NEI retinal-detachment education.">本工具只協助整理警訊，不能診斷或排除視網膜裂孔／剝離。急性警訊請當天就醫；參考AAO PPP及NEI視網膜剝離衛教。</span>'
-    });
-  };
-
-  // ---------------------------------------------------------------------
-  // Article feedback widget — "Spot an error?" mailto card at end of article
-  // Pre-fills subject + body with article title/URL for easier triage.
-  // ---------------------------------------------------------------------
-  // (Cookie consent banner removed per user request. Consent Mode v2 default
-  // remains set in <head> of every HTML — analytics granted, ads denied.
-  // For users that need explicit opt-out, /privacy still describes the GA
-  // opt-out browser add-on. If GDPR/EU users become a major audience, add
-  // a banner back via gtag('consent', 'update', {...}).)
 
   // ---------------------------------------------------------------------
   // A/B test framework — lightweight, deterministic per-visitor bucketing.
@@ -3901,15 +3353,6 @@
     }
   };
 
-  // Article-context auto-injection — calls the right calculator based on slug
-  DN.injectArticleCalculators = function () {
-    var slug = DN.currentSlug && DN.currentSlug();
-    if (!slug) return;
-    if (slug === 'dry-eye-myths')                  { DN.injectOSDI(); DN.injectDEQ5(); }
-    else if (slug === 'pediatric-myopia-control')  { DN.injectSphericalEquivalent(); }
-    else if (slug === 'floaters-retinal-detachment') { DN.injectFloaterRedFlag(); }
-  };
-
   // =====================================================================
   // ADMIN MODE — inline WYSIWYG editor (loaded only when ?admin=1 in URL)
   // ---------------------------------------------------------------------
@@ -3935,7 +3378,7 @@
     DN._adminLoaded = true;
     var s = document.createElement('script');
     s.id = 'hs-admin-runtime';
-    s.src = '/blog/blog-admin.js?v=20260752';
+    s.src = '/blog/blog-admin.js?v=20260753';
     s.defer = true;
     s.onerror = function () {
       console.warn('[hs-admin] failed to load /blog/blog-admin.js');
@@ -4124,19 +3567,21 @@
       if (inp && state.q) inp.value = state.q;
     }
 
-    function apply() {
-      var q = state.q.toLowerCase();
+    function apply(fixed) {
+      var q = (typeof fixed === 'string' ? fixed : state.q).toLowerCase();
       // v34: For CJK queries, use Intl.Segmenter to tokenize and match
       // any token (e.g. "近視 阿托品" matches articles containing either
       // word). Latin queries fall back to substring search.
       var qTokens = q ? DN.tokenizeCJK(q).filter(function (t) { return t.length > 0; }) : [];
       var isCJK   = q && /[一-鿿]/.test(q);
       var visibleCount = 0;
+      var exact = false;   // an article holds the query as typed (loose token matches do not count)
       items.forEach(function (it) {
         var keepCat = !state.cat || it.dataset.cat === state.cat;
         var keepTag = !state.tag || it.dataset.tag === state.tag;
         var text = it.textContent.toLowerCase();
         var keepQ;
+        if (q && text.includes(q)) exact = true;
         if (!q) keepQ = true;
         else if (isCJK && qTokens.length > 1) {
           // OR-match across tokens (so partial CJK queries still match)
@@ -4151,6 +3596,21 @@
       // Empty-state
       var listHost = items[0] && items[0].parentNode;
       if (!listHost) return;
+      var instead = host.querySelector('.hs-blog-instead');
+      if (instead) instead.remove();
+      if (typeof fixed === 'string' && visibleCount) {
+        instead = document.createElement('p');
+        instead.className = 'hs-blog-instead';
+        instead.setAttribute('role', 'status');
+        instead.style.cssText = 'margin:12px 0 0;font-size:15px;line-height:1.7';
+        instead.setAttribute('data-hs-text', '');
+        instead.dataset.zh = '找不到「' + state.q + '」，改列「' + fixed + '」的文章。';
+        instead.dataset.en = 'Nothing found for “' + state.q + '”. Showing articles on “' + fixed + '”.';
+        instead.textContent = instead.getAttribute('data-' + DN.detectLang());
+        host.appendChild(instead);
+      } else if (q && !exact && fixed === undefined) {
+        DN.correctLater(host.querySelector('input[type="search"]'), apply);
+      }
       var existingEmpty = listHost.querySelector('.hs-blog-empty');
       if (visibleCount === 0) {
         if (!existingEmpty) {
@@ -5126,6 +4586,82 @@
     document.head.appendChild(st);
   };
 
+  // ---------- newest articles for reading without a network (D-39) ----------
+  // From the second page on (the first one installs the worker), and never on a metered or
+  // slow connection. sw.js downloads only what is new or changed.
+  DN.SAVED_ARTICLES = 8;
+  DN.saveNewestArticles = function () {
+    const sw = navigator.serviceWorker;
+    const line = navigator.connection;
+    if (!sw || !sw.controller || navigator.onLine === false || DN.isAdminMode() || DN.editorPreview || !DN.prefetchAllowed()) return;
+    if (line && (line.saveData || /^(?:slow-)?2g$/.test(line.effectiveType || ''))) return;
+    const en = DN.detectLang() === 'en';
+    const items = DN.ARTICLES.filter(function (a) { return !DN.isStub(a.slug) && (!en || DN.hasEnglishMirror(a.slug)); })
+      .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })
+      .slice(0, DN.SAVED_ARTICLES)
+      .map(function (a) { return { url: (en ? '/en' : '') + '/blog/' + a.slug, rev: String(a.updated || a.date) }; });
+    ['reading', 'search'].forEach(function (name) { items.push({ url: '/blog/blog-' + name + '.min.js', rev: PART_VERSION.slice(3) }); });
+    sw.controller.postMessage({ type: 'SAVE_ARTICLES', items: items });
+  };
+
+  // ---------- language suggestion (D-39) ----------
+  // A fresh visit follows the address (DN.detectLang). When the browser prefers the other
+  // language and this page exists in it, offer the switch: never a redirect, only after the
+  // reader has touched the page, and once. English pages store hs_lang=en by themselves, so
+  // only hs_lang=zh, the language menu and this bar count as the reader's own answer.
+  DN.suggestLanguage = function () {
+    if (DN.editorPreview || DN.isAdminMode() || /^\/(?:exam|admin|offline|404)/.test(location.pathname)) return;
+    try {
+      if (localStorage.getItem('hs:lang-suggest') || (DN.cookieGet('hs_lang') || localStorage.getItem('hs_lang')) === 'zh') return;
+    } catch (e) { return; }   // the answer could not be remembered
+    const here = DN.detectLang();
+    const prefers = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
+      .map(function (tag) { return String(tag).slice(0, 2).toLowerCase(); })
+      .find(function (code) { return code === 'zh' || code === 'en'; });
+    if (!prefers || prefers === here) return;
+    // An English page always has its Chinese original; the other way only where it is declared.
+    const declared = document.querySelector('link[rel="alternate"][hreflang="en"]');
+    const to = prefers === 'zh' ? location.pathname.replace(/^\/en(?=\/|$)/, '') || '/' : declared && new URL(declared.href).pathname;
+    if (!to || document.querySelector('meta[name="robots"][content*="noindex"]') && prefers === 'en') return;
+    const TOUCH = ['pointerdown', 'keydown', 'scroll'];
+    function show() {
+      TOUCH.forEach(function (type) { window.removeEventListener(type, show, true); });
+      const zh = prefers === 'zh';
+      const bar = document.createElement('div');
+      bar.id = 'hs-lang-suggest';
+      bar.setAttribute('role', 'region');
+      bar.lang = zh ? 'zh-Hant-TW' : 'en';
+      bar.setAttribute('aria-label', zh ? '語言建議' : 'Language suggestion');
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(var(--hs-nav-h,0px) + 12px);z-index:56;max-width:420px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--border,#dcd5c8);border-radius:12px;background:var(--surface,#fff);color:var(--ink,#0f172a);box-shadow:0 12px 32px -12px rgba(15,23,42,.35);font-size:15px;line-height:1.6;transition:bottom .25s ease';
+      const text = document.createElement('p');
+      text.style.cssText = 'margin:0;flex:1 1 100%';
+      text.textContent = zh ? '這一頁有中文版。' : 'This page is also available in English.';
+      bar.appendChild(text);
+      function button(label, lang, primary, act) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.lang = lang;
+        b.textContent = label;
+        b.style.cssText = 'font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;cursor:pointer;border:1px solid ' +
+          (primary ? '#3a5a7c;background:#3a5a7c;color:#fff' : 'var(--border,#dcd5c8);background:transparent;color:inherit');
+        b.addEventListener('click', function () {
+          try { localStorage.setItem('hs:lang-suggest', '1'); } catch (e) {}
+          bar.remove();
+          act();
+        });
+        bar.appendChild(b);
+      }
+      button(zh ? '閱讀中文版' : 'Read in English', bar.lang, true, function () {
+        DN.setLang(prefers);
+        if (to === location.pathname) location.reload();   // a Chinese address shown in English
+        else location.href = to + location.search + location.hash;
+      });
+      button(zh ? 'Stay in English' : '留在中文版', zh ? 'en' : 'zh-Hant-TW', false, function () {});
+      document.body.appendChild(bar);
+    }
+    TOUCH.forEach(function (type) { window.addEventListener(type, show, { capture: true, passive: true }); });
+  };
+
   // ---------- service worker ----------
   DN.registerSW = function () {
     if (!('serviceWorker' in navigator)) return;
@@ -5404,6 +4940,7 @@
       safeCall('bindAlgoliaDocSearch', function () { DN.bindAlgoliaDocSearch(); });   // upgrades to DocSearch if creds in <meta>
       safeCall('bindLottieHero', function () { DN.bindLottieHero(); });         // mount Lottie players on [data-lottie] divs
       safeCall('addFontSizer', function () { DN.addFontSizer(); });
+      safeCall('suggestLanguage', function () { DN.suggestLanguage(); });
       safeCall('bindFAQDeepLink', function () { DN.bindFAQDeepLink(); });
       safeCall('applyAbConfig', function () { DN.applyAbConfig(); });      // server-driven A/B variant swaps
       safeCall('injectFooterKofi', function () { DN.injectFooterKofi(); });   // Ko-fi support button in every page footer
@@ -5422,7 +4959,7 @@
         safeCall('bindReadEngagement', function () { DN.bindReadEngagement(); });   // engagement-gated read tracking (≥30s + ≥50% scroll)
         safeCall('bindScrollMemory', function () { DN.bindScrollMemory(); });
         safeCall('addInlineCTA', function () { DN.addInlineCTA(); });
-        safeCall('injectArticleCalculators', function () { DN.injectArticleCalculators(); });
+        safeCall('loadCalculators', function () { DN.loadCalculators(function () { DN.applyTextOnly(curLang); }); });
         safeCall('injectAuthorBio', function () { DN.injectAuthorBio('hs-author-bio'); });
         safeCall('injectArticleSupport', function () { DN.injectArticleSupport(); });   // independent Ko-fi support section
         safeCall('injectShareToolbar', function () { DN.injectShareToolbar('hs-share'); });
@@ -5450,20 +4987,9 @@
     }
 
     // Tools-page calculator placeholders (mounted lazily)
-    if (document.querySelector('[data-calc]')) {
+    if (!isArticle && document.querySelector('[data-calc]')) {
       idle(function () {
-        document.querySelectorAll('[data-calc]').forEach(function (el) {
-          var name = el.getAttribute('data-calc');
-          var sel = '[data-calc="' + name + '"]';
-          safeCall('calculator:' + name, function () {
-            if (name === 'osdi')           DN.injectOSDI(sel);
-            else if (name === 'deq5')      DN.injectDEQ5(sel);
-            else if (name === 'snellen')   DN.injectSnellenLogMAR(sel);
-            else if (name === 'se')        DN.injectSphericalEquivalent(sel);
-            else if (name === 'floater')   DN.injectFloaterRedFlag(sel);
-          });
-        });
-        safeCall('applyTextOnly', function () { DN.applyTextOnly(curLang); });
+        safeCall('loadCalculators', function () { DN.loadCalculators(function () { DN.applyTextOnly(curLang); }); });
       }, { timeout: 1500 });
     }
 
@@ -5480,6 +5006,7 @@
       safeCall('bindComputePressure', function () { DN.bindComputePressure(); }); // back off CSS anims / prefetch when CPU stressed
       // (cookie banner removed; Consent Mode v2 defaults remain set in <head>)
       safeCall('registerSW', function () { DN.registerSW(); });
+      safeCall('saveNewestArticles', function () { DN.saveNewestArticles(); });
     }, { timeout: 2500 }, true); // Keep SW registration and background services in the editor.
 
     // CRITICAL: re-apply lang to all DOM populated in PHASE 1.

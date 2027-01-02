@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "minify": "esbuild blog/blog-shared.js --bundle --minify --legal-comments=none --target=es2020 --outfile=blog/blog-shared.min.js && esbuild blog/blog-reading.js --minify --legal-comments=none --target=es2020 --outfile=blog/blog-reading.min.js && esbuild blog/vitals.js --bundle --minify --format=iife --global-name=HsiaoVitals --legal-comments=none --target=es2020 --outfile=assets/vitals.min.js",
+    "minify": "esbuild blog/blog-shared.js --bundle --minify --legal-comments=none --target=es2020 --outfile=blog/blog-shared.min.js && esbuild blog/blog-reading.js --minify --legal-comments=none --target=es2020 --outfile=blog/blog-reading.min.js && esbuild blog/blog-search.js --bundle --minify --legal-comments=none --target=es2020 --external:/pagefind/pagefind.js --outfile=blog/blog-search.min.js && esbuild blog/blog-calc.js --bundle --minify --legal-comments=none --target=es2020 --outfile=blog/blog-calc.min.js && esbuild blog/vitals.js --bundle --minify --format=iife --global-name=HsiaoVitals --legal-comments=none --target=es2020 --outfile=assets/vitals.min.js",
     "test:visual": "playwright test tests/visual/",
     "test:visual:update": "playwright test tests/visual/ --update-snapshots",
     "test:visual:ui": "playwright test tests/visual/ --ui",

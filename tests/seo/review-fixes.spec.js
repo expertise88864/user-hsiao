@@ -54,14 +54,14 @@ test('search responds before idle callbacks have run', async ({ page }) => {
 });
 
 test('one calculator failure does not prevent subsequent calculators', async ({ page }) => {
-  await page.addInitScript(() => { window.__idle = []; window.requestIdleCallback = cb => window.__idle.push(cb); });
   await page.goto('/tools', { waitUntil: 'domcontentloaded' });
-  const called = await page.evaluate(() => {
+  const called = await page.evaluate(async () => {
+    await DN.loadPart('calc');
     const calls = [];
     for (const name of ['injectOSDI', 'injectDEQ5', 'injectSnellenLogMAR', 'injectSphericalEquivalent', 'injectFloaterRedFlag']) {
       DN[name] = () => { calls.push(name); if (name === 'injectOSDI') throw Error('fixture'); };
     }
-    window.__idle.splice(0).forEach(cb => cb({ didTimeout: false, timeRemaining: () => 50 }));
+    DN.mountCalculators();
     return calls;
   });
   expect(called).toHaveLength(5);

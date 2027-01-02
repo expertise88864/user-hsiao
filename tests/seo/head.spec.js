@@ -301,8 +301,11 @@ test('Cmd+K search finds published content and hides stubs', async ({ page }) =>
   await expect(page.locator('#hs-cmdk-results .row').first()).toBeVisible();
   await expect(page.locator('#hs-cmdk-results')).not.toContainText('cataract-surgery-faq');
 
+  // No published article has all three words: the nearest ones are offered, never the stub.
   await page.locator('#hs-cmdk-input').fill('cataract surgery faq');
-  await expect(page.locator('#hs-cmdk-empty')).toBeVisible();
+  await expect(page.locator('#hs-cmdk-results .hs-cmdk-note').first()).toContainText('你可能想找');
+  await expect(page.locator('#hs-cmdk-results .row').first()).toBeVisible();
+  await expect(page.locator('#hs-cmdk-results a[href*="cataract-surgery-faq"]')).toHaveCount(0);
 });
 
 test('referenced core assets exist', async ({ request }) => {

@@ -108,7 +108,8 @@ def main() -> int:
     if len(data) != expected_count:
         errors.append(f"expected {expected_count} entries, found {len(data)}")
 
-    shared = SHARED.read_text(encoding="utf-8")
+    # The dialog engine is its own on-demand bundle (D-39).
+    shared = (SHARED.parent / "blog-search.js").read_text(encoding="utf-8")
     if "/assets/search-index.json" not in shared:
         errors.append("Cmd+K runtime does not fetch assets/search-index.json")
     if "DN.isStub && DN.isStub(a.slug)" not in shared:

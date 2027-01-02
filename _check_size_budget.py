@@ -8,8 +8,11 @@ BUDGETS = {
     # blog-shared.min.js is what ships to browsers (esbuild-minified);
     # the readable blog-shared.js source is parsed by tooling only and
     # is not budgeted as a delivered asset.
-    'blog/blog-shared.min.js': (190, 53),
+    'blog/blog-shared.min.js': (160, 46),
+    # downloaded only when needed (D-38, D-39)
     'blog/blog-reading.min.js': (20, 8),
+    'blog/blog-search.min.js': (20, 8),
+    'blog/blog-calc.min.js': (32, 11),
     'assets/vitals.min.js': (15, 6),
     'assets/app.css':      (45, 14),
     'assets/article.css':  (18,  6),

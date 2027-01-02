@@ -167,7 +167,7 @@ test('the service worker drops caches that may hold pre-login question pages', a
   // Versions that cached /exam chapter HTML and /exam/exam-data.json with question text.
   assert.ok(Number(cache.slice(4)) > 72, cache);
   assert.ok(Number(runtime.slice(12)) > 35, runtime);
-  assert.match(sw, /keys\.filter\(\(k\) => k !== CACHE && k !== RUNTIME\)\.map\(\(k\) => caches\.delete\(k\)\)/);
+  assert.match(sw, /keys\.filter\(\(k\) => k !== CACHE && k !== RUNTIME && k !== SAVED\)\.map\(\(k\) => caches\.delete\(k\)\)/);
 });
 
 test('unknown /api/exam ops are 404', async () => {

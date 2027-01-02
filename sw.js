@@ -23,8 +23,12 @@
 // v74 -> v75 and runtime v36 -> v37: the whole /exam area (notes too) is now for
 // signed-in readers only (owner 2026-12-13). The worker no longer touches /exam,
 // and renaming both caches drops the chapter pages and notes earlier visits kept.
-const CACHE = 'hs-v77';
+const CACHE = 'hs-v78';
 const RUNTIME = 'hs-runtime-v37';
+// The newest articles, saved for reading without a network (D-39). Its own cache:
+// trimCache drops the oldest entries of the other two, and a release keeps it.
+const SAVED = 'hs-saved-v1';
+const SAVED_MAX = 8;
 const RUNTIME_MAX_ENTRIES = 60;
 const GENERATED_JSON = new Set([
   '/assets/search-index.json',
@@ -149,7 +153,7 @@ self.addEventListener('activate', (e) => {
         : Promise.resolve(),
       // Cleanup old version caches
       caches.keys().then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE && k !== RUNTIME).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE && k !== RUNTIME && k !== SAVED).map((k) => caches.delete(k))
       )),
       // v37.23 — Stage 1.5: validate the existing CACHE against the network.
       // If a previously-precached URL now 404s (e.g., article was renamed or
@@ -345,7 +349,8 @@ self.addEventListener('fetch', (e) => {
     // preserves fast repeat visits and offline resilience without serving a
     // stale article indefinitely after a deploy.
     e.respondWith((async () => {
-      const cached = await caches.match(req);
+      // A page the reader opened is newer than the copy saved for offline reading.
+      const cached = await (await caches.open(CACHE)).match(req) || await caches.match(req);
       const networkFetch = (async () => {
         try {
           const preload = await e.preloadResponse;
@@ -578,6 +583,39 @@ self.addEventListener('sync', (event) => {
   if (event.tag === 'admin-save-replay') event.waitUntil(drainSaves());
 });
 
+// Page → worker: [{ url, rev }] of the newest articles in the reader's language, newest
+// first, and the two scripts they use. Anything else in the message is ignored: no
+// other path of the site can be saved this way. An entry is fetched again when its
+// rev changes or after a week, and entries no longer listed are dropped.
+const SAVED_PATH = /^\/(?:en\/)?blog\/(?:[a-z0-9-]+|blog-(?:reading|search)\.min\.js)$/;
+const SAVED_AGE = 7 * 24 * 60 * 60 * 1000;
+async function saveArticles(items) {
+  const wanted = (Array.isArray(items) ? items : [])
+    .filter((item) => item && typeof item.url === 'string' && SAVED_PATH.test(item.url) && /^[\w.-]{1,40}$/.test(item.rev || ''))
+    .slice(0, SAVED_MAX + 2);
+  if (!wanted.length) return;
+  const cache = await caches.open(SAVED);
+  const paths = new Set(wanted.map((item) => item.url));
+  for (const req of await cache.keys()) {
+    if (!paths.has(new URL(req.url).pathname)) await cache.delete(req);
+  }
+  for (const item of wanted) {   // one at a time: this must not compete with the page
+    try {
+      const held = await cache.match(item.url);
+      if (held && held.headers.get('x-hs-rev') === item.rev &&
+          Date.now() - Number(held.headers.get('x-hs-saved')) < SAVED_AGE) continue;
+      const resp = await fetch(item.url, { credentials: 'omit' });
+      if (!resp.ok || resp.redirected || resp.type !== 'basic') continue;
+      const headers = new Headers(resp.headers);
+      headers.delete('content-encoding');   // the stored body is already decoded
+      headers.delete('content-length');
+      headers.set('x-hs-rev', item.rev);
+      headers.set('x-hs-saved', String(Date.now()));
+      await cache.put(item.url, new Response(await resp.blob(), { status: 200, headers }));
+    } catch (error) { return; /* offline or no space: try again on a later visit */ }
+  }
+}
+
 self.addEventListener('message', async (e) => {
   if (!e.data) return;
   if (e.data.type === 'SKIP_WAITING') { self.skipWaiting(); return; }
@@ -619,6 +657,11 @@ self.addEventListener('message', async (e) => {
       await drainSaves().catch(() => {});
       } catch (error) { reply(false); }
     })());
+    return;
+  }
+
+  if (e.data.type === 'SAVE_ARTICLES') {
+    e.waitUntil(saveArticles(e.data.items));
     return;
   }
 
