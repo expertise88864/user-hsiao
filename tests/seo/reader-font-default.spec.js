@@ -53,6 +53,35 @@ for (const width of [390, 1440]) {
   }
 }
 
+test('captions and references grow with the two large sizes', async ({ page }) => {
+  await page.goto('/blog/glaucoma-comprehensive-guide');
+  for (const [size, px] of [['M', '14px'], ['L', '16px'], ['XL', '18px']]) {
+    await page.evaluate(s => localStorage.setItem('hs-font-size', s), size);
+    await page.reload();
+    await expect(page.locator('#hs-font-size-' + size)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('article figure figcaption').first()).toHaveCSS('font-size', px);
+    if (size !== 'M') await expect(page.locator('.prose ol.references li').first()).toHaveCSS('font-size', px);
+  }
+});
+
+for (const [name, width, height, touch] of [['phone', 390, 844, true], ['touch tablet', 820, 1180, true], ['desktop', 1280, 900, false]]) {
+  test(`the back-to-top button leaves every size button free on a ${name}`, async ({ browser }, info) => {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
+    try {
+      const page = await context.newPage();
+      await page.goto(info.project.use.baseURL + '/blog/glaucoma-comprehensive-guide');
+      await page.evaluate(() => scrollTo(0, 3000));
+      await expect(page.locator('#hs-totop')).toBeVisible();
+      await expect(page.locator('#hs-font-sizer')).toHaveJSProperty('inert', false);
+      await expect.poll(async () => {
+        const top = await page.locator('#hs-totop').boundingBox();
+        const sizer = await page.locator('#hs-font-sizer').boundingBox();
+        return sizer.y - (top.y + top.height);
+      }).toBeGreaterThanOrEqual(8);
+    } finally { await context.close(); }
+  });
+}
+
 test('static screen default does not change print typography', async ({ browser }, info) => {
   const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
   try {
