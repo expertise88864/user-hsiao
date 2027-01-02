@@ -376,19 +376,20 @@ main > section > .max-w-3xl > .tldr {
   header.sticky,
   footer.mag-footer,
   .mag-footer,
-  #hs-progress, #hs-progress,           /* top scroll progress bar */
+  #hs-progress,           /* top scroll progress bar */
   #hs-totop, #dn-totop,                 /* scroll-to-top button */
   #hs-cmdk-overlay, #dn-cmdk-overlay,   /* search modal */
   #hs-share, .hs-share,                 /* share toolbar */
   #hs-bmc, .hs-bmc, #hs-support, #hs-support-section,  /* support author CTA */
   #hs-feedback,                         /* feedback widget */
-  #hs-related, #hs-related,             /* related articles */
-  #hs-author-bio, #hs-author-bio,       /* author bio card */
+  #hs-related,             /* related articles */
+  #hs-author-bio,       /* author bio card */
   #hs-toc-float, #dn-toc-float,         /* floating sidebar TOC */
   #hs-mobile-nav,                       /* mobile bottom nav */
   #hs-theme-toggle,                     /* theme toggle button */
   #hs-font-sizer,                       /* font size buttons */
-  #hs-resume-toast, #hs-resume-toast,   /* "continue reading" toast */
+  details.hs-diagram-mode,              /* enlarge control and its hint */
+  #hs-resume-toast,   /* "continue reading" toast */
   #hs-en-banner, #dn-en-banner,         /* English-mode banner */
   .skip-link,
   .home-faq summary::after,             /* + sign on FAQ collapsibles */

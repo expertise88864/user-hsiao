@@ -137,11 +137,13 @@ for (const path of ['/', ARTICLE, '/blog/floaters-retinal-detachment', '/en' + A
         .reduce((sum, child) => sum + child.getBoundingClientRect().height, 0)));
     expect(closed.length).toBeGreaterThan(0);
     expect(Math.min(...closed)).toBeGreaterThan(10);
+    // The enlarge control and its scrolling hint mean nothing on paper.
+    expect(await page.locator('.hs-diagram-mode').evaluateAll(all => all.filter(el => el.getClientRects().length).length)).toBe(0);
     expect(await page.locator('#hs-support, #hs-support-section').evaluateAll(all => all.filter(el => el.getClientRects().length).length)).toBe(0);
   });
 }
 
-for (const path of ['/', ARTICLE]) {
+for (const path of ['/', ARTICLE, '/blog/floaters-retinal-detachment']) {
   test(`browsers without ::details-content open and close the answers around a print: ${path}`, async ({ page }) => {
     await page.addInitScript(() => {
       const real = CSS.supports.bind(CSS);
@@ -151,7 +153,7 @@ for (const path of ['/', ARTICLE]) {
     await page.waitForFunction(() => window.DN && document.getElementById('hs-mobile-nav'));
     if (path !== '/') await ready(page);
     await page.waitForTimeout(500);
-    const count = () => page.evaluate(() => [...document.querySelectorAll('main details:not(.hs-diagram-mode):not(.hs-full-summary)')].filter(el => !el.open).length);
+    const count = () => page.evaluate(() => [...document.querySelectorAll('main details:not(.hs-diagram-mode)')].filter(el => !el.open).length);
     const before = await count();
     expect(before).toBeGreaterThan(0);
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));

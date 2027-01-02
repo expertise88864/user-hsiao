@@ -1338,7 +1338,7 @@
     let opened = [];
     window.addEventListener('beforeprint', function () {
       opened = Array.prototype.slice.call(document.querySelectorAll(
-        'main:not(.ex-main) details:not([open]):not(.hs-diagram-mode):not(.hs-full-summary)'));
+        'main:not(.ex-main) details:not([open]):not(.hs-diagram-mode)'));
       opened.forEach(function (el) { el.open = true; });
     });
     window.addEventListener('afterprint', function () {
