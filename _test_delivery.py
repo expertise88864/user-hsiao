@@ -1,6 +1,7 @@
 """Offline regression tests for publication evidence. No real push/network."""
 import unittest
 import io
+import re
 import subprocess
 import os
 from pathlib import Path
@@ -13,6 +14,25 @@ SHA = "a" * 40
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_every_policy_step_exists_in_its_workflow(self):
+        # A renamed step would fail only on main, after production is live
+        # (IndexNow step, 2027-01-01).
+        for entry in d.policy()["workflows"]:
+            workflow = (d.ROOT / entry["path"]).read_text(encoding="utf-8")
+            jobs = {}
+            for block in re.split(r"(?m)^  (?=[\w-]+:\s*$)", workflow.split("\njobs:", 1)[1]):
+                title = re.search(r"(?m)^    name: (.+)$", block)
+                key = block.split(":", 1)[0].strip()
+                names = {n.strip().strip("'\"") for n in re.findall(r"(?m)^ +(?:- )?name: (.+)$", block)}
+                jobs[key] = names
+                if title:
+                    jobs[title.group(1).strip().strip("'\"")] = names
+            for job, contract in entry.get("steps", {}).items():
+                self.assertIn(job, jobs, entry["path"])
+                for step in contract["required"] + contract["conditional"]:
+                    with self.subTest(workflow=entry["path"], job=job, step=step):
+                        self.assertIn(step, jobs[job])
+
     def test_cli_preserves_claude_gate_failure_and_stdin(self):
         cfg = {**d.policy(), "claude_hook": True}
         updates = f"HEAD {SHA} refs/heads/codex/test {'0'*40}\n"
