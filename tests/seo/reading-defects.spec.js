@@ -244,6 +244,9 @@ test('the header logo has no ground, and its letters follow the theme', async ({
       inks.push(await logo.locator('path').first().evaluate(el => getComputedStyle(el).stroke));
     }
     expect(inks).toEqual(['rgb(47, 74, 102)', 'rgb(183, 216, 245)']);
+    // Dark now: the site name is light on every page, not the dark gradient.
+    await expect(page.locator('header .blue-text').first()).toHaveCSS('color', 'rgb(183, 216, 245)');
+    await expect(page.locator('header .blue-text').first()).toHaveCSS('background-image', 'none');
     // The gradient of the site name reaches below the line, where the tail of the y is.
     const name = page.locator('header .blue-text').first();
     expect(await name.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom))).toBeGreaterThan(2);
