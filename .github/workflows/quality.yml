@@ -245,9 +245,9 @@ jobs:
       - name: min.js freshness (blog-shared.min.js must match its source)
         run: |
           npm run minify
-          if ! git diff --quiet -- blog/blog-shared.min.js; then
+          if ! git diff --quiet -- blog/blog-shared.min.js blog/blog-reading.min.js; then
             echo "::error::blog/blog-shared.min.js is STALE — blog-shared.js was edited without running 'npm run minify'. The site would keep serving the old bundle."
-            git diff --stat -- blog/blog-shared.min.js
+            git diff --stat -- blog/blog-shared.min.js blog/blog-reading.min.js
             exit 1
           fi
           echo "blog-shared.min.js is in sync with its source."

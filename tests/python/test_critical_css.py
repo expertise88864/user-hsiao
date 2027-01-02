@@ -13,9 +13,9 @@ class SummaryCriticalCss(unittest.TestCase):
         self.assertEqual(result.count('@font-face{'), 2)
         self.assertIn('local("Liberation Sans")', result)
         self.assertIn('local("Liberation Sans Bold")', result)
-        self.assertIn('main > section > .max-w-3xl > .tldr{font-family:Inter,"Hsiao Summary Fallback"', result)
-        self.assertIn('size-adjust:108.17083353799302%', result)
-        self.assertIn('ascent-override:93.29464184356908%', result)
+        self.assertIn('main > section > .max-w-3xl > .tldr{font-family:\'Noto Sans TC\',"Hsiao Summary Fallback"', result)
+        self.assertIn('size-adjust:99.3%', result)
+        self.assertIn('ascent-override:115.7%', result)
 
     def test_unrelated_or_remote_fonts_are_not_inlined(self):
         for body in [

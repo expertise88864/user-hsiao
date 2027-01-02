@@ -5,8 +5,15 @@ for(const js of [false,true])for(const scheme of ['light','dark'])for(const widt
     try{
       await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(baseURL).origin?r.continue():r.abort());
       const page=await context.newPage();await page.goto((language==='en'?'/en':'')+'/blog/'+slug);
-      if(js)await page.waitForFunction(()=>document.getElementById('hs-font-size-style'));
-      const visible=page.locator('.hs-table-scroll:visible');
+      if(js)await page.waitForFunction(()=>document.getElementById('hs-font-size-style')&&window.DN._readingReady);
+      // Tables of sentences become row blocks on phones (D-38, reading-tools.spec.js); the rest still scroll.
+      const visible=page.locator('.hs-table-scroll:not(:has(>.hs-stack)):visible');
+      if(js&&width<=640&&!await visible.filter({has:page.locator('thead tr th:nth-child(4)')}).count()){
+        const stacked=page.locator('.hs-stack:visible').first();
+        await expect(stacked).toHaveRole('table');
+        expect(await stacked.evaluate(el=>el.parentElement.scrollWidth<=el.parentElement.clientWidth)).toBe(true);
+        return;
+      }
       await expect(visible.first()).toBeVisible();
       const wide=visible.filter({has:page.locator('thead tr th:nth-child(4)')}).first();
       await expect(wide).toBeVisible();await wide.scrollIntoViewIfNeeded();

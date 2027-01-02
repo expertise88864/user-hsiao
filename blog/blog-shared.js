@@ -810,7 +810,7 @@
     var nav = document.createElement('nav');
     nav.id = 'hs-breadcrumb-runtime';
     nav.setAttribute('aria-label', 'Breadcrumb');
-    nav.style.cssText = 'font-size:12px;color:var(--muted);margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:Inter,sans-serif;';
+    nav.style.cssText = 'font-size:12px;color:var(--muted);margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
     nav.innerHTML =
       '<a href="' + prefix + '/" style="color:var(--blue-deep);text-decoration:none" data-zh="首頁" data-en="Home">首頁</a>' +
       '<span aria-hidden="true">›</span>' +
@@ -1295,20 +1295,25 @@
       b.textContent = DN.detectLang() === 'en' ? b.dataset.en : b.dataset.zh;
       b.setAttribute('aria-labelledby', fontLabel.id + ' ' + b.id);
       b.setAttribute('aria-pressed', String(s === savedSize));
-      b.addEventListener('click', function () {
-        applyFontSize(s);
-        wrap.querySelectorAll('button').forEach(function (x) {
-          x.style.background = 'transparent';
-          x.style.color = '#3a5a7c';
-          x.setAttribute('aria-pressed', 'false');
-        });
-        b.style.background = '#3a5a7c';
-        b.style.color = '#fff';
-        b.setAttribute('aria-pressed', 'true');
-      });
+      b.addEventListener('click', function () { DN.setFontSize(s); });
       wrap.appendChild(b);
     });
     document.body.appendChild(wrap);
+
+    // The phone sheet of blog-reading.js sets the size through the same two functions.
+    let current = savedSize;
+    DN.FONT_SIZES = sizeMap;
+    DN.fontSize = function () { return current; };
+    DN.setFontSize = function (s) {
+      current = s;
+      applyFontSize(s);
+      wrap.querySelectorAll('button').forEach(function (x) {
+        const on = x.dataset.size === s;
+        x.style.background = on ? '#3a5a7c' : 'transparent';
+        x.style.color = on ? '#fff' : '#3a5a7c';
+        x.setAttribute('aria-pressed', String(on));
+      });
+    };
 
     let ticking = false;
     function update() {
@@ -1323,6 +1328,36 @@
       if (!ticking) { requestAnimationFrame(update); ticking = true; }
     }, { passive: true });
     update();
+  };
+
+  // ---------- print folded answers (D-38) ----------
+  // app.css shows closed details through ::details-content. Browsers without that
+  // selector get them opened for the print and closed again afterwards.
+  DN.openDetailsForPrint = function () {
+    if (window.CSS && CSS.supports && CSS.supports('selector(::details-content)')) return;
+    let opened = [];
+    window.addEventListener('beforeprint', function () {
+      opened = Array.prototype.slice.call(document.querySelectorAll(
+        'main:not(.ex-main) details:not([open]):not(.hs-diagram-mode):not(.hs-full-summary)'));
+      opened.forEach(function (el) { el.open = true; });
+    });
+    window.addEventListener('afterprint', function () {
+      opened.forEach(function (el) { el.open = false; });
+      opened = [];
+    });
+  };
+
+  // ---------- reading tools for articles and exam chapters (D-38) ----------
+  // Contents and text-size sheet, folded references, whole-screen drawings and
+  // row blocks for wide tables; the other pages never download them.
+  DN.loadReading = function () {
+    if (DN._readingLoading || DN.isAdminMode()) return;
+    DN._readingLoading = true;
+    const s = document.createElement('script');
+    s.src = '/blog/blog-reading.min.js?v=20260752';
+    s.async = true;
+    s.onerror = function () { s.remove(); DN._readingLoading = false; };
+    document.head.appendChild(s);
   };
 
   // ---------- #hs-author-bio mount (now empty) ----------
@@ -2335,8 +2370,9 @@
           '#hs-mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:55;display:flex;background:rgba(247,243,236,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:0.5px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 20px -10px rgba(58,90,124,.18);transition:transform .25s ease,opacity .25s ease;will-change:transform}' +
           'body.hs-nav-hidden #hs-mobile-nav{transform:translateY(120%);opacity:0;pointer-events:none}' +
           ':root[data-theme="dark"] #hs-mobile-nav{background:rgba(37,34,32,.96)}' +
-          '#hs-mobile-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 6px;color:var(--ink-2);text-decoration:none;font-family:"Noto Sans TC",Inter,sans-serif;font-size:11px;font-weight:600;border-radius:10px;transition:color .15s,background .15s}' +
-          '#hs-mobile-nav a:active,#hs-mobile-nav a:hover{color:var(--teal-deep);background:var(--blue-soft)}' +
+          '#hs-mobile-nav button{border:0;background:none;cursor:pointer}' +
+          '#hs-mobile-nav a,#hs-mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 6px;color:var(--ink-2);text-decoration:none;font-family:"Noto Sans TC",sans-serif;font-size:11px;font-weight:600;border-radius:10px;transition:color .15s,background .15s}' +
+          '#hs-mobile-nav a:active,#hs-mobile-nav a:hover,#hs-mobile-nav button:active,#hs-mobile-nav button:hover{color:var(--teal-deep);background:var(--blue-soft)}' +
           '#hs-mobile-nav svg{width:20px;height:20px;flex-shrink:0}' +
           'body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}' +
           /* Float-stack on mobile: nav (~64px) → font-sizer → totop */
@@ -2556,19 +2592,19 @@
     st.textContent =
       '#hs-cmdk-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9998;display:none;align-items:flex-start;justify-content:center;padding:88px 18px 18px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}' +
       '#hs-cmdk-overlay.open{display:flex}' +
-      '#hs-cmdk-modal{width:100%;max-width:640px;background:var(--surface,#fff);border:1px solid var(--border,#dcd5c8);border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);overflow:hidden;font-family:Inter,system-ui,sans-serif}' +
+      '#hs-cmdk-modal{width:100%;max-width:640px;background:var(--surface,#fff);border:1px solid var(--border,#dcd5c8);border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}' +
       '#hs-cmdk-input{width:100%;padding:18px 20px;border:0;border-bottom:1px solid var(--border,#dcd5c8);font-size:16px;outline:none;background:transparent;color:var(--ink,#0f172a);font-family:inherit}' +
       '#hs-cmdk-results{max-height:60vh;overflow:auto;padding:8px 0}' +
       '#hs-cmdk-results .row{display:flex;flex-direction:column;gap:2px;padding:10px 20px;cursor:pointer;border-left:3px solid transparent;text-decoration:none;color:var(--ink,#0f172a)}' +
       '#hs-cmdk-results .row.active{background:var(--blue-soft,#e3edf6);border-left-color:var(--blue-deep,#243b56)}' +
       '#hs-cmdk-results .row .t{font-family:"Noto Serif TC",Georgia,serif;font-size:14.5px;font-weight:600;line-height:1.4}' +
-      '#hs-cmdk-results .row .m{font-size:11.5px;color:var(--muted,#8b8378);font-family:Inter,monospace;letter-spacing:.06em}' +
-      '#hs-cmdk-results .row .s{font-size:12px;color:var(--muted,#6e6759);line-height:1.5;letter-spacing:0;font-family:Inter,"Noto Sans TC",system-ui,sans-serif}' +
+      '#hs-cmdk-results .row .m{font-size:11.5px;color:var(--muted,#8b8378);font-family:"Noto Sans TC",sans-serif;letter-spacing:.06em}' +
+      '#hs-cmdk-results .row .s{font-size:12px;color:var(--muted,#6e6759);line-height:1.5;letter-spacing:0;font-family:"Noto Sans TC",system-ui,sans-serif}' +
       '#hs-cmdk-empty{padding:24px;text-align:center;font-size:13px;color:var(--muted,#8b8378)}' +
       '#hs-cmdk-results .hs-cmdk-group{padding:8px 20px 4px;font-size:11px;color:var(--muted,#6e6759);border-top:1px solid var(--line,#ebe4d8);margin-top:6px;letter-spacing:.08em}' +
       '#hs-cmdk-results .row.sub{padding-left:36px}' +
       '#hs-cmdk-results .row.sub .t{font-size:13.5px;font-weight:500}' +
-      '#hs-cmdk-foot{padding:10px 20px;border-top:1px solid var(--border,#dcd5c8);font-size:11px;color:var(--muted,#8b8378);font-family:Inter,monospace;letter-spacing:.04em;display:flex;gap:14px;flex-wrap:wrap;background:var(--mint-soft,#dde7e2)}' +
+      '#hs-cmdk-foot{padding:10px 20px;border-top:1px solid var(--border,#dcd5c8);font-size:11px;color:var(--muted,#8b8378);font-family:"Noto Sans TC",sans-serif;letter-spacing:.04em;display:flex;gap:14px;flex-wrap:wrap;background:var(--mint-soft,#dde7e2)}' +
       '#hs-cmdk-foot kbd{padding:1px 6px;border:1px solid var(--border,#dcd5c8);border-radius:3px;background:#fff;font-family:inherit;font-size:10.5px}';
     document.head.appendChild(st);
 
@@ -3251,7 +3287,7 @@
     if (DN._vitalsBound) return;
     DN._vitalsBound = true;
     var vitalsScript = document.createElement('script');
-    vitalsScript.src = '/assets/vitals.min.js?v=20260751';
+    vitalsScript.src = '/assets/vitals.min.js?v=20260752';
     vitalsScript.addEventListener('load', function () {
       if (window.HsiaoVitals) window.HsiaoVitals.observeVitals(send);
     });
@@ -3898,7 +3934,7 @@
     DN._adminLoaded = true;
     var s = document.createElement('script');
     s.id = 'hs-admin-runtime';
-    s.src = '/blog/blog-admin.js?v=20260751';
+    s.src = '/blog/blog-admin.js?v=20260752';
     s.defer = true;
     s.onerror = function () {
       console.warn('[hs-admin] failed to load /blog/blog-admin.js');
@@ -5370,6 +5406,8 @@
       safeCall('bindFAQDeepLink', function () { DN.bindFAQDeepLink(); });
       safeCall('applyAbConfig', function () { DN.applyAbConfig(); });      // server-driven A/B variant swaps
       safeCall('injectFooterKofi', function () { DN.injectFooterKofi(); });   // Ko-fi support button in every page footer
+      safeCall('openDetailsForPrint', function () { DN.openDetailsForPrint(); });
+      if (isArticle || document.querySelector('nav.ex-toc')) safeCall('loadReading', function () { DN.loadReading(); });
       // v34.10: addFontSizer / initCmdK populate fresh DOM with data-zh/data-en.
       // Re-run applyTextOnly so they show in the current language.
       safeCall('applyTextOnly', function () { DN.applyTextOnly(curLang); });

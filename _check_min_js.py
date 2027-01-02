@@ -171,6 +171,17 @@ def main() -> int:
             elif open(vitals_out, 'rb').read() != open(vitals_actual, 'rb').read():
                 errors.append('assets/vitals.min.js is STALE; run npm run minify')
 
+            reading_out = os.path.join(esbuild_dir, 'blog-reading.min.js')
+            reading = subprocess.run(
+                ['npx', '--no-install', 'esbuild', 'blog/blog-reading.js', '--minify', '--legal-comments=none',
+                 '--target=es2020', f'--outfile={reading_out}'],
+                capture_output=True, text=True, cwd=ROOT, timeout=120, shell=(os.name == 'nt'))
+            reading_actual = os.path.join(ROOT, 'blog', 'blog-reading.min.js')
+            if reading.returncode or not os.path.exists(reading_out) or not os.path.exists(reading_actual):
+                errors.append('Cannot verify blog-reading.min.js; run npm run minify')
+            elif open(reading_out, 'rb').read() != open(reading_actual, 'rb').read():
+                errors.append('blog/blog-reading.min.js is STALE; run npm run minify')
+
     except FileNotFoundError:
         if esbuild_installed:
             errors.append('esbuild is installed but npx is not on PATH — '

@@ -25,7 +25,9 @@ for (const slug of ['dry-eye-myths', 'floaters-retinal-detachment', 'pediatric-m
       try {
         await page.goto('/blog/' + slug, { waitUntil: 'commit' });
         await expect(heading).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        // Not fonts.ready: where the first font is installed no web font loads, and that promise
+        // then waits for the held script. The heading is laid out, so its fonts are already asked for.
+        await page.waitForFunction(() => document.fonts.status === 'loaded');
         expect(await page.evaluate(() => typeof window.DN)).toBe('undefined');
         before = await sample();
         expect(before.text).toContain('？');

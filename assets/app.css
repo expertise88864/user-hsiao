@@ -141,8 +141,8 @@ img, video { max-width: 100%; height: auto; }
 /* Keep article hero CJK pitch consistent while its web font loads. Unsupported
    browsers retain their normal fallback; the requested font family stays intact. */
 main > section > .max-w-3xl > h1.font-display { font-size-adjust: ic-width 1; }
-.font-sans       { font-family: Inter, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif; }
-/* Match the existing Inter 600 metrics during article-summary font loading.
+.font-sans       { font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif; }
+/* Match the Noto Sans TC Latin metrics during article-summary font loading (D-38).
    Calibrated with a Latin/digit/punctuation pangram at 100px, not article copy.
    Local-only aliases never fetch a font; CJK retains its existing fallback.
    Keep these faces in critical CSS so the first paint uses the same metrics. */
@@ -151,9 +151,9 @@ main > section > .max-w-3xl > h1.font-display { font-size-adjust: ic-width 1; }
   src: local("Arial"), local("ArialMT"), local("Liberation Sans");
   font-weight: 400;
   font-style: normal;
-  size-adjust: 108.17083353799302%;
-  ascent-override: 89.67297082529232%;
-  descent-override: 22.187126802134184%;
+  size-adjust: 99.3%;
+  ascent-override: 116.8%;
+  descent-override: 29%;
   line-gap-override: 0%;
   unicode-range: U+0000-024F;
 }
@@ -162,14 +162,14 @@ main > section > .max-w-3xl > h1.font-display { font-size-adjust: ic-width 1; }
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
   font-weight: 700;
   font-style: normal;
-  size-adjust: 103.97167305989967%;
-  ascent-override: 93.29464184356908%;
-  descent-override: 23.08321035304802%;
+  size-adjust: 100.3%;
+  ascent-override: 115.7%;
+  descent-override: 28.7%;
   line-gap-override: 0%;
   unicode-range: U+0000-024F;
 }
 main > section > .max-w-3xl > .tldr {
-  font-family: Inter, "Hsiao Summary Fallback", 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  font-family: 'Noto Sans TC', "Hsiao Summary Fallback", 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
 }
 .font-bold       { font-weight: 700; }
 .font-semibold   { font-weight: 600; }
@@ -380,7 +380,7 @@ main > section > .max-w-3xl > .tldr {
   #hs-totop, #dn-totop,                 /* scroll-to-top button */
   #hs-cmdk-overlay, #dn-cmdk-overlay,   /* search modal */
   #hs-share, .hs-share,                 /* share toolbar */
-  #hs-bmc, .hs-bmc,                     /* support author CTA */
+  #hs-bmc, .hs-bmc, #hs-support, #hs-support-section,  /* support author CTA */
   #hs-feedback,                         /* feedback widget */
   #hs-related, #hs-related,             /* related articles */
   #hs-author-bio, #hs-author-bio,       /* author bio card */
@@ -397,7 +397,7 @@ main > section > .max-w-3xl > .tldr {
   .hs-search-wrap,
   button[aria-label="搜尋"],
   button[aria-label="Search"],
-  details:not([open]) > *:not(summary),
+  .ex-main details:not([open]) > *:not(summary),   /* exam answers stay folded */
   .hs-calc-tools-link,                  /* calc 'see full guide' link */
   #hs-inline-cta,                       /* mid-article CTA */
   .article-list-item .al-arrow,
@@ -449,7 +449,9 @@ main > section > .max-w-3xl > .tldr {
   .prose a[href^="mailto:"]::after,
   .prose a[href^="tel:"]::after { content: ""; }
 
-  /* Expand collapsibles so all content prints */
+  /* Expand collapsibles so all content prints. Closed ones too: their answers sit
+     in ::details-content, which the browser skips until it is made visible. */
+  main:not(.ex-main) details::details-content { content-visibility: visible !important; display: block !important; height: auto !important; }
   details.hf, details { display: block !important; }
   details > summary { font-weight: 700; cursor: default; list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
@@ -483,7 +485,7 @@ main > section > .max-w-3xl > .tldr {
 
   /* Print footer with site URL — manually re-enabled here, runs once */
   article.max-w-3xl::after {
-    content: "© HsiaoEye · 蕭閔謙醫師 · hsiao.chendermatologist.com — 列印日期：" counter(page);
+    content: "© HsiaoEye · 蕭閔謙醫師 · hsiao.chendermatologist.com";
     display: block;
     margin-top: 12pt;
     padding-top: 8pt;

@@ -23,7 +23,7 @@
 // v74 -> v75 and runtime v36 -> v37: the whole /exam area (notes too) is now for
 // signed-in readers only (owner 2026-12-13). The worker no longer touches /exam,
 // and renaming both caches drops the chapter pages and notes earlier visits kept.
-const CACHE = 'hs-v76';
+const CACHE = 'hs-v77';
 const RUNTIME = 'hs-runtime-v37';
 const RUNTIME_MAX_ENTRIES = 60;
 const GENERATED_JSON = new Set([

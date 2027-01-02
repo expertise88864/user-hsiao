@@ -36,6 +36,21 @@ for (const width of [390, 1440]) {
       const chosen = page.locator('#hs-font-size-' + size);
       await expect(chosen).toHaveAttribute('aria-pressed', 'true');
       await expect(paragraph).toHaveCSS('font-size', expected[size]);
+      if (width <= 720) {
+        // Phones set the size from the bottom bar (D-38) instead of the floating control.
+        await page.waitForFunction(() => window.DN && window.DN._readingReady);
+        await expect(page.locator('#hs-font-sizer')).toBeHidden();
+        await page.locator('#hs-mn-size').click();
+        for (const next of ['XL', 'L', 'S', 'M']) {
+          const button = page.locator(`#hs-read-sheet [data-size="${next}"]`);
+          await button.focus();
+          await button.press('Enter');
+          await expect(button).toHaveAttribute('aria-pressed', 'true');
+          await expect(paragraph).toHaveCSS('font-size', expected[next]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        }
+        return;
+      }
       await page.evaluate(() => scrollTo(0, 650));
       for (const next of ['XL', 'L', 'S', 'M']) {
         const button = page.locator('#hs-font-size-' + next);
@@ -72,6 +87,19 @@ for (const [name, width, height, touch] of [['phone', 390, 844, true], ['touch t
       await page.goto(info.project.use.baseURL + '/blog/glaucoma-comprehensive-guide');
       await page.evaluate(() => scrollTo(0, 3000));
       await expect(page.locator('#hs-totop')).toBeVisible();
+      if (width <= 720) {
+        // The size buttons moved into the bottom bar (D-38): the button stays above the bar.
+        await page.waitForFunction(() => window.DN && window.DN._readingReady);
+        await expect(page.locator('#hs-font-sizer')).toBeHidden();
+        await page.evaluate(() => scrollBy(0, -200));
+        await expect(page.locator('body')).not.toHaveClass(/hs-nav-hidden/);
+        await expect.poll(async () => {
+          const top = await page.locator('#hs-totop').boundingBox();
+          const nav = await page.locator('#hs-mobile-nav').boundingBox();
+          return nav.y - (top.y + top.height);
+        }).toBeGreaterThanOrEqual(8);
+        return;
+      }
       await expect(page.locator('#hs-font-sizer')).toHaveJSProperty('inert', false);
       await expect.poll(async () => {
         const top = await page.locator('#hs-totop').boundingBox();
