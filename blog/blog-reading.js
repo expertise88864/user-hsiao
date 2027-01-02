@@ -49,7 +49,7 @@
     /* a row per block on phones */
     '@media screen and (max-width:640px){' +
       '.hs-table-reader:has(.hs-stack)>.hs-table-hint,.hs-table-hint:has(+.hs-table-scroll>.hs-stack){display:none}' +
-      '.hs-table-scroll>table.hs-stack{display:block;width:100%!important;min-width:0!important}' +
+      '.hs-table-scroll>table.hs-stack{display:block;width:100%!important;min-width:0!important;overflow-x:clip}' +
       '.hs-stack>caption{display:block;text-align:left}' +
       '.hs-stack>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
       '.hs-stack>tbody{display:block}' +
