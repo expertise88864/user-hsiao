@@ -95,7 +95,7 @@ for (const page of PAGES) {
         }
         ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
         #hs-progress-widget, #hs-totop, #hs-bookmark, #hs-print-btn, #hs-pwa-btn,
-        #hs-pwa-ios, #hs-sw-toast, #hs-feedback, .hs-push-btn,
+        #hs-pwa-ios, #hs-sw-toast, #hs-feedback, .hs-push-btn, #hs-lang-suggest,
         [data-google-query-id], iframe[src*="googletagmanager"], iframe[src*="doubleclick"] {
           display: none !important;
         }
