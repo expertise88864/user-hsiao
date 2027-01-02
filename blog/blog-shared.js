@@ -3103,6 +3103,8 @@
   DN.CALC_ARTICLES = ['dry-eye-myths', 'pediatric-myopia-control', 'floaters-retinal-detachment'];
   DN.loadCalculators = function (onReady) {
     if (!document.querySelector('[data-calc]') && DN.CALC_ARTICLES.indexOf(DN.currentSlug && DN.currentSlug()) < 0) return;
+    const article = document.querySelector('article.max-w-3xl');
+    DN._calcBefore = article && article.nextSibling;
     DN.loadPart('calc').then(function () { DN.mountCalculators(); onReady(); }, function () {});
   };
 

@@ -165,6 +165,8 @@ test.describe('scripts on demand', () => {
     await page.goto('/blog/dry-eye-myths');
     await expect(page.locator('#hs-osdi, .hs-calc').first()).toBeAttached();
     expect(parts).toEqual(['calc']);
+    // Always in the same place: after the feedback block, in this order.
+    expect(await page.evaluate(() => [...document.querySelectorAll('#hs-feedback, #hs-deq5, #hs-osdi')].map(e => e.id))).toEqual(['hs-feedback', 'hs-deq5', 'hs-osdi']);
     await page.goto('/tools');
     await expect(page.locator('.hs-calc')).toHaveCount(5);
   });

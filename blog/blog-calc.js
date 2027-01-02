@@ -96,7 +96,11 @@
       box.id = cfg.id + '-wrap';
       box.className = 'max-w-3xl mx-auto px-5 sm:px-8 my-6';
       box.innerHTML = inner;
-      mountAfter.parentNode.insertBefore(box, mountAfter.nextSibling);
+      // DN.loadCalculators noted this place before the blocks that follow the article were
+      // added, so the order on the page does not depend on how fast this file arrived.
+      var before = DN._calcBefore;
+      mountAfter.parentNode.insertBefore(box, before && before.parentNode === mountAfter.parentNode ? before : mountAfter.nextSibling);
+      DN._calcBefore = box;
     }
 
     function readVals() {
