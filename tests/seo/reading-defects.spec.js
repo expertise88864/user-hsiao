@@ -137,6 +137,11 @@ test.describe('phone', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(was);
     await page.setViewportSize({ width: 1000, height: 800 });
     await expect(page.locator('#hs-theme-toggle + #langToggle')).toBeVisible();
+    // Opened wide, then narrowed: the menu's words follow the page language.
+    await page.goto('/en/about');
+    await expect(page.locator('#hs-theme-toggle + #langToggle')).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(page.locator('#hs-theme-row span')).toHaveText('Dark / light');
   });
 
   test('English pages keep their readers in English', async ({ page }) => {
@@ -172,6 +177,26 @@ test.describe('phone', () => {
       await page.evaluate(() => DN.setFontSize('XL'));
       await card.locator('[data-resume-yes]').click();
       await expect.poll(async () => Math.abs(await top() + 120), { timeout: 10000 }).toBeLessThan(40);
+    });
+  }
+
+  // Four articles keep the two languages in separate blocks.
+  for (const [saved, opened] of [['en', 'en'], ['zh', 'en']]) {
+    test(`the saved place survives two language blocks: ${saved} to ${opened}`, async ({ page }) => {
+      const path = lang => (lang === 'en' ? '/en' : '') + '/blog/dry-eye-myths';
+      const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('hs:scroll:dry-eye-myths') || '{}'));
+      await page.goto(path(saved));
+      await page.waitForFunction(() => window.DN && DN._readingReady);
+      await expect.poll(async () => {
+        await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: 'instant' }));
+        return (await read()).y || 0;
+      }, { timeout: 15000 }).toBeGreaterThan(1000);
+      const place = await read();
+      expect(await page.evaluate(id => document.getElementById(id).getClientRects().length, place.id)).toBeGreaterThan(0);
+      if (saved === 'en') expect(place.h2).not.toMatch(/[\u4e00-\u9fff]{4}/);
+      await page.goto(path(opened));
+      await page.locator('#hs-resume-toast [data-resume-yes]').click({ timeout: 10000 });
+      await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10000 }).toBeGreaterThan(place.y * 0.8);
     });
   }
 

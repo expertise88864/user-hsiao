@@ -1156,7 +1156,8 @@
         const y = window.pageYOffset;
         const pct = Math.min(100, Math.max(0, Math.round((y / docH) * 100)));
         if (pct < 3 || pct > 97) { localStorage.removeItem(KEY); return; }
-        const h2s = proseEl.querySelectorAll('h2[id]');
+        // Four articles keep each language in a block of its own: only the shown one counts.
+        const h2s = Array.prototype.filter.call(document.querySelectorAll('#proseZh h2[id],#proseEn h2[id],article .prose h2[id]'), function (h2) { return h2.getClientRects().length; });
         let nearest = null;
         let nearestIdx = 0;
         for (let i = 0; i < h2s.length; i++) {
@@ -1235,7 +1236,7 @@
         const head = data.id && document.getElementById(data.id);
         const fold = head && head.closest('details');
         if (fold) fold.open = true;
-        window.scrollTo({ top: head && typeof data.off === 'number' ? head.getBoundingClientRect().top + window.pageYOffset + data.off : data.y, behavior: 'smooth' });
+        window.scrollTo({ top: head && head.getClientRects().length && typeof data.off === 'number' ? head.getBoundingClientRect().top + window.pageYOffset + data.off : data.y, behavior: 'smooth' });
         dismiss();
       });
       toast.querySelector('[data-resume-no]').addEventListener('click', function () {
@@ -2378,7 +2379,7 @@
     row.innerHTML = '<span data-zh="深色／淺色" data-en="Dark / light">深色／淺色</span>';
     function place() {
       const menu = document.querySelector('#hsMobileDrawer nav');
-      if (phone.matches && menu) { row.appendChild(btn); menu.appendChild(row); }
+      if (phone.matches && menu) { row.appendChild(btn); menu.appendChild(row); row.firstChild.textContent = DN.translate(row.firstChild, DN.detectLang()); }
       else { row.remove(); langToggle.parentNode.insertBefore(btn, langToggle); }
     }
     place();
