@@ -62,8 +62,9 @@ class HomepageChrome(unittest.TestCase):
         source = read(ROOT / 'blog' / 'blog-shared.js')
         start = source.index('DN.injectMobileMenu = function')
         menu = source[start:source.index('DN.injectFooterYear', start)]
-        for href in ('/blog/', '/exam', '/about'):
-            self.assertIn(f'<a href="{href}"', menu)
+        # English pages link to their English neighbours; the exam area has one language (D-40).
+        for link in ("' + DN.urlPrefix() + '/blog", '/exam', "' + DN.urlPrefix() + '/about"):
+            self.assertIn(f'<a href="{link}"', menu)
         self.assertNotIn('/tools', menu)
         self.assertNotIn('量表', menu)
         self.assertTrue((ROOT / 'tools.html').exists(), 'only the header link goes; the page stays')

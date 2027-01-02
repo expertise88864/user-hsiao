@@ -272,6 +272,7 @@
         if (!entry.isIntersecting) return;
         near.unobserve(entry.target);
         fitWords(entry.target);
+        entry.target.setAttribute('data-hs-fitted', document.documentElement.lang);
       });
     }, { rootMargin: '800px' });
     function again() {

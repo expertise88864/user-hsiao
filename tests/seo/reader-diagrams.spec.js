@@ -6,6 +6,8 @@ async function wholeScreen(page,regions,language){
  for(const region of await regions.all()){
   const summary=region.locator('xpath=preceding-sibling::details').locator('summary'),source=region.locator('svg').first();
   await expect(summary).toHaveText(language==='en'?'Enlarge diagram':'放大圖表');
+  // Labels that do not fit are set smaller once, when the drawing comes near (D-40).
+  await source.scrollIntoViewIfNeeded();await expect(source).toHaveAttribute('data-hs-fitted',/./);
   const before=await source.evaluate(el=>el.outerHTML);
   await summary.press('Enter');
   const view=page.locator('#hs-diagram-view'),stage=view.locator('.hs-view-scroll'),copy=stage.locator('svg').first();

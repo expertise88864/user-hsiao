@@ -141,7 +141,7 @@ img, video { max-width: 100%; height: auto; }
 /* Keep article hero CJK pitch consistent while its web font loads. Unsupported
    browsers retain their normal fallback; the requested font family stays intact. */
 main > section > .max-w-3xl > h1.font-display { font-size-adjust: ic-width 1; }
-.font-sans       { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif; }
+.font-sans       { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif; }
 .font-bold       { font-weight: 700; }
 .font-semibold   { font-weight: 600; }
 .text-center     { text-align: center; }
