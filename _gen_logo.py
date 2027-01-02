@@ -67,6 +67,8 @@ def put_in_pages(root: Path = ROOT) -> int:
                            capture_output=True, check=True).stdout.decode("utf-8").split("\0")
     done = 0
     for name in filter(None, names):
+        if name.startswith("en/"):       # written by _gen_en_pages.py, which has its own attribute order
+            continue
         old = (root / name).read_bytes().decode("utf-8")
         new = HEADER_MARK.sub(lambda _: header_mark(), old)
         if new != old:
