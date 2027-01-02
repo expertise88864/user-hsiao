@@ -16,6 +16,9 @@ for(const js of [false,true])for(const scheme of ['light','dark'])for(const widt
       await wide.press('ArrowRight');
       if(await wide.evaluate(el=>el.scrollWidth>el.clientWidth)){
         await expect.poll(()=>wide.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+        // A small overflow (40px here) is still moving when the first value above 0 is read,
+        // and a key pressed during that movement is dropped: wait until the scroll has settled.
+        let last=-1;await expect.poll(async()=>{const now=await wide.evaluate(el=>el.scrollLeft);const still=now===last;last=now;return still},{intervals:[100]}).toBe(true);
         const atRight=await wide.evaluate(el=>el.scrollLeft);
         await wide.press('ArrowLeft');
         await expect.poll(()=>wide.evaluate(el=>el.scrollLeft)).toBeLessThan(atRight);
