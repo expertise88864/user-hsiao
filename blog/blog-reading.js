@@ -27,7 +27,7 @@
     '.hs-size-row button[aria-pressed="true"]{background:#3a5a7c;border-color:#3a5a7c;color:#fff;font-weight:700}' +
     '.hs-sheet-close:focus-visible,.hs-sheet-body a:focus-visible,.hs-size-row button:focus-visible,.hs-view-scroll:focus-visible,.hs-fold>summary:focus-visible{outline:2px solid var(--hs-link-ink,#3a5a7c);outline-offset:2px}' +
     '@media (min-width:721px){#hs-read-sheet{display:none!important}}' +
-    '@media (max-width:720px){body.hs-read-bar #hs-font-sizer{display:none!important}body.hs-read-bar.hs-article-page #hs-totop{bottom:calc(var(--hs-nav-h) + 18px)!important}}' +
+    '@media (max-width:720px){body.hs-read-bar.hs-article-page #hs-font-sizer{display:none!important}body.hs-read-bar.hs-article-page #hs-totop{bottom:calc(var(--hs-nav-h) + 18px)!important}}' +
     /* drawing viewer: drawings are authored on white */
     '#hs-diagram-view{box-sizing:border-box;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#2a2620}' +
     '#hs-diagram-view[open]{display:flex;flex-direction:column}' +
@@ -190,9 +190,10 @@
       size.setAttribute('aria-haspopup', 'dialog');
       size.addEventListener('click', function () { open('字級', 'Text size', fillSizes); });
       added.push(size);
-      document.body.classList.add('hs-read-bar');
     }
     if (!added.length) return;
+    document.body.classList.remove('hs-nav-hidden');
+    document.body.classList.add('hs-read-bar');
     // 「關於我」 stays in the header menu; its place goes to the reading buttons.
     var about = nav.querySelector('a[href$="/about"]');
     if (about) about.remove();
@@ -402,8 +403,20 @@
         });
       });
     }
+    // A stacked table has nothing to scroll: no tab stop and no "scroll sideways" name meanwhile.
+    function wrappers() {
+      document.querySelectorAll('.hs-table-scroll').forEach(function (box) {
+        if (!box.querySelector(':scope>.hs-stack')) return;
+        if (!box._hsScroll) box._hsScroll = ['tabindex', 'role', 'aria-labelledby'].map(function (name) { return [name, box.getAttribute(name)]; });
+        box._hsScroll.forEach(function (pair) {
+          if (phone.matches || pair[1] === null) box.removeAttribute(pair[0]);
+          else box.setAttribute(pair[0], pair[1]);
+        });
+      });
+    }
     run();
-    phone.addEventListener('change', run);
+    wrappers();
+    phone.addEventListener('change', function () { run(); wrappers(); });
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 

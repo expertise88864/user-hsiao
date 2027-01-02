@@ -27,9 +27,10 @@ for (const [path, heading, close] of [[ARTICLE, '目錄', '關閉'], ['/en' + AR
     await expect(sheet).toBeHidden();
     await expect.poll(() => page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), id)).toBeLessThan(140);
     expect(await page.evaluate(id => document.getElementById(id).getBoundingClientRect().top, id)).toBeGreaterThanOrEqual(0);
-    // Escape closes and returns to the button.
-    await page.evaluate(() => scrollBy(0, -200));
+    // The bar stays while reading on. Escape closes the sheet and returns to the button.
+    for (const step of [300, 300]) { await page.evaluate(y => scrollBy(0, y), step); await page.waitForTimeout(100); }
     await expect(page.locator('body')).not.toHaveClass(/hs-nav-hidden/);
+    await expect(button).toBeInViewport();
     await button.click();
     await expect(sheet.locator('[aria-current]')).toHaveCount(1);
     await page.keyboard.press('Escape');
@@ -116,8 +117,11 @@ test('sentence tables become labelled rows on phones and tables again when wide'
   await expect(cell).toHaveAttribute('data-label', name.trim());
   expect(await cell.evaluate(el => getComputedStyle(el, '::before').content)).toContain(name.trim());
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const wrapper = table.locator('xpath=..');
+  await expect(wrapper).not.toHaveAttribute('tabindex');
   await page.setViewportSize({ width: 1000, height: 800 });
   await expect(table).toHaveCSS('display', 'table');
+  await expect(wrapper).toHaveAttribute('tabindex', '0');
   expect(await cell.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
 });
 
@@ -134,6 +138,26 @@ for (const path of ['/', ARTICLE, '/blog/floaters-retinal-detachment', '/en' + A
     expect(closed.length).toBeGreaterThan(0);
     expect(Math.min(...closed)).toBeGreaterThan(10);
     expect(await page.locator('#hs-support, #hs-support-section').evaluateAll(all => all.filter(el => el.getClientRects().length).length)).toBe(0);
+  });
+}
+
+for (const path of ['/', ARTICLE]) {
+  test(`browsers without ::details-content open and close the answers around a print: ${path}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = CSS.supports.bind(CSS);
+      CSS.supports = (...args) => !String(args[0]).includes('details-content') && real(...args);
+    });
+    await page.goto(path);
+    await page.waitForFunction(() => window.DN && document.getElementById('hs-mobile-nav'));
+    if (path !== '/') await ready(page);
+    await page.waitForTimeout(500);
+    const count = () => page.evaluate(() => [...document.querySelectorAll('main details:not(.hs-diagram-mode):not(.hs-full-summary)')].filter(el => !el.open).length);
+    const before = await count();
+    expect(before).toBeGreaterThan(0);
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    expect(await count()).toBe(0);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    expect(await count()).toBe(before);
   });
 }
 

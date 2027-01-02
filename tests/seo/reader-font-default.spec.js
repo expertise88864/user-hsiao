@@ -91,8 +91,7 @@ for (const [name, width, height, touch] of [['phone', 390, 844, true], ['touch t
         // The size buttons moved into the bottom bar (D-38): the button stays above the bar.
         await page.waitForFunction(() => window.DN && window.DN._readingReady);
         await expect(page.locator('#hs-font-sizer')).toBeHidden();
-        await page.evaluate(() => scrollBy(0, -200));
-        await expect(page.locator('body')).not.toHaveClass(/hs-nav-hidden/);
+        await expect(page.locator('#hs-mobile-nav')).toBeInViewport();
         await expect.poll(async () => {
           const top = await page.locator('#hs-totop').boundingBox();
           const nav = await page.locator('#hs-mobile-nav').boundingBox();

@@ -2429,7 +2429,8 @@
       var dy = y - lastY;
       // Only act on mobile viewport (matches the @media gate where the nav lives)
       if (matchMedia('(max-width:720px)').matches) {
-        if (y < 80) {
+        // The reading bar (contents, text size) stays: it is there to be used mid-article.
+        if (y < 80 || document.body.classList.contains('hs-read-bar')) {
           document.body.classList.remove('hs-nav-hidden');
         } else if (dy > THRESHOLD) {
           document.body.classList.add('hs-nav-hidden');
