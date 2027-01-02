@@ -171,7 +171,7 @@ test('folded exam answers stay out of the print', async ({ page }) => {
   expect(shown).toBe(0);
 });
 
-test('body text uses the regular Noto Sans TC Latin letters', async ({ page }) => {
+test('body text uses the regular letters of the device, not the semibold Inter', async ({ page }) => {
   for (const path of ['/', '/blog/', ARTICLE, '/en/about']) {
     await page.goto(path);
     const families = await page.evaluate(() => [...document.querySelectorAll('body, main p')]

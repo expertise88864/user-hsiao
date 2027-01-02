@@ -57,7 +57,7 @@ test('runtime reading estimate preserves English word boundaries', async ({ page
 test('editor metadata recovery preserves English numbered labels within a Chinese summary', async ({ page }) => {
   await page.goto('/blog/dry-eye-myths');
   const recovered = await page.evaluate(async () => {
-    const { readOverrides } = await import('/blog/editor-metadata.js?v=20260753');
+    const { readOverrides } = await import('/blog/editor-metadata.js?v=20260754');
     const value = { version: 1, descriptionZh: '中文摘要 · Outcome 1: unchanged · Day 1: follow-up' };
     const source = new DOMParser().parseFromString('<html><head><meta name="hs-editor-metadata" content="' +
       encodeURIComponent(JSON.stringify(value)) + '"></head></html>', 'text/html');
@@ -103,7 +103,7 @@ test('one acute floater red flag requires same-day care; history alone is not an
   await expect(tool.locator('[data-result="interp"]')).not.toContainText(/48|72/);
   await page.selectOption('#langToggle', 'en');
   await expect(tool.locator('[data-result="interp"]')).toContainText('same-day');
-  await tool.locator('[data-key="r1"]').selectOption('0');
+  for (const key of ['r1', 'r2', 'r3', 'r4', 'r6']) await tool.locator(`[data-key="${key}"]`).selectOption('0');
   await tool.locator('[data-key="r5"]').selectOption('1');
   await expect(tool.locator('[data-result="band"]')).toHaveText('History risk');
   await expect(tool.locator('[data-result="interp"]')).toContainText('Arrange assessment');

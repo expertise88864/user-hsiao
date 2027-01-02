@@ -29,7 +29,7 @@ ROOT_RE = re.compile(r':root\{[^}]+\}', re.DOTALL)
 # ============================================================
 # 2. NEW FONT LINK — Fraunces + JetBrains Mono added
 # ============================================================
-NEW_FONT_LINK = '''<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />'''
+NEW_FONT_LINK = '''<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />'''
 
 FONT_LINK_RE = re.compile(
     r'<link\s+href="https://fonts\.googleapis\.com/css2\?[^"]*Noto\+Serif\+TC[^"]*"\s+rel="stylesheet"\s*/>',

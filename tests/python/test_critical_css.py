@@ -8,26 +8,20 @@ import _extract_critical_css as critical
 
 
 class SummaryCriticalCss(unittest.TestCase):
-    def test_actual_summary_rules_keep_both_local_faces_for_first_paint(self):
-        result = critical.build_critical_css((ROOT / 'assets/app.css').read_text(encoding='utf-8'))
-        self.assertEqual(result.count('@font-face{'), 2)
-        self.assertIn('local("Liberation Sans")', result)
-        self.assertIn('local("Liberation Sans Bold")', result)
-        self.assertIn('main > section > .max-w-3xl > .tldr{font-family:\'Noto Sans TC\',"Hsiao Summary Fallback"', result)
-        self.assertIn('size-adjust:99.3%', result)
-        self.assertIn('ascent-override:115.7%', result)
+    def test_body_text_uses_the_device_fonts_from_the_first_paint(self):
+        source = (ROOT / 'assets/app.css').read_text(encoding='utf-8')
+        self.assertRegex(source, r"\.font-sans\s*\{ font-family:-apple-system,BlinkMacSystemFont,")
+        self.assertNotIn('@font-face', critical.build_critical_css(source))
 
-    def test_unrelated_or_remote_fonts_are_not_inlined(self):
-        for body in [
-            'font-family:"Other";src:local("Arial");',
-            'font-family:"Hsiao Summary Fallback";src:url("remote.woff2");',
-            'font-family:"Hsiao Summary Fallback";src:local("Arial"),url("remote.woff2");',
-            'font-family:"Hsiao Summary Fallback";src:local("Arial");src:url("remote.woff2");',
-            'font-family:"Hsiao Summary Fallback";font-family:"Other";src:local("Arial");',
-            'font-family:"Hsiao Summary Fallback";',
-        ]:
+    def test_font_faces_are_not_inlined(self):
+        for body in ['font-family:"Other";src:local("Arial");', 'font-family:"Other";src:url("remote.woff2");']:
             with self.subTest(body=body):
                 self.assertEqual(critical.build_critical_css('@font-face{' + body + '}'), '')
+
+    def test_no_page_downloads_a_body_text_font(self):
+        found = [str(path.relative_to(ROOT)) for pattern in ('*.html', 'blog/*.html', 'en/**/*.html', 'exam/**/*.html', 'tools/*.html', 'api/admin/_new.js')
+                 for path in ROOT.glob(pattern) if 'Noto+Sans+TC' in path.read_text(encoding='utf-8')]
+        self.assertEqual(found, [])
 
     def test_media_and_supports_keep_their_conditions(self):
         result = critical.build_critical_css(
@@ -39,10 +33,10 @@ class SummaryCriticalCss(unittest.TestCase):
 
     def test_regeneration_updates_one_inline_block_and_reaches_fixed_point(self):
         source = '<head><link rel="stylesheet" href="/assets/app.css?v=1"><style data-critical-css>old</style></head>'
-        updated, changed = critical.patch_html(source, '@font-face{font-family:"Hsiao Summary Fallback"}')
+        updated, changed = critical.patch_html(source, '.font-sans{color:red}')
         self.assertTrue(changed)
         self.assertEqual(updated.count('data-critical-css'), 1)
-        self.assertEqual(critical.patch_html(updated, '@font-face{font-family:"Hsiao Summary Fallback"}'), (updated, False))
+        self.assertEqual(critical.patch_html(updated, '.font-sans{color:red}'), (updated, False))
         self.assertIn('href="/assets/app.css?v=1"', updated)
 
 

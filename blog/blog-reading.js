@@ -206,6 +206,90 @@
     }
   }
 
+  // ---------- drawings: words that do not fit ----------
+  // Longer English labels ran over the words beside them or out of their box. The lines of one
+  // paragraph are set smaller together, until they fit; 0.6 of their size is the limit.
+  function fitWords(svg) {
+    var frame = svg.viewBox.baseVal, matrix = svg.getScreenCTM && svg.getScreenCTM();
+    if (!frame || !frame.width || !matrix || !svg.getBoundingClientRect().width) return;
+    var back = matrix.inverse(), items = [], groups = {};
+    var all = Array.prototype.slice.call(svg.querySelectorAll('text'));
+    function box(node) {
+      var b = node.getBoundingClientRect();
+      return { x: back.a * b.left + back.e, X: back.a * b.right + back.e, y: back.d * b.top + back.f, Y: back.d * b.bottom + back.f };
+    }
+    all.forEach(function (node) {
+      if (node._hsOwn === undefined) node._hsOwn = node.style.fontSize;
+      node.style.fontSize = node._hsOwn;
+    });
+    all.forEach(function (node) {
+      // Turned words (axis titles) are measured differently.
+      var own = node.getScreenCTM(), at = box(node), size = parseFloat(getComputedStyle(node).fontSize) || 12;
+      if (!own || Math.abs(own.b) > 0.01 || !node.textContent.trim() || at.X - at.x < 1) return;
+      var key = [size, node.getAttribute('x'), node.getAttribute('text-anchor'), Math.round(own.e), node.getAttribute('font-weight')].join('|');
+      var group = groups[key] = groups[key] || { size: size, scale: 1, nodes: [] };
+      group.nodes.push(node);
+      items.push({ node: node, at: at, group: group, room: [frame.x, frame.x + frame.width] });
+    });
+    var rects = Array.prototype.map.call(svg.querySelectorAll('rect'), box);
+    items.forEach(function (item) {
+      var a = item.at, cx = (a.x + a.X) / 2, high = a.Y - a.y, best = Infinity;
+      rects.forEach(function (r) {
+        var width = r.X - r.x;
+        if (width < 60 || r.Y - r.y < high * 1.3 || cx < r.x || cx > r.X || a.y < r.y - 2 || a.Y > r.Y + 2 || width >= best) return;
+        if (a.X - a.x > width * 2.2) return;  // a label over a bar, not words in a box
+        best = width;
+        item.room = [Math.max(frame.x, r.x + 2), Math.min(frame.x + frame.width, r.X - 2)];
+      });
+    });
+    function crowded() {
+      var found = [];
+      function add(item) { if (item.group.scale > 0.6 && found.indexOf(item.group) < 0) found.push(item.group); }
+      items.forEach(function (a, i) {
+        if (a.at.x < a.room[0] - 0.8 || a.at.X > a.room[1] + 0.8) add(a);
+        for (var j = i + 1; j < items.length; j++) {
+          var b = items[j], high = Math.min(a.at.Y - a.at.y, b.at.Y - b.at.y);
+          if (Math.min(a.at.Y, b.at.Y) - Math.max(a.at.y, b.at.y) > high * 0.45 &&
+            Math.min(a.at.X, b.at.X) - Math.max(a.at.x, b.at.x) > 0) { add(a); add(b); }
+        }
+      });
+      return found;
+    }
+    for (var turn = 0, now; turn < 20 && (now = crowded()).length; turn++) {
+      now.forEach(function (group) {
+        group.scale *= 0.965;
+        group.nodes.forEach(function (node) { node.style.setProperty('font-size', Math.round(group.size * group.scale * 100) / 100 + 'px', 'important'); });
+      });
+      items.forEach(function (item) { if (now.indexOf(item.group) >= 0) item.at = box(item.node); });
+    }
+  }
+
+  function fitDrawings() {
+    var drawings = Array.prototype.filter.call(document.querySelectorAll('article figure svg, article .dn-figure svg'), function (svg) { return svg.querySelector('text'); });
+    if (!drawings.length || !window.IntersectionObserver) return;
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        near.unobserve(entry.target);
+        fitWords(entry.target);
+      });
+    }, { rootMargin: '800px' });
+    function again() {
+      near.disconnect();
+      drawings.forEach(function (svg) { near.observe(svg); });
+    }
+    again();
+    // The letters are sized by the window's width, the words by the page's language.
+    var width = innerWidth, later = 0;
+    window.addEventListener('resize', function () {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      clearTimeout(later);
+      later = setTimeout(again, 200);
+    });
+    new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
   // ---------- drawings: whole screen, tap to enlarge ----------
   var copies = 0;
   function cloneDrawing(svg) {
@@ -421,7 +505,7 @@
   }
 
   make('style', '', document.head).textContent = CSS;
-  [foldSections, stackTables, addDrawingViewer, addPhoneBar].forEach(function (step) {
+  [foldSections, stackTables, fitDrawings, addDrawingViewer, addPhoneBar].forEach(function (step) {
     try { step(); } catch (error) { if (window.console) console.warn('[hs-reading] ' + step.name + ' failed:', error); }
   });
 })();

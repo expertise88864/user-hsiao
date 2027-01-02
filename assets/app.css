@@ -141,36 +141,7 @@ img, video { max-width: 100%; height: auto; }
 /* Keep article hero CJK pitch consistent while its web font loads. Unsupported
    browsers retain their normal fallback; the requested font family stays intact. */
 main > section > .max-w-3xl > h1.font-display { font-size-adjust: ic-width 1; }
-.font-sans       { font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif; }
-/* Match the Noto Sans TC Latin metrics during article-summary font loading (D-38).
-   Calibrated with a Latin/digit/punctuation pangram at 100px, not article copy.
-   Local-only aliases never fetch a font; CJK retains its existing fallback.
-   Keep these faces in critical CSS so the first paint uses the same metrics. */
-@font-face {
-  font-family: "Hsiao Summary Fallback";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
-  font-weight: 400;
-  font-style: normal;
-  size-adjust: 99.3%;
-  ascent-override: 116.8%;
-  descent-override: 29%;
-  line-gap-override: 0%;
-  unicode-range: U+0000-024F;
-}
-@font-face {
-  font-family: "Hsiao Summary Fallback";
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
-  font-weight: 700;
-  font-style: normal;
-  size-adjust: 100.3%;
-  ascent-override: 115.7%;
-  descent-override: 28.7%;
-  line-gap-override: 0%;
-  unicode-range: U+0000-024F;
-}
-main > section > .max-w-3xl > .tldr {
-  font-family: 'Noto Sans TC', "Hsiao Summary Fallback", 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
-}
+.font-sans       { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif; }
 .font-bold       { font-weight: 700; }
 .font-semibold   { font-weight: 600; }
 .text-center     { text-align: center; }
@@ -1099,8 +1070,7 @@ html, body { background:var(--bg, #faf7f2); }
 :root[data-theme="dark"] header a { color:var(--hs-link-ink) !important; }
 :root[data-theme="dark"] header .text-ink-500 { color:var(--muted); }
 :root[data-theme="dark"] #hsMobileDrawer { background:var(--surface) !important; }
-:root[data-theme="dark"] #hs-theme-toggle,
-:root[data-theme="dark"] #hsMobileMenuBtn {
+:root[data-theme="dark"] header button {
   background:var(--surface) !important;
   color:var(--ink) !important;
 }

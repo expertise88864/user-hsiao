@@ -1,5 +1,5 @@
 /* Calculators of /tools and of three articles, loaded on demand by blog-shared.js
- * (D-39). Moved unchanged from blog-shared.js: no score, limit or wording differs. */
+ * (D-39). A result appears only for answers the reader gave (D-40). */
 (function () {
   var DN = window.DN;
   if (!DN || DN.mountCalculators) return;
@@ -27,6 +27,9 @@
       '.hs-calc-row label{font-size:13.5px;color:#2a2620;font-weight:600}' +
       '.hs-calc-row .hs-calc-hint{display:block;font-size:11.5px;color:#6e6759;font-weight:400;margin-top:2px;line-height:1.4}' +
       '.hs-calc-input{width:90px;padding:6px 10px;border:1px solid var(--border,#dcd5c8);border-radius:8px;font-size:14px;text-align:center;color:#0f172a;font-weight:700;background:#fff}' +
+      '.hs-calc-input[aria-invalid="true"]{border-color:#b91c1c;background:#fef2f2}' +
+      '.hs-calc-band:empty{display:none}' +
+      '.hs-calc-interp.is-wrong{color:#991b1b;font-weight:600}' +
       '.hs-calc-input:focus{outline:none;border-color:rgba(58,90,124,.6);box-shadow:0 0 0 3px rgba(143,179,212,.20)}' +
       '.hs-calc-result{margin-top:14px;padding:14px 16px;background:linear-gradient(135deg,#e3edf6,#f0f6f4);border:1px solid #b8cfe3;border-radius:12px}' +
       '.hs-calc-score{font-family:\'Noto Serif TC\',Georgia,serif;font-size:32px;font-weight:800;color:#243b56;line-height:1;margin:0}' +
@@ -41,7 +44,11 @@
     document.head.appendChild(st);
   };
 
-  // Generic builder. cfg: { id, tool, title, sub, rows[], calc(v)->result, disclaimer, toolsAnchor?, mountSel? }
+  // Generic builder. Number fields start empty and lists start at 「請選擇」 unless the row has a
+  // `def`. Nothing is calculated until every field holds an allowed value, except that
+  // `cfg.early(values)` may name an answer that decides the result on its own (an acute
+  // warning sign must never wait for the other questions).
+  // cfg: { id, tool, title, sub, rows[], calc(v)->result, disclaimer, toolsAnchor?, mountSel? }
   DN._buildCalc = function (cfg) {
     DN.calcStyles();
     // mountSel can be a CSS selector for a specific placeholder; otherwise mount after article
@@ -60,9 +67,10 @@
       var hint = r.hint ? '<span class="hs-calc-hint">' + r.hint + '</span>' : '';
       if (r.type === 'number') {
         return '<div class="hs-calc-row"><label for="' + inputId + '">' + r.label + hint + '</label>' +
-          '<input id="' + inputId + '" type="number" min="' + (r.min != null ? r.min : 0) + '" max="' + (r.max != null ? r.max : 100) + '" step="' + (r.step || 1) + '" value="' + (r.def != null ? r.def : 0) + '" class="hs-calc-input" data-key="' + r.key + '" /></div>';
+          '<input id="' + inputId + '" type="number" min="' + (r.min != null ? r.min : 0) + '" max="' + (r.max != null ? r.max : 100) + '" step="' + (r.step || 1) + '" value="' + (r.def != null ? r.def : '') + '" class="hs-calc-input" data-key="' + r.key + '" /></div>';
       } else if (r.type === 'select') {
-        var opts = r.options.map(function (o) { return '<option value="' + o.v + '"' + (o.def ? ' selected' : '') + '>' + o.label + '</option>'; }).join('');
+        var opts = r.options.map(function (o) { return '<option value="' + o.v + '"' + (o.def ? ' selected' : '') + (o.en ? ' data-zh="' + o.label + '" data-en="' + o.en + '"' : '') + '>' + o.label + '</option>'; }).join('');
+        if (!r.options.some(function (o) { return o.def; })) opts = '<option value="" selected data-zh="請選擇" data-en="Choose">請選擇</option>' + opts;
         return '<div class="hs-calc-row"><label for="' + inputId + '">' + r.label + hint + '</label>' +
           '<select id="' + inputId + '" class="hs-calc-input" data-key="' + r.key + '" style="width:auto;min-width:140px">' + opts + '</select></div>';
       }
@@ -74,7 +82,7 @@
         '<h3 class="hs-calc-title">' + cfg.title + '</h3>' +
         '<div class="hs-calc-sub">' + cfg.sub + '</div>' +
         rowsHTML +
-        '<div class="hs-calc-result">' +
+        '<div class="hs-calc-result" role="status">' +
           '<div><span class="hs-calc-score" data-result="score">—</span><span class="hs-calc-band" data-result="band"></span></div>' +
           '<div class="hs-calc-interp" data-result="interp"></div>' +
         '</div>' +
@@ -103,32 +111,61 @@
       DN._calcBefore = box;
     }
 
-    function readVals() {
-      var v = {};
-      box.querySelectorAll('[data-key]').forEach(function (el) {
-        v[el.dataset.key] = el.tagName === 'SELECT' ? el.value :
-          (cfg.allowUnanswered && el.value.trim() === '' ? null : (parseFloat(el.value) || 0));
-      });
-      return v;
+    var fields = Array.prototype.slice.call(box.querySelectorAll('[data-key]'));
+    var byKey = {};
+    (cfg.rows || []).forEach(function (r) { byKey[r.key] = r; });
+    // '' (not answered), 'bad' (not an allowed value) or 'ok'.
+    function state(el) {
+      if (el.tagName === 'SELECT') return el.value === '' ? '' : 'ok';
+      if (el.value.trim() === '') return el.validity && el.validity.badInput && el !== document.activeElement ? 'bad' : '';
+      var n = Number(el.value), whole = (byKey[el.dataset.key].step || 1) === 1;
+      return Number.isFinite(n) && n >= Number(el.min) && n <= Number(el.max) && (!whole || Number.isInteger(n)) ? 'ok' : 'bad';
     }
-    function update() {
-      var r = cfg.calc(readVals());
+    function name(el, lang) {
+      var words = el.closest('.hs-calc-row').querySelector('label [data-zh]');
+      return words ? words.getAttribute('data-' + lang) : '';
+    }
+    function put(el, zh, en) {
+      var lang = DN.detectLang() === 'en' ? en : zh;
+      el.innerHTML = lang;
+      // Without a tag the page's language switch writes plain text: keep < as a character.
+      [['data-zh', zh], ['data-en', en]].forEach(function (pair) {
+        var probe = document.createElement('div');
+        probe.innerHTML = pair[1];
+        el.setAttribute(pair[0], probe.childElementCount ? pair[1] : probe.textContent);
+      });
+    }
+    function show(r, wrong) {
       box.querySelector('[data-result="score"]').textContent = r.score;
       var bEl = box.querySelector('[data-result="band"]');
-      bEl.textContent = r.band; bEl.style.background = r.bg; bEl.style.color = r.fg;
+      put(bEl, r.band, r.bandEn || r.band);
+      bEl.style.background = r.bg; bEl.style.color = r.fg;
       var iEl = box.querySelector('[data-result="interp"]');
-      iEl.innerHTML = r.interp;
-      if (cfg.resultBilingual) {
-        bEl.setAttribute('data-zh', r.band);
-        bEl.setAttribute('data-en', r.bandEn);
-        iEl.setAttribute('data-zh', r.interp);
-        iEl.setAttribute('data-en', r.interpEn);
-        DN.applyTextOnly(DN.detectLang());
-      }
+      put(iEl, r.interp, r.interpEn || r.interp);
+      iEl.classList.toggle('is-wrong', !!wrong);
     }
-    box.querySelectorAll('[data-key]').forEach(function (el) {
+    function update() {
+      var v = {}, answered = 0, wrong = null;
+      fields.forEach(function (el) {
+        var is = state(el);
+        if (is === 'bad') { el.setAttribute('aria-invalid', 'true'); wrong = wrong || el; }
+        else el.removeAttribute('aria-invalid');
+        if (is === 'ok') answered++;
+        v[el.dataset.key] = is !== 'ok' ? null : el.tagName === 'SELECT' ? el.value : Number(el.value);
+      });
+      if (cfg.allowUnanswered || (cfg.early && cfg.early(v)) || (!wrong && answered === fields.length)) return show(cfg.calc(v));
+      var count = answered + ' / ' + fields.length;
+      var range = wrong && [wrong.min, wrong.max], whole = wrong && (byKey[wrong.dataset.key].step || 1) === 1;
+      show({
+        score: '—', band: answered ? '已填 ' + count : '', bandEn: answered ? count + ' filled in' : '', bg: '#e3edf6', fg: '#243b56',
+        interp: wrong ? '「' + name(wrong, 'zh') + '」請填 ' + range.join(' 到 ') + (whole ? ' 的整數。' : ' 之間的數字。') : '填完所有欄位後，這裡會顯示結果。',
+        interpEn: wrong ? '“' + name(wrong, 'en') + '”: enter a ' + (whole ? 'whole ' : '') + 'number from ' + range.join(' to ') + '.' : 'Fill in every field to see the result here.'
+      }, !!wrong);
+    }
+    fields.forEach(function (el) {
       el.addEventListener('input', update);
       el.addEventListener('change', update);
+      el.addEventListener('blur', update);
     });
     update();
     if (typeof gtag === 'function') {
@@ -151,7 +188,7 @@
       id: 'hs-osdi', tool: 'DryEyeSymptoms6', toolsAnchor: 'osdi',
       definitionVersion: 'custom-six-v1',
       guideLabelZh: '乾眼症狀檢視', guideLabelEn: 'dry-eye symptom check',
-      mountSel: mountSel, allowUnanswered: true, resultBilingual: true,
+      mountSel: mountSel, allowUnanswered: true,
       title: '<span data-zh="乾眼症狀檢視（6題）" data-en="Dry-eye symptom check (6 questions)">乾眼症狀檢視（6題）</span>',
       sub: '<span data-zh="回想最近一週，0=從未、4=一直；可略過不適用的題目。" data-en="Recall the past week: 0=never, 4=all the time; skip items that do not apply.">回想最近一週，0=從未、4=一直；可略過不適用的題目。</span>',
       rows: [
@@ -186,11 +223,11 @@
       title: '<span data-zh="DEQ-5 — 5 題快速乾眼篩檢" data-en="DEQ-5 — 5-item dry-eye screen">DEQ-5 — 5 題快速乾眼篩檢</span>',
       sub: '<span data-zh="5 題版本,1 分鐘填完。≥ 6 分高度懷疑乾眼;≥ 12 分建議篩檢修格蘭氏症 (anti-SSA/Ro)。" data-en="5 items, ~1 min. ≥6 suggestive of DED; ≥12 prompts Sjögren screening.">5 題版本，1 分鐘填完。≥ 6 分高度懷疑乾眼；≥ 12 分建議篩檢修格蘭氏症 (anti-SSA/Ro)。</span>',
       rows: [
-        { type:'number', key:'d1', min:0, max:4, def:0, label:'<span data-zh="眼睛不適頻率" data-en="Discomfort frequency">眼睛不適頻率 (0–4)</span>', hint:'0=從未  ·  4=一直' },
-        { type:'number', key:'d2', min:0, max:5, def:0, label:'<span data-zh="眼睛不適在一天結束時的嚴重度" data-en="End-of-day intensity">不適嚴重度 (0–5)</span>', hint:'0=無  ·  5=非常嚴重' },
-        { type:'number', key:'d3', min:0, max:4, def:0, label:'<span data-zh="眼睛乾燥頻率" data-en="Dryness frequency">乾燥頻率 (0–4)</span>', hint:'0–4' },
-        { type:'number', key:'d4', min:0, max:5, def:0, label:'<span data-zh="一天結束時乾燥嚴重度" data-en="End-of-day dryness intensity">乾燥嚴重度 (0–5)</span>', hint:'0–5' },
-        { type:'number', key:'d5', min:0, max:4, def:0, label:'<span data-zh="眼睛紅 / 含淚的頻率" data-en="Watery eyes frequency">眼睛紅 / 含淚 (0–4)</span>', hint:'0–4' }
+        { type:'number', key:'d1', min:0, max:4, label:'<span data-zh="眼睛不適頻率" data-en="Discomfort frequency">眼睛不適頻率 (0–4)</span>', hint:'0=從未  ·  4=一直' },
+        { type:'number', key:'d2', min:0, max:5, label:'<span data-zh="眼睛不適在一天結束時的嚴重度" data-en="End-of-day intensity">不適嚴重度 (0–5)</span>', hint:'0=無  ·  5=非常嚴重' },
+        { type:'number', key:'d3', min:0, max:4, label:'<span data-zh="眼睛乾燥頻率" data-en="Dryness frequency">乾燥頻率 (0–4)</span>', hint:'0–4' },
+        { type:'number', key:'d4', min:0, max:5, label:'<span data-zh="一天結束時乾燥嚴重度" data-en="End-of-day dryness intensity">乾燥嚴重度 (0–5)</span>', hint:'0–5' },
+        { type:'number', key:'d5', min:0, max:4, label:'<span data-zh="眼睛紅 / 含淚的頻率" data-en="Watery eyes frequency">眼睛紅 / 含淚 (0–4)</span>', hint:'0–4' }
       ],
       calc: function (v) {
         var s = v.d1 + v.d2 + v.d3 + v.d4 + v.d5;
@@ -262,8 +299,8 @@
       title: '<span data-zh="球面等價度數 SE 計算器" data-en="Spherical Equivalent (SE) calculator">球面等價度數 SE 計算器</span>',
       sub: '<span data-zh="SE = sphere + cylinder ÷ 2。追蹤近視進展時最常用,可比較不同散光軸的兩次驗光。" data-en="SE = sphere + cyl/2. Used for tracking myopia progression across visits.">SE = sphere + cylinder ÷ 2。追蹤近視進展時最常用，可比較不同散光軸的兩次驗光。</span>',
       rows: [
-        { type:'number', key:'sph', min:-30, max:30, step:0.25, def:-3.00, label:'<span data-zh="球面度數 Sphere (D)" data-en="Sphere (D)">Sphere · 球面 (D)</span>', hint:'近視為負；遠視為正' },
-        { type:'number', key:'cyl', min:-10, max:10, step:0.25, def:-0.50, label:'<span data-zh="散光度數 Cylinder (D)" data-en="Cylinder (D)">Cylinder · 散光 (D)</span>', hint:'散光通常為負（minus-cyl form）' }
+        { type:'number', key:'sph', min:-30, max:30, step:0.25, label:'<span data-zh="球面度數 Sphere (D)" data-en="Sphere (D)">Sphere · 球面 (D)</span>', hint:'近視為負；遠視為正' },
+        { type:'number', key:'cyl', min:-10, max:10, step:0.25, label:'<span data-zh="散光度數 Cylinder (D)" data-en="Cylinder (D)">Cylinder · 散光 (D)</span>', hint:'散光通常為負（minus-cyl form）；沒有散光填 0' }
       ],
       calc: function (v) {
         var se = v.sph + v.cyl / 2;
@@ -286,23 +323,24 @@
   DN.injectFloaterRedFlag = function (mountSel) {
     DN._buildCalc({
       id: 'hs-floater-rf', tool: 'FloaterRedFlag', toolsAnchor: 'floater',
-      definitionVersion: 'acute-symptoms-v2', resultBilingual: true,
+      definitionVersion: 'acute-symptoms-v2',
       guideLabelZh: '飛蚊警訊', guideLabelEn: 'floater red-flag', mountSel: mountSel,
+      early: function (v) { return ['r1','r2','r3','r4'].some(function (k) { return v[k] === '1'; }); },
       title: '<span data-zh="飛蚊症 6 大警訊 自我檢核" data-en="Floater Red-Flag self-check">飛蚊症 6 大警訊 自我檢核</span>',
       sub: '<span data-zh="突然增加大量飛蚊、閃光、黑幕／視野缺損或視力下降，請當天就醫做眼科評估。本工具不能排除視網膜裂孔或剝離；病史風險與急性症狀分開判讀。" data-en="A sudden shower of floaters, flashes, a curtain/field defect or reduced vision requires same-day ophthalmic assessment. This tool cannot rule out a retinal tear or detachment; history risk is separate from acute symptoms.">突然增加大量飛蚊、閃光、黑幕／視野缺損或視力下降，請當天就醫做眼科評估。本工具不能排除視網膜裂孔或剝離；病史風險與急性症狀分開判讀。</span>',
       rows: [
         { type:'select', key:'r1', label:'<span data-zh="1. 飛蚊突然爆增 (數十個以上、像下雪)" data-en="1. Sudden shower of new floaters">1. 飛蚊突然爆增（像下雪）</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
+          options:[{v:'0',label:'否',en:'No'},{v:'1',label:'是',en:'Yes'}] },
         { type:'select', key:'r2', label:'<span data-zh="2. 突然看到閃光 (像閃電/煙火)" data-en="2. New flashes of light">2. 突然看到閃光（像閃電）</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
+          options:[{v:'0',label:'否',en:'No'},{v:'1',label:'是',en:'Yes'}] },
         { type:'select', key:'r3', label:'<span data-zh="3. 視野有黑影/黑幕從周邊往中間侵入" data-en="3. Curtain / shadow encroaching">3. 視野有黑幕侵入</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
+          options:[{v:'0',label:'否',en:'No'},{v:'1',label:'是',en:'Yes'}] },
         { type:'select', key:'r4', label:'<span data-zh="4. 中央視力突然下降" data-en="4. Sudden central VA drop">4. 中央視力突然下降</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
+          options:[{v:'0',label:'否',en:'No'},{v:'1',label:'是',en:'Yes'}] },
         { type:'select', key:'r5', label:'<span data-zh="5. 高度近視 (≤ -6.00 D) 或眼睛外傷史" data-en="5. High myopia / trauma">5. 高度近視或外傷史</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] },
+          options:[{v:'0',label:'否',en:'No'},{v:'1',label:'是',en:'Yes'}] },
         { type:'select', key:'r6', label:'<span data-zh="6. 對側眼曾有視網膜裂孔/剝離" data-en="6. Fellow eye RD history">6. 對側眼曾有視網膜剝離</span>',
-          options:[{v:'0',label:'否',def:true},{v:'1',label:'是'}] }
+          options:[{v:'0',label:'否',en:'No'},{v:'1',label:'是',en:'Yes'}] }
       ],
       calc: function (v) {
         var n = ['r1','r2','r3','r4','r5','r6'].reduce(function (s, k) { return s + (parseInt(v[k]) || 0); }, 0);

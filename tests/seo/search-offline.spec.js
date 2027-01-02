@@ -189,7 +189,7 @@ test.describe('offline reading', () => {
     await page.goto(articles[7]);
     await expect(page.locator('main h1')).toBeVisible();
     await page.waitForFunction(() => window.DN && DN._readingReady);
-    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Noto Sans TC');
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^-apple-system/);
     await page.goto('/blog/never-saved-page');
     await expect(page.locator('#retryConnection')).toBeVisible();
     for (const path of articles) await expect(page.locator(`#cached-list a[href="${path}"]`)).toHaveText(/\S{4,}/);

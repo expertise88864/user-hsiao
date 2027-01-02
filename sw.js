@@ -23,7 +23,7 @@
 // v74 -> v75 and runtime v36 -> v37: the whole /exam area (notes too) is now for
 // signed-in readers only (owner 2026-12-13). The worker no longer touches /exam,
 // and renaming both caches drops the chapter pages and notes earlier visits kept.
-const CACHE = 'hs-v78';
+const CACHE = 'hs-v79';
 const RUNTIME = 'hs-runtime-v37';
 // The newest articles, saved for reading without a network (D-39). Its own cache:
 // trimCache drops the oldest entries of the other two, and a release keeps it.

@@ -358,7 +358,7 @@
   // when internal-link signals pointed back at /blog/ (overriding the
   // <link rel="canonical"> on the EN page).
   DN.urlPrefix = function () {
-    try { return (DN.editorPreview ? DN.editorPreview.path : location.pathname).startsWith('/en/') ? '/en' : ''; }
+    try { return (DN.editorPreview ? DN.editorPreview.path : location.pathname).match(/^\/en(?=\/|$)/) ? '/en' : ''; }
     catch (e) { return ''; }
   };
   DN.articlePath = function (slug) {
@@ -729,7 +729,7 @@
     const btn = document.createElement('button');
     btn.id = 'hsMobileMenuBtn';
     btn.type = 'button';
-    btn.className = 'sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border)] bg-white mr-2';
+    btn.className = 'sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border)] bg-white';
     btn.setAttribute('aria-label', 'Menu');
     btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
@@ -741,10 +741,10 @@
     drawer.style.cssText = 'background:rgba(247,245,240,.98);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:calc(100vh - 64px);overflow-y:auto;-webkit-overflow-scrolling:touch';
     drawer.innerHTML =
       '<nav class="max-w-6xl mx-auto px-5 py-4 flex flex-col gap-1">' +
-        '<a href="/" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="首頁" data-en="Home"></a>' +
-        '<a href="/blog/" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="衛教文章" data-en="Articles"></a>' +
+        '<a href="' + (DN.urlPrefix() || '/') + '" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="首頁" data-en="Home"></a>' +
+        '<a href="' + DN.urlPrefix() + '/blog" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="衛教文章" data-en="Articles"></a>' +
         '<a href="/exam" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="眼科專科醫師考試" data-en="Board Exam"></a>' +
-        '<a href="/about" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="關於我" data-en="About"></a>' +
+        '<a href="' + DN.urlPrefix() + '/about" class="block px-3 py-2.5 rounded-lg text-[14px] font-semibold" style="color:var(--blue-deep)" data-zh="關於我" data-en="About"></a>' +
       '</nav>';
     header.appendChild(drawer);
 
@@ -1166,6 +1166,9 @@
         }
         const data = {
           y: y, pct: pct, ts: Date.now(),
+          // Folded parts and the text size change the page height: the heading and the
+          // distance from it still hold.
+          id: nearest ? nearest.id : '', off: nearest ? Math.round(-nearest.getBoundingClientRect().top) : 0,
           h2: nearest ? (nearest.textContent || '').slice(0, 40) : '',
           h2i: nearestIdx
         };
@@ -1197,26 +1200,27 @@
       const toast = document.createElement('div');
       toast.id = 'hs-resume-toast';
       toast.style.cssText =
-        'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;' +
-        'background:#fff;border:1px solid #b8cfe3;border-radius:14px;' +
+        'position:fixed;left:50%;bottom:calc(var(--hs-nav-h,0px) + 24px);transform:translateX(-50%);z-index:9999;' +
+        'background:var(--surface,#fff);border:1px solid var(--border,#b8cfe3);border-radius:14px;' +
         'box-shadow:0 18px 40px -16px rgba(58,90,124,.35),0 4px 10px rgba(15,23,42,.08);' +
         'padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;' +
         'max-width:calc(100vw - 32px);font-size:13.5px;color:var(--ink);' +
         'animation:hs-toast-in .35s cubic-bezier(.2,.7,.3,1)';
-      const label = data.h2 ? '「' + data.h2 + '」' : '';
+      const en = DN.detectLang() === 'en';
+      const label = data.h2 ? attrEsc(en ? '“' + data.h2 + '”' : '「' + data.h2 + '」') : '';
       toast.innerHTML =
         '<div style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px">' +
-          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a5a7c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--hs-link-ink,#3a5a7c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.5 2.6L21 8"/><path d="M21 3v5h-5"/>' +
           '</svg>' +
           '<div style="line-height:1.5">' +
-            '<div style="font-weight:700;color:var(--blue-deep)">上次讀到 ' + data.pct + '%</div>' +
+            '<div style="font-weight:700;color:var(--hs-link-ink,var(--blue-deep))">' + (en ? 'You had read ' : '上次讀到 ') + Number(data.pct) + '%</div>' +
             (label ? '<div style="font-size:12px;color:var(--ink-2);margin-top:2px">' + label + '</div>' : '') +
           '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-shrink:0">' +
-          '<button type="button" data-resume-yes style="padding:7px 14px;border-radius:9999px;background:var(--blue-deep);color:#fff;border:0;font-weight:700;font-size:12.5px;cursor:pointer">繼續閱讀</button>' +
-          '<button type="button" data-resume-no style="padding:7px 12px;border-radius:9999px;background:#fff;color:var(--ink-2);border:1px solid var(--border);font-weight:600;font-size:12.5px;cursor:pointer">從頭開始</button>' +
+          '<button type="button" data-resume-yes style="min-height:44px;padding:7px 16px;border-radius:9999px;background:#3a5a7c;color:#fff;border:0;font-weight:700;font-size:13.5px;cursor:pointer">' + (en ? 'Continue' : '繼續閱讀') + '</button>' +
+          '<button type="button" data-resume-no style="min-height:44px;padding:7px 14px;border-radius:9999px;background:transparent;color:var(--ink-2);border:1px solid var(--border);font-weight:600;font-size:13.5px;cursor:pointer">' + (en ? 'Start over' : '從頭開始') + '</button>' +
         '</div>';
       if (!document.getElementById('hs-resume-style')) {
         const st = document.createElement('style');
@@ -1228,7 +1232,10 @@
 
       function dismiss() { if (toast.parentNode) toast.parentNode.removeChild(toast); }
       toast.querySelector('[data-resume-yes]').addEventListener('click', function () {
-        window.scrollTo({ top: data.y, behavior: 'smooth' });
+        const head = data.id && document.getElementById(data.id);
+        const fold = head && head.closest('details');
+        if (fold) fold.open = true;
+        window.scrollTo({ top: head && typeof data.off === 'number' ? head.getBoundingClientRect().top + window.pageYOffset + data.off : data.y, behavior: 'smooth' });
         dismiss();
       });
       toast.querySelector('[data-resume-no]').addEventListener('click', function () {
@@ -1258,7 +1265,8 @@
       const small = s === 'XL' ? '18px' : (s === 'L' ? '16px' : '');
       styleEl.textContent =
         '.prose, #proseZh, #proseEn, .prose p, #proseZh p, #proseEn p { font-size: ' + sizeMap[s] + ' !important; }' +
-        (small ? 'article figure figcaption, .dn-figure figcaption, .prose ol.references, .prose ol.references li, .hs-table-hint { font-size: ' + small + ' !important; }' : '');
+        // Headings and boxes have sizes of their own: they grow with the two large steps too.
+        (small ? '@media screen{.prose h2{font-size:' + (s === 'XL' ? 29 : 26) + 'px!important}.prose :is(.keypoint,[class$="-box"],[class*="-box "]) ul,#main-content > section .tldr{font-size:' + sizeMap[s] + '}.prose :is([class^="hs-"][class$="-title"],.keypoint h3,.keypoint h4){font-size:' + (s === 'XL' ? 24 : 21) + 'px!important}}article figure figcaption, .dn-figure figcaption, .prose ol.references, .prose ol.references li, .hs-table-hint { font-size: ' + small + ' !important; }' : '');
       try { localStorage.setItem('hs-font-size', s); } catch (e) {}
     }
     applyFontSize(savedSize);
@@ -1351,7 +1359,7 @@
 
   // ---------- parts downloaded when they are needed (D-38, D-39) ----------
   // 'search' | 'calc' | 'reading' -> blog/blog-<name>.min.js. A failed download can be tried again.
-  const PART_VERSION = '?v=20260753';
+  const PART_VERSION = '?v=20260754';
   const parts = {};
   DN.loadPart = function (name) {
     if (!parts[name]) {
@@ -1452,7 +1460,7 @@
       '<span style="font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em" data-zh="分享" data-en="Share">分享</span>';
     links.forEach(function (l) {
       html += '<a href="' + l.href + '" target="_blank" rel="noopener noreferrer" aria-label="Share to ' + l.name + '" ' +
-        'style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--border);color:var(--blue-deep);text-decoration:none;font-weight:700;font-size:14px;transition:all .15s">' + l.icon + '</a>';
+        'style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--surface,#fff);border:1px solid var(--border);color:var(--hs-link-ink,var(--blue-deep));text-decoration:none;font-weight:700;font-size:14px;transition:all .15s">' + l.icon + '</a>';
     });
     html += '<button type="button" id="hs-copylink" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9999px;background:var(--blue-soft);color:var(--blue-deep);border:1px solid #b8cfe3;font-size:12px;font-weight:600;cursor:pointer">' +
       '<span data-zh="複製連結" data-en="Copy link">複製連結</span></button>';
@@ -2360,8 +2368,21 @@
       try { localStorage.setItem('hs_theme', root.dataset.theme); } catch (e) {}
       render();
     });
-    // Insert immediately BEFORE the language select
-    langToggle.parentNode.insertBefore(btn, langToggle);
+    // Phones: the button stands in the menu, so the header has room for the site name.
+    // Elsewhere: immediately before the language list.
+    const phone = window.matchMedia('(max-width:639px)');
+    const row = document.createElement('div');
+    row.id = 'hs-theme-row';
+    row.className = 'flex items-center justify-between px-3 py-2.5 text-[14px] font-semibold';
+    row.style.color = 'var(--ink-2)';
+    row.innerHTML = '<span data-zh="深色／淺色" data-en="Dark / light">深色／淺色</span>';
+    function place() {
+      const menu = document.querySelector('#hsMobileDrawer nav');
+      if (phone.matches && menu) { row.appendChild(btn); menu.appendChild(row); }
+      else { row.remove(); langToggle.parentNode.insertBefore(btn, langToggle); }
+    }
+    place();
+    phone.addEventListener('change', place);
   };
 
   // ---------- mobile bottom-fixed nav (3 buttons: Articles / Search / About) ----------
@@ -2385,7 +2406,7 @@
           'body.hs-nav-hidden #hs-mobile-nav{transform:translateY(120%);opacity:0;pointer-events:none}' +
           ':root[data-theme="dark"] #hs-mobile-nav{background:rgba(37,34,32,.96)}' +
           '#hs-mobile-nav button{border:0;background:none;cursor:pointer}' +
-          '#hs-mobile-nav a,#hs-mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 6px;color:var(--ink-2);text-decoration:none;font-family:"Noto Sans TC",sans-serif;font-size:11px;font-weight:600;border-radius:10px;transition:color .15s,background .15s}' +
+          '#hs-mobile-nav a,#hs-mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 6px;color:var(--ink-2);text-decoration:none;font-family:inherit;font-size:11px;font-weight:600;border-radius:10px;transition:color .15s,background .15s}' +
           '#hs-mobile-nav a:active,#hs-mobile-nav a:hover,#hs-mobile-nav button:active,#hs-mobile-nav button:hover{color:var(--teal-deep);background:var(--blue-soft)}' +
           '#hs-mobile-nav svg{width:20px;height:20px;flex-shrink:0}' +
           'body{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}' +
@@ -2406,15 +2427,15 @@
     nav.id = 'hs-mobile-nav';
     nav.setAttribute('aria-label', 'Mobile navigation');
     nav.innerHTML =
-      '<a href="/blog/">' +
+      '<a href="' + DN.urlPrefix() + '/blog">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>' +
         '<span data-zh="最新文章" data-en="Articles">最新文章</span>' +
       '</a>' +
-      '<a href="/#hs-search-input" id="hs-mn-search">' +
+      '<a href="' + (DN.urlPrefix() || '/') + '#hs-search-input" id="hs-mn-search">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>' +
         '<span data-zh="找文章" data-en="Search">找文章</span>' +
       '</a>' +
-      '<a href="/about">' +
+      '<a href="' + DN.urlPrefix() + '/about">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
         '<span data-zh="關於我" data-en="About">關於我</span>' +
       '</a>';
@@ -2423,7 +2444,7 @@
     const searchBtn = document.getElementById('hs-mn-search');
     if (searchBtn) searchBtn.addEventListener('click', function (e) {
       const input = document.getElementById('hs-search-input');
-      if (input && location.pathname === '/') {
+      if (input && /^\/(?:en\/?)?$/.test(location.pathname)) {
         e.preventDefault();
         input.focus();
         input.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2624,14 +2645,14 @@
     st.textContent =
       '#hs-cmdk-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9998;display:none;align-items:flex-start;justify-content:center;padding:88px 18px 18px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}' +
       '#hs-cmdk-overlay.open{display:flex}' +
-      '#hs-cmdk-modal{width:100%;max-width:640px;background:var(--surface,#fff);border:1px solid var(--border,#dcd5c8);border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif}' +
+      '#hs-cmdk-modal{width:100%;max-width:640px;background:var(--surface,#fff);border:1px solid var(--border,#dcd5c8);border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);overflow:hidden;font-family:inherit}' +
       '#hs-cmdk-input{width:100%;padding:18px 20px;border:0;border-bottom:1px solid var(--border,#dcd5c8);font-size:16px;outline:none;background:transparent;color:var(--ink,#0f172a);font-family:inherit}' +
       '#hs-cmdk-results{max-height:60vh;overflow:auto;padding:8px 0}' +
       '#hs-cmdk-results .row{display:flex;flex-direction:column;gap:2px;padding:10px 20px;cursor:pointer;border-left:3px solid transparent;text-decoration:none;color:var(--ink,#0f172a)}' +
       '#hs-cmdk-results .row.active{background:var(--blue-soft,#e3edf6);border-left-color:var(--blue-deep,#243b56)}' +
       '#hs-cmdk-results .row .t{font-family:"Noto Serif TC",Georgia,serif;font-size:14.5px;font-weight:600;line-height:1.4}' +
-      '#hs-cmdk-results .row .m{font-size:12px;color:var(--ink-2,#4a443c);font-family:"Noto Sans TC",sans-serif;letter-spacing:.06em}' +
-      '#hs-cmdk-results .row .s{font-size:12.5px;color:var(--ink-2,#4a443c);line-height:1.5;letter-spacing:0;font-family:"Noto Sans TC",system-ui,sans-serif}' +
+      '#hs-cmdk-results .row .m{font-size:12px;color:var(--ink-2,#4a443c);font-family:inherit;letter-spacing:.06em}' +
+      '#hs-cmdk-results .row .s{font-size:12.5px;color:var(--ink-2,#4a443c);line-height:1.5;letter-spacing:0;font-family:inherit}' +
       '#hs-cmdk-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}' +
       '#hs-cmdk-results .hs-cmdk-note{padding:10px 20px;font-size:13px;line-height:1.6;color:var(--ink-2,#4a443c)}' +
       '#hs-cmdk-results mark{background:#fde9a8;color:inherit;border-radius:2px;padding:0 1px}' +
@@ -2640,7 +2661,7 @@
       '#hs-cmdk-results .hs-cmdk-group{padding:8px 20px 4px;font-size:11px;color:var(--muted,#6e6759);border-top:1px solid var(--line,#ebe4d8);margin-top:6px;letter-spacing:.08em}' +
       '#hs-cmdk-results .row.sub{padding-left:36px}' +
       '#hs-cmdk-results .row.sub .t{font-size:13.5px;font-weight:500}' +
-      '#hs-cmdk-foot{padding:10px 20px;border-top:1px solid var(--border,#dcd5c8);font-size:11px;color:var(--ink-2,#4a443c);font-family:"Noto Sans TC",sans-serif;letter-spacing:.04em;display:flex;gap:14px;flex-wrap:wrap;background:var(--mint-soft,#dde7e2)}' +
+      '#hs-cmdk-foot{padding:10px 20px;border-top:1px solid var(--border,#dcd5c8);font-size:11px;color:var(--ink-2,#4a443c);font-family:inherit;letter-spacing:.04em;display:flex;gap:14px;flex-wrap:wrap;background:var(--mint-soft,#dde7e2)}' +
       '#hs-cmdk-foot kbd{padding:1px 6px;border:1px solid var(--border,#dcd5c8);border-radius:3px;background:#fff;color:#4a443c;font-family:inherit;font-size:10.5px}';
     document.head.appendChild(st);
 
@@ -2836,7 +2857,7 @@
         '</g><g transform="translate(360 60)"><text x="0" y="40" font-family="Noto Serif TC,Georgia,serif" font-size="32" font-weight="700" fill="#243b56">飛蚊症 / 視網膜剝離</text>' +
         '<text x="0" y="78" font-family="Inter,sans-serif" font-size="14" letter-spacing="3" fill="#7a9285">FLOATERS · RETINAL DETACHMENT</text>' +
         '<line x1="0" y1="100" x2="320" y2="100" stroke="#a4c4dd" stroke-width="2"/>' +
-        '<text x="0" y="140" font-family="Noto Sans TC,sans-serif" font-size="13" fill="#5e574e">突然大量飛蚊／閃光／黑幕 · 當天就醫</text>' +
+        '<text x="0" y="140" font-size="13" fill="#5e574e">突然大量飛蚊／閃光／黑幕 · 當天就醫</text>' +
         '</g></svg>',
       '兒童近視': '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
         '<rect width="720" height="240" fill="#faf7f2"/>' +
@@ -2851,7 +2872,7 @@
         '</g><g transform="translate(330 60)"><text x="0" y="40" font-family="Noto Serif TC,Georgia,serif" font-size="32" font-weight="700" fill="#243b56">兒童近視控制</text>' +
         '<text x="0" y="78" font-family="Inter,sans-serif" font-size="14" letter-spacing="3" fill="#7a9285">PEDIATRIC MYOPIA CONTROL</text>' +
         '<line x1="0" y1="100" x2="340" y2="100" stroke="#a4c4dd" stroke-width="2"/>' +
-        '<text x="0" y="140" font-family="Noto Sans TC,sans-serif" font-size="13" fill="#5e574e">阿托品 · 角膜塑型 · 戶外 2 小時</text>' +
+        '<text x="0" y="140" font-size="13" fill="#5e574e">阿托品 · 角膜塑型 · 戶外 2 小時</text>' +
         '</g></svg>',
       '乾眼症': '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
         '<rect width="720" height="240" fill="#faf7f2"/>' +
@@ -2862,7 +2883,7 @@
         '</g><g transform="translate(330 60)"><text x="0" y="40" font-family="Noto Serif TC,Georgia,serif" font-size="32" font-weight="700" fill="#243b56">乾眼症</text>' +
         '<text x="0" y="78" font-family="Inter,sans-serif" font-size="14" letter-spacing="3" fill="#7a9285">DRY EYE DISEASE · MGD</text>' +
         '<line x1="0" y1="100" x2="320" y2="100" stroke="#a4c4dd" stroke-width="2"/>' +
-        '<text x="0" y="140" font-family="Noto Sans TC,sans-serif" font-size="13" fill="#5e574e">瞼板腺 · 人工淚液 · Omega-3</text>' +
+        '<text x="0" y="140" font-size="13" fill="#5e574e">瞼板腺 · 人工淚液 · Omega-3</text>' +
         '</g></svg>',
       '常見問題': '<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
         '<rect width="720" height="240" fill="#faf7f2"/>' +
@@ -2871,7 +2892,7 @@
         '</g><g transform="translate(280 50)"><text x="0" y="40" font-family="Noto Serif TC,Georgia,serif" font-size="32" font-weight="700" fill="#243b56">' + attrEsc(meta.title.length > 14 ? meta.title.slice(0, 14) + '⋯' : meta.title) + '</text>' +
         '<text x="0" y="78" font-family="Inter,sans-serif" font-size="14" letter-spacing="3" fill="#7a9285">' + (meta.tag_en || 'OPHTHALMOLOGY') + '</text>' +
         '<line x1="0" y1="100" x2="340" y2="100" stroke="#a4c4dd" stroke-width="2"/>' +
-        '<text x="0" y="140" font-family="Noto Sans TC,sans-serif" font-size="13" fill="#5e574e">蕭閔謙 醫師 · 眼科衛教筆記</text>' +
+        '<text x="0" y="140" font-size="13" fill="#5e574e">蕭閔謙 醫師 · 眼科衛教筆記</text>' +
         '</g></svg>'
     };
     // Try exact tag match, then substring (for compound tags)
@@ -3053,7 +3074,7 @@
     if (DN._vitalsBound) return;
     DN._vitalsBound = true;
     var vitalsScript = document.createElement('script');
-    vitalsScript.src = '/assets/vitals.min.js?v=20260753';
+    vitalsScript.src = '/assets/vitals.min.js?v=20260754';
     vitalsScript.addEventListener('load', function () {
       if (window.HsiaoVitals) window.HsiaoVitals.observeVitals(send);
     });
@@ -3381,7 +3402,7 @@
     DN._adminLoaded = true;
     var s = document.createElement('script');
     s.id = 'hs-admin-runtime';
-    s.src = '/blog/blog-admin.js?v=20260753';
+    s.src = '/blog/blog-admin.js?v=20260754';
     s.defer = true;
     s.onerror = function () {
       console.warn('[hs-admin] failed to load /blog/blog-admin.js');
@@ -3696,7 +3717,7 @@
         window.mermaid.initialize({
           startOnLoad: false,
           theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default',
-          fontFamily: '"Noto Sans TC", Inter, sans-serif',
+          fontFamily: getComputedStyle(document.body).fontFamily,
         });
         window.mermaid.run({ querySelector: 'pre.mermaid, .language-mermaid' });
       } catch (e) { /* swallow */ }
@@ -4633,8 +4654,9 @@
     if (!to || document.querySelector('meta[name="robots"][content*="noindex"]') && prefers === 'en') return;
     const TOUCH = ['pointerdown', 'keydown', 'scroll'];
     function show(e) {
-      // Reaching for the language menu is an answer of its own.
-      if (e.target && e.target.closest && e.target.closest('#langToggle')) return;
+      // Reaching for the language menu is an answer of its own. The card offering the last
+      // place read stands where this bar would: wait for it.
+      if (e.target && e.target.closest && e.target.closest('#langToggle, #hs-resume-toast') || document.getElementById('hs-resume-toast')) return;
       TOUCH.forEach(function (type) { window.removeEventListener(type, show, true); });
       if (DN.detectLang() !== here) return;
       const zh = prefers === 'zh';
