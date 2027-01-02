@@ -176,6 +176,17 @@ class ExamStyleTests(unittest.TestCase):
         self.assertIn("overflow:auto", wide)
         self.assertIn(".ex-has-side .ex-toc{display:none}", wide)
 
+    def test_css_has_no_broken_escape(self):
+        # EXAM_STYLE is a normal string: a CSS escape such as "\\2212" becomes a control character.
+        self.assertNotRegex(self.css, r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+        self.assertIn('.ex-toc details[open]>summary::before{content:"−"}', self.css)
+
+    def test_dark_mode_keeps_the_coloured_rules(self):
+        # The left bar of 繼續閱讀 and the top rule of a mock result are their only edges;
+        # dark mode takes their colours from the variables, never a flat border-color.
+        for name in (".ex-continue", ".ex-mock-result"):
+            self.assertNotRegex(self.css, r'\[data-theme="dark"\] ' + re.escape(name) + r'[^{\n]*\{[^}]*border-color')
+
     def test_trap_and_tip_boxes_are_soft(self):
         self.assertIn(".ex-note .ex-trap{background:#fef5f5;border-left:3px solid #f87171", self.css)
         self.assertNotIn("⚠", self.css)

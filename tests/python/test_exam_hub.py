@@ -106,7 +106,7 @@ class ExamHubTests(unittest.TestCase):
         self.assertNotIn("有重點", self.hub)
         css = gen.EXAM_STYLE
         for rule in (".ex-continue{", ".ex-continue[hidden]{display:none}", ".ex-continue-main{",
-                     ".ex-continue-more a{", ':root[data-theme="dark"] .ex-continue{'):
+                     ".ex-continue-more a{"):
             self.assertIn(rule, css)
 
     def test_tools_drop_the_duplicate_search_button(self):

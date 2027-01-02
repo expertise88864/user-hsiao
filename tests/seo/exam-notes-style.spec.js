@@ -86,7 +86,13 @@ test('phone: the inline outline stays, the sticky column is hidden, no horizonta
   await signedOut(page);
   await page.goto('/exam/bcsc8-6');
   await expect(page.locator('.ex-toc-side')).toBeHidden();
-  await expect(page.locator('nav.ex-toc')).toBeVisible();
+  const outline = page.locator('nav.ex-toc');
+  await expect(outline).toBeVisible();
+  const mark = () => outline.locator('summary').evaluate(el => getComputedStyle(el, '::before').content);
+  expect(await mark()).toBe('"+"');
+  await outline.locator('summary').click();
+  await expect(outline.locator('a').first()).toBeVisible();
+  expect(await mark()).toBe('"−"');
   await expect(page.locator('.ex-note sup.ex-qref span', { hasText: /^Q960$/ }).first()).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await context.close();
