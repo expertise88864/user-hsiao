@@ -22,6 +22,15 @@ for (const route of ['/', '/blog/cataract-surgery-faq', '/en/blog/cataract-surge
   });
 }
 
+test('the 404 page has dark panels before the page runtime', async ({ page }) => {
+  await withoutRuntime(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/404.html');
+  for (const selector of ['.card', 'ul.popular a', '.btn-ghost']) {
+    await expect(page.locator(selector).first()).toHaveCSS('background-color', 'rgb(37, 34, 32)');
+  }
+});
+
 test('a saved choice wins over the system scheme', async ({ page }) => {
   await withoutRuntime(page);
   await page.emulateMedia({ colorScheme: 'dark' });

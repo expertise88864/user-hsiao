@@ -8,6 +8,13 @@ for (const [route, lang, done] of [['/reset-sw', 'zh-Hant-TW', '清除完成'], 
     await page.goto(route);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+    // One skip link, in the page's language, off screen until it is focused.
+    const skip = page.locator('a[href="#main-content"]');
+    await expect(skip).toHaveText(lang === 'en' ? 'Skip to main content' : '跳至主要內容');
+    expect((await skip.boundingBox()).x).toBeLessThan(0);
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    expect((await skip.boundingBox()).x).toBeGreaterThanOrEqual(0);
     await page.evaluate(async () => {
       localStorage.setItem('hs_theme', 'dark');
       localStorage.setItem('hs-test-draft', 'keep me');

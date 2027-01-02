@@ -29,7 +29,8 @@ class DeliveryTests(unittest.TestCase):
                     jobs[title.group(1).strip().strip("'\"")] = names
             for job, contract in entry.get("steps", {}).items():
                 self.assertIn(job, jobs, entry["path"])
-                for step in contract["required"] + contract["conditional"]:
+                for step in (contract["required"] + contract["conditional"]
+                             + contract.get("candidate_required", []) + contract.get("main_required", [])):
                     with self.subTest(workflow=entry["path"], job=job, step=step):
                         self.assertIn(step, jobs[job])
 

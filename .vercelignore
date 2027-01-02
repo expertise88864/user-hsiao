@@ -60,6 +60,9 @@ deploy.bat
 # /exam pages are what get served; nothing reads data/ at request time.
 data/
 
+# Review-date ledger: read by _normalize_reviewed_by.py and _record_review.py only.
+_review_dates.json
+
 # Permission rules of the read-only PR review wrapper (tools/gemini_review.py,
 # user decision 2026-12-19). The wrapper hard-codes this path next to itself; it
 # is review tooling, never read at request time, so it is not published.

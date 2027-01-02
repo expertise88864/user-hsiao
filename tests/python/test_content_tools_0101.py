@@ -45,6 +45,17 @@ class IndexNow(unittest.TestCase):
         self.assertEqual(base, indexnow.reader_text(page.format(h='new', b='text', v=2)))
         self.assertNotEqual(base, indexnow.reader_text(page.format(h='old', b='edited', v=1)))
 
+    def test_opening_a_noindex_page_counts(self):
+        page = '<title>A</title>{r}<main><p>same words</p></main>'
+        held = page.format(r='<meta name="robots" content="noindex, follow" />')
+        opened = page.format(r='<meta name="robots" content="index, follow" />')
+        self.assertNotEqual(indexnow.reader_text(held), indexnow.reader_text(opened))
+        with mock.patch.object(indexnow, 'indexable', return_value=['index.html']), \
+                mock.patch.object(indexnow.subprocess, 'run'), \
+                mock.patch.object(indexnow, 'previous', side_effect=lambda sha, p: (ROOT / p).read_text(encoding='utf-8')
+                                  .replace('<title>', '<meta name="robots" content="noindex" /><title>', 1)):
+            self.assertEqual(indexnow.changed_pages('old'), ['index.html'])
+
     def test_nothing_is_sent_before_production_serves_the_page(self):
         with mock.patch.object(indexnow, 'live', side_effect=lambda p: p == 'a.html'), \
                 mock.patch.object(indexnow.time, 'sleep'):

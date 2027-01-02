@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from _run_pagefind import indexable
+from _run_pagefind import NOINDEX_RE, indexable
 
 ROOT = Path(__file__).resolve().parent
 HOST = 'hsiao.chendermatologist.com'
@@ -37,9 +37,13 @@ def route(path: str) -> str:
 
 
 def reader_text(html: str) -> str:
-    """What a visitor or a search engine reads; cache versions and page chrome left out."""
+    """What a visitor or a search engine reads; cache versions and page chrome left out.
+
+    noindex counts: a held-back page that is opened with the same words is new to search engines,
+    and production is not ready while it still answers with noindex."""
     parts = re.findall(r'<title>[\s\S]*?</title>|<meta\s+name="description"[^>]*>|<main\b[\s\S]*</main>', html)
-    return re.sub(r'\s+', ' ', re.sub(r'\?v=\d+', '', ' '.join(parts)))
+    hidden = 'noindex ' if NOINDEX_RE.search(html) else ''
+    return hidden + re.sub(r'\s+', ' ', re.sub(r'\?v=\d+', '', ' '.join(parts)))
 
 
 def previous(sha: str, path: str) -> str | None:

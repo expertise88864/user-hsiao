@@ -61,6 +61,7 @@ APPROVED_EXCLUSIONS = {
     'deploy.ps1',                 # deployment procedure
     'deploy.bat',
     'data/',                      # build-time sources (exam bank, notes); pages are generated from them
+    '_review_dates.json',         # review-date ledger, read by generators only
     'tools/gemini_review_settings.json',  # PR review wrapper permissions (2026-12-19); review tooling
 }
 
@@ -87,6 +88,7 @@ NON_RUNTIME_SUFFIXES = ('.py', '.md')
 NON_RUNTIME_ROOT_FILES = {
     'playwright.config.js', 'playwright.seo.config.js',
     'deploy.ps1', 'deploy.bat', '.gitignore', '.vercelignore',
+    '_review_dates.json',
 }
 # Individually named non-runtime files inside otherwise deployed directories. The
 # read-only PR review wrapper (tools/gemini_review.py, user decision 2026-12-19)
