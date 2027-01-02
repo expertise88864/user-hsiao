@@ -502,15 +502,14 @@
   // ---------- scroll to top ----------
   DN.addScrollToTop = function () {
     if (document.getElementById('hs-totop')) return;
-    // v34.10: font-sizer pill = 24 (bottom) + 98 (3×32 buttons + borders) = top
-    // edge at 122px. Both pieces have ~10-12px box-shadows that visually merge
-    // on small gaps. Totop now at bottom:160px → 38px clear gap (visible
-    // breathing room with no shadow overlap). Bumped from 144px which still
-    // looked tight to the user. On non-article pages, totop sits in the corner.
+    // Font-sizer pill = 24 (bottom) + 130 (4×32 buttons + borders) = top edge at
+    // 154px; totop at 192px keeps the 38px clear gap the user asked for. Touch
+    // screens have 44px buttons: the coarse-pointer rule in injectMobileBottomNav
+    // raises it further. On non-article pages, totop sits in the corner.
     // On mobile, the @media block in injectMobileBottomNav overrides these
     // with calc(var(--hs-nav-h) + offset) so the stack clears the bottom-nav.
     var isArticle = !!document.querySelector('article.max-w-3xl');
-    var bottomPx = isArticle ? 160 : 24;
+    var bottomPx = isArticle ? 192 : 24;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'hs-totop';
@@ -1257,7 +1256,7 @@
       const small = s === 'XL' ? '18px' : (s === 'L' ? '16px' : '');
       styleEl.textContent =
         '.prose, #proseZh, #proseEn, .prose p, #proseZh p, #proseEn p { font-size: ' + sizeMap[s] + ' !important; }' +
-        (small ? 'article figcaption, .prose ol.references, .prose ol.references li, .hs-table-hint { font-size: ' + small + ' !important; }' : '');
+        (small ? 'article figure figcaption, .dn-figure figcaption, .prose ol.references, .prose ol.references li, .hs-table-hint { font-size: ' + small + ' !important; }' : '');
       try { localStorage.setItem('hs-font-size', s); } catch (e) {}
     }
     applyFontSize(savedSize);
@@ -1274,7 +1273,7 @@
     fontLabel.textContent = DN.detectLang() === 'en' ? fontLabel.dataset.en : fontLabel.dataset.zh;
     wrap.appendChild(fontLabel);
     // v34.5: moved from bottom:74px → bottom:24px so the font-sizer occupies
-    // the bottom-right corner. Scroll-to-top now sits above it at bottom:130px.
+    // the bottom-right corner. Scroll-to-top sits above it (addScrollToTop).
     wrap.style.cssText =
       'position:fixed;right:18px;bottom:24px;z-index:49;display:flex;flex-direction:column;' +
       'background:#fff;color:#3a5a7c;border:1px solid var(--border);border-radius:22px;' +
@@ -2328,6 +2327,8 @@
       // the nav hides, they slide down with it via CSS variable.
       st.textContent =
         '#hs-mobile-nav{display:none}' +
+        /* Touch tablets: font-sizer = 24 + 178 (4×44 buttons + borders) = 202 */
+        '@media (hover:none) and (pointer:coarse){body.hs-article-page #hs-totop{bottom:220px!important}}' +
         '@media (max-width:720px){' +
           ':root{--hs-nav-h:calc(64px + env(safe-area-inset-bottom))}' +
           'body.hs-nav-hidden{--hs-nav-h:0px}' +
@@ -2341,9 +2342,9 @@
           /* Float-stack on mobile: nav (~64px) → font-sizer → totop */
           '#hs-totop{bottom:calc(var(--hs-nav-h) + 18px)!important;transition:bottom .25s ease,opacity .25s ease,transform .15s,box-shadow .15s}' +
           '#hs-font-sizer{bottom:calc(var(--hs-nav-h) + 18px)!important;transition:bottom .25s ease,opacity .25s ease}' +
-          /* Article pages: totop sits above font-sizer (font-sizer = 18 + 98 + 38 gap = 154) */
-          'body.hs-article-page #hs-totop{bottom:calc(var(--hs-nav-h) + 154px)!important}' +
-          'body.hs-article-page #hs-pip-btn{bottom:calc(var(--hs-nav-h) + 210px)!important;transition:bottom .25s ease}' +
+          /* Article pages: totop sits above font-sizer (font-sizer = 18 + 178 on touch + 18 gap = 214) */
+          'body.hs-article-page #hs-totop{bottom:calc(var(--hs-nav-h) + 214px)!important}' +
+          'body.hs-article-page #hs-pip-btn{bottom:calc(var(--hs-nav-h) + 270px)!important;transition:bottom .25s ease}' +
         '}';
       document.head.appendChild(st);
     }
