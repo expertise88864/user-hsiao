@@ -63,11 +63,11 @@ test('the card shows the last chapter, section, time and coverage, and continues
     expect(text === full || (text.endsWith('…') && full.startsWith(text.slice(0, -1).trim()))).toBe(true);
   }
   await expect(card.locator('.ex-continue-more')).toContainText('最近也讀過：');
-  // Placed as on the dermatology site: after the search block, before the chapters.
+  // After the search block, the cards and the tools (D-37), before the chapters.
   expect(await page.evaluate(() => {
     const card = document.querySelector('.ex-continue');
-    return [card.previousElementSibling.id, card.nextElementSibling.textContent];
-  })).toEqual(['ex-find-results', '依 BCSC 章節瀏覽']);
+    return [card.previousElementSibling.textContent.slice(0, 5), card.nextElementSibling.textContent];
+  })).toEqual(['整個考試區', '依 BCSC 章節瀏覽']);
 
   // The link has no #: the chapter page reopens at the saved section itself.
   await go.click();

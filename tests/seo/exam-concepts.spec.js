@@ -117,11 +117,11 @@ test('overview without JavaScript shows every concept and no controls', async ({
   await context.close();
 });
 
-test('hub links the overview from the tools row', async ({ page }) => {
+test('hub links the overview from its card', async ({ page }) => {
   await signedOut(page);
   await page.goto('/exam');
-  const link = page.locator('.ex-tools a[href="/exam/concepts"]');
-  await expect(link).toHaveText('考點總覽');
+  const link = page.locator('.ex-hub-card a[href="/exam/concepts"]');
+  await expect(link).toHaveText('看考點總覽');
   await Promise.all([page.waitForURL('**/exam/concepts'), link.click()]);
   await expect(page.locator('h1')).toHaveText('考點總覽');
 });

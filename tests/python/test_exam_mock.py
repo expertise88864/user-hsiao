@@ -356,12 +356,15 @@ class MockPageTests(unittest.TestCase):
 
     def test_page_is_linked_from_the_hub(self):
         hub = BeautifulSoup(gen.hub_page(self.data, self.version), "html.parser")
-        link = hub.select_one('p.ex-practice a[href="/exam/mock"]')
+        link = hub.select_one('.ex-hub-card a[href="/exam/mock"]')
         # 2026-12-13: behind the login with the rest of the exam area, so no 「免登入」
-        self.assertEqual(link.get_text(), f"模擬考：自編 {len(self.rows)} 題")
+        self.assertEqual(link.get_text(), "開始模擬考")
+        card = link.find_parent("section")
+        self.assertEqual(card.h2.get_text(), "模擬考")
+        self.assertIn(f"自編 {len(self.rows)} 題單選題，不是歷屆考題", card.get_text())
         self.assertEqual(len(self.rows), 500)
         # the past papers keep their own name; the login note covers the whole area (2026-12-13)
-        self.assertEqual(hub.select_one('a[href="/exam/practice"]').get_text(), "考古卷：自選範圍／隨機出題")
+        self.assertEqual(hub.select_one('a[href="/exam/practice"]').get_text(), "自選範圍／隨機出題")
         self.assertIn("整個考試區的內容都需要登入", hub.get_text())
 
 

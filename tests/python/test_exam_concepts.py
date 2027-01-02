@@ -116,8 +116,8 @@ class ConceptPageTests(unittest.TestCase):
 
     def test_hub_links_the_overview_in_the_tools_row(self):
         hub = BeautifulSoup(gen.hub_page(self.data, self.version), "html.parser")
-        self.assertEqual(hub.select_one(".ex-tools a")["href"], "/exam/concepts")
-        self.assertEqual(hub.select_one(".ex-tools a").get_text(), "考點總覽")
+        self.assertEqual(hub.select_one("#hub-concepts-h").find_parent("section").a["href"], "/exam/concepts")
+        self.assertEqual(hub.select_one("#hub-concepts-h").get_text(), "考點總覽")
 
 
 class ChapterBlockTests(unittest.TestCase):

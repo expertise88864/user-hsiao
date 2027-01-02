@@ -75,12 +75,13 @@ class ExamHubTests(unittest.TestCase):
 
     def test_hub_order(self):
         main = str(self.doc.select_one("main"))
-        # Owner order 2026-10-18: tools, access note, 考古卷, then the search box.
-        # 2026-11-03: the 「繼續閱讀」 card (filled by exam.js) sits after the search block
-        # (box, status, results) and before the chapters, as on the dermatology site.
+        # Owner order 2027-01-02 (D-37), as on the dermatology site: the search block (box,
+        # status, results), the three cards, the other tools, the access note, then the
+        # 「繼續閱讀」 card (filled by exam.js) and the chapters.
         # 2026-12-13: the access note says the whole exam area needs the login.
-        marks = ['class="ex-tools"', "整個考試區的內容都需要登入；登入後 30 天內不需要再輸入密碼。",
-                 'href="/exam/practice"', 'data-hub-search', 'class="ex-find-status"', 'id="ex-find-results"',
+        marks = ['data-hub-search', 'class="ex-find-status"', 'id="ex-find-results"',
+                 'href="/exam/practice"', 'href="/exam/mock"', 'href="/exam/concepts"',
+                 'class="ex-tools"', "整個考試區的內容都需要登入；登入後 30 天內不需要再輸入密碼。",
                  'class="ex-continue"', ">依 BCSC 章節瀏覽</h2>", ">出題頻率：最常考</h2>",
                  'class="ex-rank"', 'class="ex-more"']
         at = [main.index(m) for m in marks]
@@ -110,19 +111,19 @@ class ExamHubTests(unittest.TestCase):
 
     def test_tools_drop_the_duplicate_search_button(self):
         tools = [a["href"] for a in self.doc.select(".ex-tools a")]
-        self.assertEqual(tools, ["/exam/concepts", "/exam/progress", "/exam/review", "/exam/login"])
+        self.assertEqual(tools, ["/exam/progress", "/exam/review", "/exam/login"])
         self.assertNotIn("搜尋重點與考題", str(self.doc.select_one("main")))
 
     def test_practice_is_called_kaoguzhuan(self):
         cta = self.doc.select_one('a[href="/exam/practice"]')
-        self.assertEqual(cta.get_text(), "考古卷：自選範圍／隨機出題")
+        self.assertEqual(cta.get_text(), "自選範圍／隨機出題")
+        self.assertEqual(cta.find_parent("section").h2.get_text(), "考古卷")
         practice = gen.practice_page(self.data, self.version)
         # 「模擬考」 names only the self-written paper (2026-11-10, tests/python/test_exam_mock.py):
-        # the past-paper page never uses the word, and on the hub it appears only for /exam/mock.
+        # the past-paper page never uses the word, and on the hub only the /exam/mock card does.
         self.assertNotIn("模擬考", practice)
         main = self.doc.select_one("main")
-        for link in main.select('a[href="/exam/mock"]'):
-            link.decompose()
+        main.select_one('a[href="/exam/mock"]').find_parent("section").decompose()
         self.assertNotIn("模擬考", main.get_text())
         self.assertIn('<p class="ex-kicker">考古卷</p>', practice)
         self.assertIn("考古卷", self.doc.select_one('meta[name="description"]')["content"])
